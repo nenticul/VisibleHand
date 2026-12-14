@@ -1,0 +1,1741 @@
+{
+ "source": "World Bank WDI API, indicators NY.GDP.MKTP.CD, NY.GNP.PCAP.CD, SP.POP.TOTL for 1999; retrieved 2026-12-14",
+ "countries": {
+  "AD": {
+   "name": "Andorra",
+   "iso3": "AND",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1240295103.08568,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 65710
+  },
+  "AE": {
+   "name": "United Arab Emirates",
+   "iso3": "ARE",
+   "income_2026": "High income",
+   "gdp_1999_usd": 84445399334.7235,
+   "gni_pc_1999_usd": 24390,
+   "pop_1999": 3266009
+  },
+  "AF": {
+   "name": "Afghanistan",
+   "iso3": "AFG",
+   "income_2026": "Low income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 19887785
+  },
+  "AG": {
+   "name": "Antigua and Barbuda",
+   "iso3": "ATG",
+   "income_2026": "High income",
+   "gdp_1999_usd": 835544444.444444,
+   "gni_pc_1999_usd": 10590,
+   "pop_1999": 73666
+  },
+  "AL": {
+   "name": "Albania",
+   "iso3": "ALB",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 3283941510.49964,
+   "gni_pc_1999_usd": 960,
+   "pop_1999": 3108778
+  },
+  "AM": {
+   "name": "Armenia",
+   "iso3": "ARM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 1845482173.02732,
+   "gni_pc_1999_usd": 600,
+   "pop_1999": 3167286
+  },
+  "AO": {
+   "name": "Angola",
+   "iso3": "AGO",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 6152923310.44546,
+   "gni_pc_1999_usd": 340,
+   "pop_1999": 15667235
+  },
+  "AR": {
+   "name": "Argentina",
+   "iso3": "ARG",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 283523000000,
+   "gni_pc_1999_usd": 7510,
+   "pop_1999": 36794682
+  },
+  "AS": {
+   "name": "American Samoa",
+   "iso3": "ASM",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 56248
+  },
+  "AT": {
+   "name": "Austria",
+   "iso3": "AUT",
+   "income_2026": "High income",
+   "gdp_1999_usd": 216421809125.916,
+   "gni_pc_1999_usd": 26980,
+   "pop_1999": 7992324
+  },
+  "AU": {
+   "name": "Australia",
+   "iso3": "AUS",
+   "income_2026": "High income",
+   "gdp_1999_usd": 390347787943.351,
+   "gni_pc_1999_usd": 21650,
+   "pop_1999": 18812264
+  },
+  "AW": {
+   "name": "Aruba",
+   "iso3": "ABW",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1722905027.93296,
+   "gni_pc_1999_usd": 17750,
+   "pop_1999": 89659
+  },
+  "AZ": {
+   "name": "Azerbaijan",
+   "iso3": "AZE",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 4581248566.50158,
+   "gni_pc_1999_usd": 600,
+   "pop_1999": 7982750
+  },
+  "BA": {
+   "name": "Bosnia and Herzegovina",
+   "iso3": "BIH",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 4686256363.04707,
+   "gni_pc_1999_usd": 1270,
+   "pop_1999": 4130305
+  },
+  "BB": {
+   "name": "Barbados",
+   "iso3": "BRB",
+   "income_2026": "High income",
+   "gdp_1999_usd": 2951822204.54432,
+   "gni_pc_1999_usd": 10110,
+   "pop_1999": 262517
+  },
+  "BD": {
+   "name": "Bangladesh",
+   "iso3": "BGD",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 51270569883.5275,
+   "gni_pc_1999_usd": 400,
+   "pop_1999": 132108065
+  },
+  "BE": {
+   "name": "Belgium",
+   "iso3": "BEL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 258245733221.468,
+   "gni_pc_1999_usd": 25980,
+   "pop_1999": 10226419
+  },
+  "BF": {
+   "name": "Burkina Faso",
+   "iso3": "BFA",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 3389566712.66037,
+   "gni_pc_1999_usd": 260,
+   "pop_1999": 11574928
+  },
+  "BG": {
+   "name": "Bulgaria",
+   "iso3": "BGR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 13637793853.9432,
+   "gni_pc_1999_usd": 1480,
+   "pop_1999": 8210624
+  },
+  "BH": {
+   "name": "Bahrain",
+   "iso3": "BHR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 7528469148.93617,
+   "gni_pc_1999_usd": 11570,
+   "pop_1999": 620989
+  },
+  "BI": {
+   "name": "Burundi",
+   "iso3": "BDI",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 808077223.365746,
+   "gni_pc_1999_usd": 140,
+   "pop_1999": 6337155
+  },
+  "BJ": {
+   "name": "Benin",
+   "iso3": "BEN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 3677393998.74486,
+   "gni_pc_1999_usd": 390,
+   "pop_1999": 7002818
+  },
+  "BM": {
+   "name": "Bermuda",
+   "iso3": "BMU",
+   "income_2026": "High income",
+   "gdp_1999_usd": 3324433000,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 61124
+  },
+  "BN": {
+   "name": "Brunei Darussalam",
+   "iso3": "BRN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 6309070377.5966,
+   "gni_pc_1999_usd": 19960,
+   "pop_1999": 319411
+  },
+  "BO": {
+   "name": "Bolivia",
+   "iso3": "BOL",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 8285064434.56826,
+   "gni_pc_1999_usd": 950,
+   "pop_1999": 8459806
+  },
+  "BR": {
+   "name": "Brazil",
+   "iso3": "BRA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 599642024319.531,
+   "gni_pc_1999_usd": 4230,
+   "pop_1999": 171641543
+  },
+  "BS": {
+   "name": "Bahamas, The",
+   "iso3": "BHS",
+   "income_2026": "High income",
+   "gdp_1999_usd": 7683870000,
+   "gni_pc_1999_usd": 22250,
+   "pop_1999": 319614
+  },
+  "BT": {
+   "name": "Bhutan",
+   "iso3": "BTN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 399311199.50776,
+   "gni_pc_1999_usd": 550,
+   "pop_1999": 582579
+  },
+  "BW": {
+   "name": "Botswana",
+   "iso3": "BWA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 5484263346.88105,
+   "gni_pc_1999_usd": 3090,
+   "pop_1999": 1641997
+  },
+  "BY": {
+   "name": "Belarus",
+   "iso3": "BLR",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 12138486532.0203,
+   "gni_pc_1999_usd": 1410,
+   "pop_1999": 10026738
+  },
+  "BZ": {
+   "name": "Belize",
+   "iso3": "BLZ",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 999713050,
+   "gni_pc_1999_usd": 4060,
+   "pop_1999": 233059
+  },
+  "CA": {
+   "name": "Canada",
+   "iso3": "CAN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 678414215521.303,
+   "gni_pc_1999_usd": 21450,
+   "pop_1999": 30401286
+  },
+  "CD": {
+   "name": "Congo, Dem. Rep.",
+   "iso3": "COD",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 4711259427.27273,
+   "gni_pc_1999_usd": 100,
+   "pop_1999": 48912971
+  },
+  "CF": {
+   "name": "Central African Republic",
+   "iso3": "CAF",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 999477510.686632,
+   "gni_pc_1999_usd": 260,
+   "pop_1999": 3729450
+  },
+  "CG": {
+   "name": "Congo, Rep.",
+   "iso3": "COG",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 2354772960.28296,
+   "gni_pc_1999_usd": 490,
+   "pop_1999": 3032874
+  },
+  "CH": {
+   "name": "Switzerland",
+   "iso3": "CHE",
+   "income_2026": "High income",
+   "gdp_1999_usd": 301911268140.061,
+   "gni_pc_1999_usd": 44710,
+   "pop_1999": 7143991
+  },
+  "CI": {
+   "name": "Cote d'Ivoire",
+   "iso3": "CIV",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 18870992455.568,
+   "gni_pc_1999_usd": 680,
+   "pop_1999": 17215935
+  },
+  "CL": {
+   "name": "Chile",
+   "iso3": "CHL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 75578685735.5219,
+   "gni_pc_1999_usd": 5100,
+   "pop_1999": 15319313
+  },
+  "CM": {
+   "name": "Cameroon",
+   "iso3": "CMR",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 11565826464.8921,
+   "gni_pc_1999_usd": 760,
+   "pop_1999": 14525140
+  },
+  "CN": {
+   "name": "China",
+   "iso3": "CHN",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 1103843203575.64,
+   "gni_pc_1999_usd": 860,
+   "pop_1999": 1252735000
+  },
+  "CO": {
+   "name": "Colombia",
+   "iso3": "COL",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 86186158684.7685,
+   "gni_pc_1999_usd": 2370,
+   "pop_1999": 38454863
+  },
+  "CR": {
+   "name": "Costa Rica",
+   "iso3": "CRI",
+   "income_2026": "High income",
+   "gdp_1999_usd": 14254866283.9541,
+   "gni_pc_1999_usd": 3480,
+   "pop_1999": 3862101
+  },
+  "CU": {
+   "name": "Cuba",
+   "iso3": "CUB",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 28364615200,
+   "gni_pc_1999_usd": 2400,
+   "pop_1999": 11072230
+  },
+  "CV": {
+   "name": "Cabo Verde",
+   "iso3": "CPV",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 592416703.058878,
+   "gni_pc_1999_usd": 1290,
+   "pop_1999": 446519
+  },
+  "CW": {
+   "name": "Curacao",
+   "iso3": "CUW",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 139428
+  },
+  "CY": {
+   "name": "Cyprus",
+   "iso3": "CYP",
+   "income_2026": "High income",
+   "gdp_1999_usd": 10497907227.616,
+   "gni_pc_1999_usd": 14340,
+   "pop_1999": 931234
+  },
+  "CZ": {
+   "name": "Czechia",
+   "iso3": "CZE",
+   "income_2026": "High income",
+   "gdp_1999_usd": 65586562604.8621,
+   "gni_pc_1999_usd": 6150,
+   "pop_1999": 10283860
+  },
+  "DE": {
+   "name": "Germany",
+   "iso3": "DEU",
+   "income_2026": "High income",
+   "gdp_1999_usd": 2213873468586.88,
+   "gni_pc_1999_usd": 27020,
+   "pop_1999": 82100243
+  },
+  "DJ": {
+   "name": "Djibouti",
+   "iso3": "DJI",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 536080148.097299,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 724218
+  },
+  "DK": {
+   "name": "Denmark",
+   "iso3": "DNK",
+   "income_2026": "High income",
+   "gdp_1999_usd": 177887720535.535,
+   "gni_pc_1999_usd": 33050,
+   "pop_1999": 5321799
+  },
+  "DM": {
+   "name": "Dominica",
+   "iso3": "DMA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 331759259.259259,
+   "gni_pc_1999_usd": 4260,
+   "pop_1999": 68870
+  },
+  "DO": {
+   "name": "Dominican Republic",
+   "iso3": "DOM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 22136579396.9218,
+   "gni_pc_1999_usd": 2510,
+   "pop_1999": 8446208
+  },
+  "DZ": {
+   "name": "Algeria",
+   "iso3": "DZA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 48640671734.9711,
+   "gni_pc_1999_usd": 1540,
+   "pop_1999": 30474354
+  },
+  "EC": {
+   "name": "Ecuador",
+   "iso3": "ECU",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 19645272636.3182,
+   "gni_pc_1999_usd": 1780,
+   "pop_1999": 12470795
+  },
+  "EE": {
+   "name": "Estonia",
+   "iso3": "EST",
+   "income_2026": "High income",
+   "gdp_1999_usd": 5756912265.75809,
+   "gni_pc_1999_usd": 3840,
+   "pop_1999": 1390244
+  },
+  "EG": {
+   "name": "Egypt, Arab Rep.",
+   "iso3": "EGY",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 90710704806.8416,
+   "gni_pc_1999_usd": 1240,
+   "pop_1999": 71520954
+  },
+  "ER": {
+   "name": "Eritrea",
+   "iso3": "ERI",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 688918537.115555,
+   "gni_pc_1999_usd": 320,
+   "pop_1999": 2212780
+  },
+  "ES": {
+   "name": "Spain",
+   "iso3": "ESP",
+   "income_2026": "High income",
+   "gdp_1999_usd": 634394904386.874,
+   "gni_pc_1999_usd": 15450,
+   "pop_1999": 40386875
+  },
+  "ET": {
+   "name": "Ethiopia",
+   "iso3": "ETH",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 7892973531.80045,
+   "gni_pc_1999_usd": 130,
+   "pop_1999": 65374561
+  },
+  "FI": {
+   "name": "Finland",
+   "iso3": "FIN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 135234241918.147,
+   "gni_pc_1999_usd": 26040,
+   "pop_1999": 5165474
+  },
+  "FJ": {
+   "name": "Fiji",
+   "iso3": "FJI",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 1936459986.03795,
+   "gni_pc_1999_usd": 2280,
+   "pop_1999": 831828
+  },
+  "FM": {
+   "name": "Micronesia, Fed. Sts.",
+   "iso3": "FSM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 217198900,
+   "gni_pc_1999_usd": 1950,
+   "pop_1999": 111680
+  },
+  "FO": {
+   "name": "Faroe Islands",
+   "iso3": "FRO",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1127684827.35686,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 45146
+  },
+  "FR": {
+   "name": "France",
+   "iso3": "FRA",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1486915879701.93,
+   "gni_pc_1999_usd": 25340,
+   "pop_1999": 60501986
+  },
+  "GA": {
+   "name": "Gabon",
+   "iso3": "GAB",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 4662992036.2073,
+   "gni_pc_1999_usd": 3160,
+   "pop_1999": 1243016
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "iso3": "GBR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1693458987218.9,
+   "gni_pc_1999_usd": 28210,
+   "pop_1999": 58682466
+  },
+  "GD": {
+   "name": "Grenada",
+   "iso3": "GRD",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 482009370.37037,
+   "gni_pc_1999_usd": 4140,
+   "pop_1999": 106727
+  },
+  "GE": {
+   "name": "Georgia",
+   "iso3": "GEO",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 2800025882.71672,
+   "gni_pc_1999_usd": 840,
+   "pop_1999": 4157192
+  },
+  "GH": {
+   "name": "Ghana",
+   "iso3": "GHA",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 7718109982.26093,
+   "gni_pc_1999_usd": 390,
+   "pop_1999": 19149864
+  },
+  "GI": {
+   "name": "Gibraltar",
+   "iso3": "GIB",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 27692
+  },
+  "GL": {
+   "name": "Greenland",
+   "iso3": "GRL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1131555107.04907,
+   "gni_pc_1999_usd": 19740,
+   "pop_1999": 56100
+  },
+  "GM": {
+   "name": "Gambia, The",
+   "iso3": "GMB",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 814724032.065735,
+   "gni_pc_1999_usd": 580,
+   "pop_1999": 1415779
+  },
+  "GN": {
+   "name": "Guinea",
+   "iso3": "GIN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 5046806782.54761,
+   "gni_pc_1999_usd": 640,
+   "pop_1999": 8265123
+  },
+  "GQ": {
+   "name": "Equatorial Guinea",
+   "iso3": "GNQ",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 621117885.668503,
+   "gni_pc_1999_usd": 710,
+   "pop_1999": 667214
+  },
+  "GR": {
+   "name": "Greece",
+   "iso3": "GRC",
+   "income_2026": "High income",
+   "gdp_1999_usd": 137131371955.307,
+   "gni_pc_1999_usd": 13140,
+   "pop_1999": 10761698
+  },
+  "GT": {
+   "name": "Guatemala",
+   "iso3": "GTM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 18318412251.3642,
+   "gni_pc_1999_usd": 1640,
+   "pop_1999": 11422965
+  },
+  "GU": {
+   "name": "Guam",
+   "iso3": "GUM",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 158289
+  },
+  "GW": {
+   "name": "Guinea-Bissau",
+   "iso3": "GNB",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 579365780.135134,
+   "gni_pc_1999_usd": 500,
+   "pop_1999": 1210206
+  },
+  "GY": {
+   "name": "Guyana",
+   "iso3": "GUY",
+   "income_2026": "High income",
+   "gdp_1999_usd": 694754988.258295,
+   "gni_pc_1999_usd": 850,
+   "pop_1999": 764483
+  },
+  "HK": {
+   "name": "Hong Kong SAR, China",
+   "iso3": "HKG",
+   "income_2026": "High income",
+   "gdp_1999_usd": 165768095391.557,
+   "gni_pc_1999_usd": 25800,
+   "pop_1999": 6606500
+  },
+  "HN": {
+   "name": "Honduras",
+   "iso3": "HND",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 6394090592.33449,
+   "gni_pc_1999_usd": 1010,
+   "pop_1999": 6400463
+  },
+  "HR": {
+   "name": "Croatia",
+   "iso3": "HRV",
+   "income_2026": "High income",
+   "gdp_1999_usd": 23776940769.2095,
+   "gni_pc_1999_usd": 5250,
+   "pop_1999": 4512597
+  },
+  "HT": {
+   "name": "Haiti",
+   "iso3": "HTI",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 4153725883.84082,
+   "gni_pc_1999_usd": 460,
+   "pop_1999": 8151296
+  },
+  "HU": {
+   "name": "Hungary",
+   "iso3": "HUN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 49160204397.4635,
+   "gni_pc_1999_usd": 4500,
+   "pop_1999": 10237530
+  },
+  "ID": {
+   "name": "Indonesia",
+   "iso3": "IDN",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 140001351215.462,
+   "gni_pc_1999_usd": 560,
+   "pop_1999": 213004668
+  },
+  "IE": {
+   "name": "Ireland",
+   "iso3": "IRL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 98893958262.6438,
+   "gni_pc_1999_usd": 22690,
+   "pop_1999": 3754786
+  },
+  "IL": {
+   "name": "Israel",
+   "iso3": "ISR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 121329240041.549,
+   "gni_pc_1999_usd": 19500,
+   "pop_1999": 6125000
+  },
+  "IM": {
+   "name": "Isle of Man",
+   "iso3": "IMN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1573742112.92671,
+   "gni_pc_1999_usd": 21680,
+   "pop_1999": 74790
+  },
+  "IN": {
+   "name": "India",
+   "iso3": "IND",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 458821052615.79,
+   "gni_pc_1999_usd": 440,
+   "pop_1999": 1038225823
+  },
+  "IQ": {
+   "name": "Iraq",
+   "iso3": "IRQ",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 36881601583.8194,
+   "gni_pc_1999_usd": 1240,
+   "pop_1999": 23636527
+  },
+  "IR": {
+   "name": "Iran, Islamic Rep.",
+   "iso3": "IRN",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 113848450088.351,
+   "gni_pc_1999_usd": 1730,
+   "pop_1999": 65445391
+  },
+  "IS": {
+   "name": "Iceland",
+   "iso3": "ISL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 9107644690.76647,
+   "gni_pc_1999_usd": 30720,
+   "pop_1999": 277381
+  },
+  "IT": {
+   "name": "Italy",
+   "iso3": "ITA",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1255004736463.98,
+   "gni_pc_1999_usd": 22050,
+   "pop_1999": 56916317
+  },
+  "JG": {
+   "name": "Channel Islands",
+   "iso3": "CHI",
+   "income_2026": "High income",
+   "gdp_1999_usd": 6262740656.85164,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 147554
+  },
+  "JM": {
+   "name": "Jamaica",
+   "iso3": "JAM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 8887057997.36228,
+   "gni_pc_1999_usd": 3170,
+   "pop_1999": 2589795
+  },
+  "JO": {
+   "name": "Jordan",
+   "iso3": "JOR",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 8149929478.13822,
+   "gni_pc_1999_usd": 1460,
+   "pop_1999": 5276444
+  },
+  "JP": {
+   "name": "Japan",
+   "iso3": "JPN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 4688983449627.24,
+   "gni_pc_1999_usd": 34750,
+   "pop_1999": 126631000
+  },
+  "KE": {
+   "name": "Kenya",
+   "iso3": "KEN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 12896010459.3711,
+   "gni_pc_1999_usd": 450,
+   "pop_1999": 29733408
+  },
+  "KG": {
+   "name": "Kyrgyz Republic",
+   "iso3": "KGZ",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 1249061487.01457,
+   "gni_pc_1999_usd": 300,
+   "pop_1999": 4840422
+  },
+  "KH": {
+   "name": "Cambodia",
+   "iso3": "KHM",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 3517242477.2548,
+   "gni_pc_1999_usd": 290,
+   "pop_1999": 12265731
+  },
+  "KI": {
+   "name": "Kiribati",
+   "iso3": "KIR",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 77323978.1928449,
+   "gni_pc_1999_usd": 1340,
+   "pop_1999": 87126
+  },
+  "KM": {
+   "name": "Comoros",
+   "iso3": "COM",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 371921712.454518,
+   "gni_pc_1999_usd": 700,
+   "pop_1999": 525886
+  },
+  "KN": {
+   "name": "St. Kitts and Nevis",
+   "iso3": "KNA",
+   "income_2026": "High income",
+   "gdp_1999_usd": 406595484.373262,
+   "gni_pc_1999_usd": 8100,
+   "pop_1999": 44601
+  },
+  "KP": {
+   "name": "Korea, Dem. People's Rep.",
+   "iso3": "PRK",
+   "income_2026": "Low income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 23497599
+  },
+  "KR": {
+   "name": "Korea, Rep.",
+   "iso3": "KOR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 515697079289.011,
+   "gni_pc_1999_usd": 10820,
+   "pop_1999": 46616677
+  },
+  "KW": {
+   "name": "Kuwait",
+   "iso3": "KWT",
+   "income_2026": "High income",
+   "gdp_1999_usd": 30122365849.2518,
+   "gni_pc_1999_usd": 17330,
+   "pop_1999": 1900030
+  },
+  "KY": {
+   "name": "Cayman Islands",
+   "iso3": "CYM",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 38284
+  },
+  "KZ": {
+   "name": "Kazakhstan",
+   "iso3": "KAZ",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 16870817181.7799,
+   "gni_pc_1999_usd": 1250,
+   "pop_1999": 15455874
+  },
+  "LA": {
+   "name": "Lao PDR",
+   "iso3": "LAO",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 1454430642.44959,
+   "gni_pc_1999_usd": 280,
+   "pop_1999": 5340784
+  },
+  "LB": {
+   "name": "Lebanon",
+   "iso3": "LBN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 17391056369.2265,
+   "gni_pc_1999_usd": 3950,
+   "pop_1999": 4255277
+  },
+  "LC": {
+   "name": "St. Lucia",
+   "iso3": "LCA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 921851851.851852,
+   "gni_pc_1999_usd": 5100,
+   "pop_1999": 156702
+  },
+  "LI": {
+   "name": "Liechtenstein",
+   "iso3": "LIE",
+   "income_2026": "High income",
+   "gdp_1999_usd": 2664105901.18863,
+   "gni_pc_1999_usd": 79990,
+   "pop_1999": 32221
+  },
+  "LK": {
+   "name": "Sri Lanka",
+   "iso3": "LKA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 15711933513.2831,
+   "gni_pc_1999_usd": 830,
+   "pop_1999": 18944731
+  },
+  "LR": {
+   "name": "Liberia",
+   "iso3": "LBR",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 441800000,
+   "gni_pc_1999_usd": 170,
+   "pop_1999": 2821684
+  },
+  "LS": {
+   "name": "Lesotho",
+   "iso3": "LSO",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 912773681.050642,
+   "gni_pc_1999_usd": 610,
+   "pop_1999": 2003234
+  },
+  "LT": {
+   "name": "Lithuania",
+   "iso3": "LTU",
+   "income_2026": "High income",
+   "gdp_1999_usd": 11022095813.552,
+   "gni_pc_1999_usd": 2990,
+   "pop_1999": 3524238
+  },
+  "LU": {
+   "name": "Luxembourg",
+   "iso3": "LUX",
+   "income_2026": "High income",
+   "gdp_1999_usd": 21899317598.8414,
+   "gni_pc_1999_usd": 46520,
+   "pop_1999": 430475
+  },
+  "LV": {
+   "name": "Latvia",
+   "iso3": "LVA",
+   "income_2026": "High income",
+   "gdp_1999_usd": 7324192889.74297,
+   "gni_pc_1999_usd": 2910,
+   "pop_1999": 2390482
+  },
+  "LY": {
+   "name": "Libya",
+   "iso3": "LBY",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 35975860857.1164,
+   "gni_pc_1999_usd": 4990,
+   "pop_1999": 5218038
+  },
+  "MA": {
+   "name": "Morocco",
+   "iso3": "MAR",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 46266428648.1433,
+   "gni_pc_1999_usd": 1550,
+   "pop_1999": 28027179
+  },
+  "MC": {
+   "name": "Monaco",
+   "iso3": "MCO",
+   "income_2026": "High income",
+   "gdp_1999_usd": 2907118416.87259,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 32410
+  },
+  "MD": {
+   "name": "Moldova",
+   "iso3": "MDA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 1170782957.37443,
+   "gni_pc_1999_usd": 510,
+   "pop_1999": 2930622
+  },
+  "ME": {
+   "name": "Montenegro",
+   "iso3": "MNE",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 828950327.353261,
+   "gni_pc_1999_usd": 1360,
+   "pop_1999": 606001
+  },
+  "MF": {
+   "name": "St. Martin (French part)",
+   "iso3": "MAF",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 29284
+  },
+  "MG": {
+   "name": "Madagascar",
+   "iso3": "MDG",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 4277903780.29131,
+   "gni_pc_1999_usd": 270,
+   "pop_1999": 16000506
+  },
+  "MH": {
+   "name": "Marshall Islands",
+   "iso3": "MHL",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 113352100,
+   "gni_pc_1999_usd": 2810,
+   "pop_1999": 50202
+  },
+  "MK": {
+   "name": "North Macedonia",
+   "iso3": "MKD",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 3863619284.77939,
+   "gni_pc_1999_usd": 1910,
+   "pop_1999": 2017142
+  },
+  "ML": {
+   "name": "Mali",
+   "iso3": "MLI",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 4091446054.14913,
+   "gni_pc_1999_usd": 350,
+   "pop_1999": 11227415
+  },
+  "MM": {
+   "name": "Myanmar",
+   "iso3": "MMR",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 8486832800.88498,
+   "gni_pc_1999_usd": 150,
+   "pop_1999": 44787724
+  },
+  "MN": {
+   "name": "Mongolia",
+   "iso3": "MNG",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 1057408588.68269,
+   "gni_pc_1999_usd": 480,
+   "pop_1999": 2356813
+  },
+  "MO": {
+   "name": "Macao SAR, China",
+   "iso3": "MAC",
+   "income_2026": "High income",
+   "gdp_1999_usd": 6547169929.36554,
+   "gni_pc_1999_usd": 14330,
+   "pop_1999": 427400
+  },
+  "MP": {
+   "name": "Northern Mariana Islands",
+   "iso3": "MNP",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 65916
+  },
+  "MR": {
+   "name": "Mauritania",
+   "iso3": "MRT",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 1985922775.53351,
+   "gni_pc_1999_usd": 820,
+   "pop_1999": 2541698
+  },
+  "MT": {
+   "name": "Malta",
+   "iso3": "MLT",
+   "income_2026": "High income",
+   "gdp_1999_usd": 4111857836.40036,
+   "gni_pc_1999_usd": 10800,
+   "pop_1999": 387578
+  },
+  "MU": {
+   "name": "Mauritius",
+   "iso3": "MUS",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 4402193195.46945,
+   "gni_pc_1999_usd": 3710,
+   "pop_1999": 1175267
+  },
+  "MV": {
+   "name": "Maldives",
+   "iso3": "MDV",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 589239753.610875,
+   "gni_pc_1999_usd": 1950,
+   "pop_1999": 277412
+  },
+  "MW": {
+   "name": "Malawi",
+   "iso3": "MWI",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 2584478924.06081,
+   "gni_pc_1999_usd": 260,
+   "pop_1999": 11047804
+  },
+  "MX": {
+   "name": "Mexico",
+   "iso3": "MEX",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 631249359702.389,
+   "gni_pc_1999_usd": 5850,
+   "pop_1999": 97115707
+  },
+  "MY": {
+   "name": "Malaysia",
+   "iso3": "MYS",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 79148421052.6316,
+   "gni_pc_1999_usd": 3420,
+   "pop_1999": 22435531
+  },
+  "MZ": {
+   "name": "Mozambique",
+   "iso3": "MOZ",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 6285219691.22462,
+   "gni_pc_1999_usd": 330,
+   "pop_1999": 17734506
+  },
+  "NA": {
+   "name": "Namibia",
+   "iso3": "NAM",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 3868551730.39163,
+   "gni_pc_1999_usd": 2230,
+   "pop_1999": 1776368
+  },
+  "NC": {
+   "name": "New Caledonia",
+   "iso3": "NCL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 3647802049.80911,
+   "gni_pc_1999_usd": 13070,
+   "pop_1999": 218527
+  },
+  "NE": {
+   "name": "Niger",
+   "iso3": "NER",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 2537789820.69295,
+   "gni_pc_1999_usd": 240,
+   "pop_1999": 11117411
+  },
+  "NG": {
+   "name": "Nigeria",
+   "iso3": "NGA",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 59145077039.1437,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 123047320
+  },
+  "NI": {
+   "name": "Nicaragua",
+   "iso3": "NIC",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 4856026259.07657,
+   "gni_pc_1999_usd": 930,
+   "pop_1999": 4954018
+  },
+  "NL": {
+   "name": "Netherlands",
+   "iso3": "NLD",
+   "income_2026": "High income",
+   "gdp_1999_usd": 447778514140.155,
+   "gni_pc_1999_usd": 28150,
+   "pop_1999": 15812088
+  },
+  "NO": {
+   "name": "Norway",
+   "iso3": "NOR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 161304620986.768,
+   "gni_pc_1999_usd": 35560,
+   "pop_1999": 4461913
+  },
+  "NP": {
+   "name": "Nepal",
+   "iso3": "NPL",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 5033642384.10596,
+   "gni_pc_1999_usd": 210,
+   "pop_1999": 24125199
+  },
+  "NR": {
+   "name": "Naoero",
+   "iso3": "NRU",
+   "income_2026": "High income",
+   "gdp_1999_usd": 27328612.6080962,
+   "gni_pc_1999_usd": 3300,
+   "pop_1999": 10187
+  },
+  "NZ": {
+   "name": "New Zealand",
+   "iso3": "NZL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 58762260625.8758,
+   "gni_pc_1999_usd": 15040,
+   "pop_1999": 3835100
+  },
+  "OM": {
+   "name": "Oman",
+   "iso3": "OMN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 17832769830.9493,
+   "gni_pc_1999_usd": 7270,
+   "pop_1999": 2252909
+  },
+  "PA": {
+   "name": "Panama",
+   "iso3": "PAN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 11660704800,
+   "gni_pc_1999_usd": 3620,
+   "pop_1999": 2951822
+  },
+  "PE": {
+   "name": "Peru",
+   "iso3": "PER",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 50187324567.883,
+   "gni_pc_1999_usd": 2030,
+   "pop_1999": 26186504
+  },
+  "PF": {
+   "name": "French Polynesia",
+   "iso3": "PYF",
+   "income_2026": "High income",
+   "gdp_1999_usd": 3911602004.14205,
+   "gni_pc_1999_usd": 19810,
+   "pop_1999": 236595
+  },
+  "PG": {
+   "name": "Papua New Guinea",
+   "iso3": "PNG",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 3477038204.01733,
+   "gni_pc_1999_usd": 670,
+   "pop_1999": 5349333
+  },
+  "PH": {
+   "name": "Philippines",
+   "iso3": "PHL",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 85640171045.1254,
+   "gni_pc_1999_usd": 1230,
+   "pop_1999": 77753257
+  },
+  "PK": {
+   "name": "Pakistan",
+   "iso3": "PAK",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 62973857068.5113,
+   "gni_pc_1999_usd": 410,
+   "pop_1999": 150565377
+  },
+  "PL": {
+   "name": "Poland",
+   "iso3": "POL",
+   "income_2026": "High income",
+   "gdp_1999_usd": 170704452714.673,
+   "gni_pc_1999_usd": 4460,
+   "pop_1999": 38660271
+  },
+  "PR": {
+   "name": "Puerto Rico (US)",
+   "iso3": "PRI",
+   "income_2026": "High income",
+   "gdp_1999_usd": 57841000000,
+   "gni_pc_1999_usd": 9590,
+   "pop_1999": 3800081
+  },
+  "PS": {
+   "name": "West Bank and Gaza",
+   "iso3": "PSE",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 4271200000,
+   "gni_pc_1999_usd": 1800,
+   "pop_1999": 2848431
+  },
+  "PT": {
+   "name": "Portugal",
+   "iso3": "PRT",
+   "income_2026": "High income",
+   "gdp_1999_usd": 127470385557.184,
+   "gni_pc_1999_usd": 12260,
+   "pop_1999": 10217828
+  },
+  "PW": {
+   "name": "Palau",
+   "iso3": "PLW",
+   "income_2026": "High income",
+   "gdp_1999_usd": 144206500,
+   "gni_pc_1999_usd": 8250,
+   "pop_1999": 18901
+  },
+  "PY": {
+   "name": "Paraguay",
+   "iso3": "PRY",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 8837070235.51892,
+   "gni_pc_1999_usd": 1670,
+   "pop_1999": 5003135
+  },
+  "QA": {
+   "name": "Qatar",
+   "iso3": "QAT",
+   "income_2026": "High income",
+   "gdp_1999_usd": 12393131868.1319,
+   "gni_pc_1999_usd": 19050,
+   "pop_1999": 612500
+  },
+  "RO": {
+   "name": "Romania",
+   "iso3": "ROU",
+   "income_2026": "High income",
+   "gdp_1999_usd": 35953156753.739,
+   "gni_pc_1999_usd": 1610,
+   "pop_1999": 22472040
+  },
+  "RS": {
+   "name": "Serbia",
+   "iso3": "SRB",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 20878694850.5767,
+   "gni_pc_1999_usd": 2800,
+   "pop_1999": 7540401
+  },
+  "RU": {
+   "name": "Russian Federation",
+   "iso3": "RUS",
+   "income_2026": "High income",
+   "gdp_1999_usd": 195907128350.934,
+   "gni_pc_1999_usd": 1750,
+   "pop_1999": 147214776
+  },
+  "RW": {
+   "name": "Rwanda",
+   "iso3": "RWA",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 2157108262.84452,
+   "gni_pc_1999_usd": 250,
+   "pop_1999": 8147912
+  },
+  "SA": {
+   "name": "Saudi Arabia",
+   "iso3": "SAU",
+   "income_2026": "High income",
+   "gdp_1999_usd": 161717066666.667,
+   "gni_pc_1999_usd": 10250,
+   "pop_1999": 15472075
+  },
+  "SB": {
+   "name": "Solomon Islands",
+   "iso3": "SLB",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 488024514.369359,
+   "gni_pc_1999_usd": 1080,
+   "pop_1999": 430500
+  },
+  "SC": {
+   "name": "Seychelles",
+   "iso3": "SYC",
+   "income_2026": "High income",
+   "gdp_1999_usd": 662838614.880674,
+   "gni_pc_1999_usd": 7630,
+   "pop_1999": 80410
+  },
+  "SD": {
+   "name": "Sudan",
+   "iso3": "SDN",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 10682028339.6898,
+   "gni_pc_1999_usd": 330,
+   "pop_1999": 27130613
+  },
+  "SE": {
+   "name": "Sweden",
+   "iso3": "SWE",
+   "income_2026": "High income",
+   "gdp_1999_usd": 274318357862.122,
+   "gni_pc_1999_usd": 31310,
+   "pop_1999": 8857874
+  },
+  "SG": {
+   "name": "Singapore",
+   "iso3": "SGP",
+   "income_2026": "High income",
+   "gdp_1999_usd": 86286849754.8905,
+   "gni_pc_1999_usd": 23360,
+   "pop_1999": 3958723
+  },
+  "SI": {
+   "name": "Slovenia",
+   "iso3": "SVN",
+   "income_2026": "High income",
+   "gdp_1999_usd": 22609669083.7179,
+   "gni_pc_1999_usd": 11270,
+   "pop_1999": 1983045
+  },
+  "SK": {
+   "name": "Slovak Republic",
+   "iso3": "SVK",
+   "income_2026": "High income",
+   "gdp_1999_usd": 20813421086.4137,
+   "gni_pc_1999_usd": 4010,
+   "pop_1999": 5396020
+  },
+  "SL": {
+   "name": "Sierra Leone",
+   "iso3": "SLE",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 669386623.951402,
+   "gni_pc_1999_usd": 160,
+   "pop_1999": 4318043
+  },
+  "SM": {
+   "name": "San Marino",
+   "iso3": "SMR",
+   "income_2026": "High income",
+   "gdp_1999_usd": 1109473282.23938,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 26459
+  },
+  "SN": {
+   "name": "Senegal",
+   "iso3": "SEN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 6592834932.80876,
+   "gni_pc_1999_usd": 670,
+   "pop_1999": 9730887
+  },
+  "SO": {
+   "name": "Somalia, Fed. Rep.",
+   "iso3": "SOM",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 3045751527.66005,
+   "gni_pc_1999_usd": 320,
+   "pop_1999": 8492059
+  },
+  "SR": {
+   "name": "Suriname",
+   "iso3": "SUR",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 886290697.674419,
+   "gni_pc_1999_usd": 1950,
+   "pop_1999": 466916
+  },
+  "SS": {
+   "name": "South Sudan",
+   "iso3": "SSD",
+   "income_2026": "Low income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 5771628
+  },
+  "ST": {
+   "name": "Sao Tome and Principe",
+   "iso3": "STP",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 77302211.9248351,
+   "gni_pc_1999_usd": 510,
+   "pop_1999": 142442
+  },
+  "SV": {
+   "name": "El Salvador",
+   "iso3": "SLV",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 11284197000,
+   "gni_pc_1999_usd": 1790,
+   "pop_1999": 5913900
+  },
+  "SX": {
+   "name": "Sint Maarten (Dutch part)",
+   "iso3": "SXM",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 30977
+  },
+  "SY": {
+   "name": "Syrian Arab Republic",
+   "iso3": "SYR",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 15873875968.9922,
+   "gni_pc_1999_usd": 820,
+   "pop_1999": 16228061
+  },
+  "SZ": {
+   "name": "Eswatini",
+   "iso3": "SWZ",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 1547888495.98428,
+   "gni_pc_1999_usd": 1670,
+   "pop_1999": 1030782
+  },
+  "TC": {
+   "name": "Turks and Caicos Islands",
+   "iso3": "TCA",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 17959
+  },
+  "TD": {
+   "name": "Chad",
+   "iso3": "TCD",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 1534673583.2487,
+   "gni_pc_1999_usd": 190,
+   "pop_1999": 8222705
+  },
+  "TG": {
+   "name": "Togo",
+   "iso3": "TGO",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 2226577203.91399,
+   "gni_pc_1999_usd": 460,
+   "pop_1999": 4665754
+  },
+  "TH": {
+   "name": "Thailand",
+   "iso3": "THA",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 126669211778.94,
+   "gni_pc_1999_usd": 1980,
+   "pop_1999": 62299043
+  },
+  "TJ": {
+   "name": "Tajikistan",
+   "iso3": "TJK",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 1086612290.27171,
+   "gni_pc_1999_usd": 170,
+   "pop_1999": 6208370
+  },
+  "TL": {
+   "name": "Timor-Leste",
+   "iso3": "TLS",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 225357600,
+   "gni_pc_1999_usd": 500,
+   "pop_1999": 834697
+  },
+  "TM": {
+   "name": "Turkmenistan",
+   "iso3": "TKM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 2450564100.18292,
+   "gni_pc_1999_usd": 620,
+   "pop_1999": 4492170
+  },
+  "TN": {
+   "name": "Tunisia",
+   "iso3": "TUN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 22943202174.9668,
+   "gni_pc_1999_usd": 2250,
+   "pop_1999": 9655963
+  },
+  "TO": {
+   "name": "Tonga",
+   "iso3": "TON",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 199208717.501913,
+   "gni_pc_1999_usd": 2050,
+   "pop_1999": 102046
+  },
+  "TR": {
+   "name": "Turkiye",
+   "iso3": "TUR",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 256673939247.773,
+   "gni_pc_1999_usd": 3930,
+   "pop_1999": 64591923
+  },
+  "TT": {
+   "name": "Trinidad and Tobago",
+   "iso3": "TTO",
+   "income_2026": "High income",
+   "gdp_1999_usd": 6808982520.75759,
+   "gni_pc_1999_usd": 4700,
+   "pop_1999": 1314708
+  },
+  "TV": {
+   "name": "Tuvalu",
+   "iso3": "TUV",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 14800503.2582747,
+   "gni_pc_1999_usd": 2710,
+   "pop_1999": 9496
+  },
+  "TZ": {
+   "name": "Tanzania",
+   "iso3": "TZA",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 12704334195.8151,
+   "gni_pc_1999_usd": 380,
+   "pop_1999": 33300330
+  },
+  "UA": {
+   "name": "Ukraine",
+   "iso3": "UKR",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 31580639553.8298,
+   "gni_pc_1999_usd": 760,
+   "pop_1999": 49976446
+  },
+  "UG": {
+   "name": "Uganda",
+   "iso3": "UGA",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 5998563257.94659,
+   "gni_pc_1999_usd": 280,
+   "pop_1999": 23257281
+  },
+  "US": {
+   "name": "United States",
+   "iso3": "USA",
+   "income_2026": "High income",
+   "gdp_1999_usd": 9631172000000,
+   "gni_pc_1999_usd": 33680,
+   "pop_1999": 279040000
+  },
+  "UY": {
+   "name": "Uruguay",
+   "iso3": "URY",
+   "income_2026": "High income",
+   "gdp_1999_usd": 23983945190.6202,
+   "gni_pc_1999_usd": 7400,
+   "pop_1999": 3254015
+  },
+  "UZ": {
+   "name": "Uzbekistan",
+   "iso3": "UZB",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 17078465982.0282,
+   "gni_pc_1999_usd": 650,
+   "pop_1999": 24476008
+  },
+  "VC": {
+   "name": "St. Vincent and the Grenadines",
+   "iso3": "VCT",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 390718518.518519,
+   "gni_pc_1999_usd": 3140,
+   "pop_1999": 113366
+  },
+  "VE": {
+   "name": "Venezuela, RB",
+   "iso3": "VEN",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 97972842461.5131,
+   "gni_pc_1999_usd": 3530,
+   "pop_1999": 24066593
+  },
+  "VG": {
+   "name": "British Virgin Islands",
+   "iso3": "VGB",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 19730
+  },
+  "VI": {
+   "name": "Virgin Islands (U.S.)",
+   "iso3": "VIR",
+   "income_2026": "High income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 108599
+  },
+  "VN": {
+   "name": "Viet Nam",
+   "iso3": "VNM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 28683659006.7752,
+   "gni_pc_1999_usd": 370,
+   "pop_1999": 76287452
+  },
+  "VU": {
+   "name": "Vanuatu",
+   "iso3": "VUT",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 268006972.690296,
+   "gni_pc_1999_usd": 1430,
+   "pop_1999": 182048
+  },
+  "WS": {
+   "name": "Samoa",
+   "iso3": "WSM",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 255408060.259486,
+   "gni_pc_1999_usd": 1380,
+   "pop_1999": 180275
+  },
+  "XK": {
+   "name": "Kosovo",
+   "iso3": "XKX",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": null,
+   "gni_pc_1999_usd": null,
+   "pop_1999": 1871524
+  },
+  "YE": {
+   "name": "Yemen, Rep.",
+   "iso3": "YEM",
+   "income_2026": "Low income",
+   "gdp_1999_usd": 7639325295.88287,
+   "gni_pc_1999_usd": 340,
+   "pop_1999": 19029420
+  },
+  "ZA": {
+   "name": "South Africa",
+   "iso3": "ZAF",
+   "income_2026": "Upper middle income",
+   "gdp_1999_usd": 151516957078.536,
+   "gni_pc_1999_usd": 3300,
+   "pop_1999": 46730335
+  },
+  "ZM": {
+   "name": "Zambia",
+   "iso3": "ZMB",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 3404284890.5306,
+   "gni_pc_1999_usd": 370,
+   "pop_1999": 9740005
+  },
+  "ZW": {
+   "name": "Zimbabwe",
+   "iso3": "ZWE",
+   "income_2026": "Lower middle income",
+   "gdp_1999_usd": 6861500000,
+   "gni_pc_1999_usd": 400,
+   "pop_1999": 11783458
+  }
+ }
+}

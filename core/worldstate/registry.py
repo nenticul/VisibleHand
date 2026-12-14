@@ -32,8 +32,9 @@ UNIVERSE = [
     "CO", "ES", "TH", "GR", "FR", "ID", "EG", "IN",
 ]
 
-# Crisis_dataset uses ISO-2 codes that mostly match; Sri Lanka is "SL" there.
-CRISIS_DATASET_ALIASES = {"LK": "SL"}
+# crisis_dataset now uses ISO-2 codes throughout (Sri Lanka was "SL" until the
+# label audit in docs/research/label_audit.md), so no aliases are needed.
+CRISIS_DATASET_ALIASES: dict[str, str] = {}
 
 # ── Economic indicators → *_z feature columns ────────────────────────────────
 ECON_METRICS = [

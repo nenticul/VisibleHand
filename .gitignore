@@ -12,3 +12,6 @@ venv/
 .mypy_cache/
 htmlcov/
 .coverage
+
+# crisisbench raw downloads (third-party data; sources and versions are recorded in the loaders)
+data/raw/

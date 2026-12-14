@@ -1,0 +1,571 @@
+{
+  "sims": 400,
+  "seed": 20261214,
+  "rq1": [
+    {
+      "rate": 0.05,
+      "countries": 44,
+      "delta_auc": 0.02,
+      "mean_positives": 56.5575,
+      "power_nominal": 0.0525,
+      "power_holm_worst": 0.0075
+    },
+    {
+      "rate": 0.05,
+      "countries": 44,
+      "delta_auc": 0.04,
+      "mean_positives": 54.96,
+      "power_nominal": 0.2325,
+      "power_holm_worst": 0.0625
+    },
+    {
+      "rate": 0.05,
+      "countries": 44,
+      "delta_auc": 0.06,
+      "mean_positives": 56.1425,
+      "power_nominal": 0.5525,
+      "power_holm_worst": 0.2025
+    },
+    {
+      "rate": 0.05,
+      "countries": 44,
+      "delta_auc": 0.08,
+      "mean_positives": 55.295,
+      "power_nominal": 0.7375,
+      "power_holm_worst": 0.4175
+    },
+    {
+      "rate": 0.05,
+      "countries": 44,
+      "delta_auc": 0.1,
+      "mean_positives": 55.315,
+      "power_nominal": 0.8975,
+      "power_holm_worst": 0.6225
+    },
+    {
+      "rate": 0.05,
+      "countries": 44,
+      "delta_auc": 0.12,
+      "mean_positives": 55.545,
+      "power_nominal": 0.985,
+      "power_holm_worst": 0.8675
+    },
+    {
+      "rate": 0.05,
+      "countries": 80,
+      "delta_auc": 0.02,
+      "mean_positives": 101.87,
+      "power_nominal": 0.17,
+      "power_holm_worst": 0.04
+    },
+    {
+      "rate": 0.05,
+      "countries": 80,
+      "delta_auc": 0.04,
+      "mean_positives": 100.035,
+      "power_nominal": 0.4725,
+      "power_holm_worst": 0.185
+    },
+    {
+      "rate": 0.05,
+      "countries": 80,
+      "delta_auc": 0.06,
+      "mean_positives": 101.88,
+      "power_nominal": 0.8025,
+      "power_holm_worst": 0.515
+    },
+    {
+      "rate": 0.05,
+      "countries": 80,
+      "delta_auc": 0.08,
+      "mean_positives": 101.7575,
+      "power_nominal": 0.975,
+      "power_holm_worst": 0.8375
+    },
+    {
+      "rate": 0.05,
+      "countries": 80,
+      "delta_auc": 0.1,
+      "mean_positives": 100.56,
+      "power_nominal": 1.0,
+      "power_holm_worst": 0.99
+    },
+    {
+      "rate": 0.05,
+      "countries": 80,
+      "delta_auc": 0.12,
+      "mean_positives": 101.1,
+      "power_nominal": 1.0,
+      "power_holm_worst": 0.99
+    },
+    {
+      "rate": 0.05,
+      "countries": 120,
+      "delta_auc": 0.02,
+      "mean_positives": 152.5925,
+      "power_nominal": 0.2525,
+      "power_holm_worst": 0.06
+    },
+    {
+      "rate": 0.05,
+      "countries": 120,
+      "delta_auc": 0.04,
+      "mean_positives": 154.1725,
+      "power_nominal": 0.6075,
+      "power_holm_worst": 0.3125
+    },
+    {
+      "rate": 0.05,
+      "countries": 120,
+      "delta_auc": 0.06,
+      "mean_positives": 151.915,
+      "power_nominal": 0.9425,
+      "power_holm_worst": 0.8
+    },
+    {
+      "rate": 0.05,
+      "countries": 120,
+      "delta_auc": 0.08,
+      "mean_positives": 150.045,
+      "power_nominal": 0.9975,
+      "power_holm_worst": 0.9825
+    },
+    {
+      "rate": 0.05,
+      "countries": 120,
+      "delta_auc": 0.1,
+      "mean_positives": 152.02,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    },
+    {
+      "rate": 0.05,
+      "countries": 120,
+      "delta_auc": 0.12,
+      "mean_positives": 154.2525,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    },
+    {
+      "rate": 0.08,
+      "countries": 44,
+      "delta_auc": 0.02,
+      "mean_positives": 91.585,
+      "power_nominal": 0.0975,
+      "power_holm_worst": 0.015
+    },
+    {
+      "rate": 0.08,
+      "countries": 44,
+      "delta_auc": 0.04,
+      "mean_positives": 91.4175,
+      "power_nominal": 0.39,
+      "power_holm_worst": 0.16
+    },
+    {
+      "rate": 0.08,
+      "countries": 44,
+      "delta_auc": 0.06,
+      "mean_positives": 92.455,
+      "power_nominal": 0.62,
+      "power_holm_worst": 0.285
+    },
+    {
+      "rate": 0.08,
+      "countries": 44,
+      "delta_auc": 0.08,
+      "mean_positives": 93.0075,
+      "power_nominal": 0.8775,
+      "power_holm_worst": 0.6525
+    },
+    {
+      "rate": 0.08,
+      "countries": 44,
+      "delta_auc": 0.1,
+      "mean_positives": 92.3075,
+      "power_nominal": 0.9925,
+      "power_holm_worst": 0.935
+    },
+    {
+      "rate": 0.08,
+      "countries": 44,
+      "delta_auc": 0.12,
+      "mean_positives": 90.9075,
+      "power_nominal": 0.9975,
+      "power_holm_worst": 0.975
+    },
+    {
+      "rate": 0.08,
+      "countries": 80,
+      "delta_auc": 0.02,
+      "mean_positives": 166.54,
+      "power_nominal": 0.2025,
+      "power_holm_worst": 0.055
+    },
+    {
+      "rate": 0.08,
+      "countries": 80,
+      "delta_auc": 0.04,
+      "mean_positives": 167.3475,
+      "power_nominal": 0.5425,
+      "power_holm_worst": 0.26
+    },
+    {
+      "rate": 0.08,
+      "countries": 80,
+      "delta_auc": 0.06,
+      "mean_positives": 167.2525,
+      "power_nominal": 0.9225,
+      "power_holm_worst": 0.715
+    },
+    {
+      "rate": 0.08,
+      "countries": 80,
+      "delta_auc": 0.08,
+      "mean_positives": 167.8425,
+      "power_nominal": 1.0,
+      "power_holm_worst": 0.9875
+    },
+    {
+      "rate": 0.08,
+      "countries": 80,
+      "delta_auc": 0.1,
+      "mean_positives": 167.835,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    },
+    {
+      "rate": 0.08,
+      "countries": 80,
+      "delta_auc": 0.12,
+      "mean_positives": 168.1125,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    },
+    {
+      "rate": 0.08,
+      "countries": 120,
+      "delta_auc": 0.02,
+      "mean_positives": 250.025,
+      "power_nominal": 0.3475,
+      "power_holm_worst": 0.1325
+    },
+    {
+      "rate": 0.08,
+      "countries": 120,
+      "delta_auc": 0.04,
+      "mean_positives": 253.435,
+      "power_nominal": 0.775,
+      "power_holm_worst": 0.5325
+    },
+    {
+      "rate": 0.08,
+      "countries": 120,
+      "delta_auc": 0.06,
+      "mean_positives": 253.6325,
+      "power_nominal": 0.9875,
+      "power_holm_worst": 0.9375
+    },
+    {
+      "rate": 0.08,
+      "countries": 120,
+      "delta_auc": 0.08,
+      "mean_positives": 249.97,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    },
+    {
+      "rate": 0.08,
+      "countries": 120,
+      "delta_auc": 0.1,
+      "mean_positives": 253.6925,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    },
+    {
+      "rate": 0.08,
+      "countries": 120,
+      "delta_auc": 0.12,
+      "mean_positives": 249.905,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    }
+  ],
+  "did": [
+    {
+      "countries": 44,
+      "post_years": 3,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.03275596992867904,
+      "mean_post_positives": 7.7875,
+      "power_nominal": 0.1025,
+      "power_holm_worst": 0.0225
+    },
+    {
+      "countries": 44,
+      "post_years": 3,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06110044261011675,
+      "mean_post_positives": 8.0125,
+      "power_nominal": 0.175,
+      "power_holm_worst": 0.075
+    },
+    {
+      "countries": 44,
+      "post_years": 3,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.09085582033733312,
+      "mean_post_positives": 7.7525,
+      "power_nominal": 0.4,
+      "power_holm_worst": 0.16
+    },
+    {
+      "countries": 44,
+      "post_years": 3,
+      "recall_share": 0.5,
+      "memory_auc_gain": 0.13614944195053844,
+      "mean_post_positives": 8.1075,
+      "power_nominal": 0.625,
+      "power_holm_worst": 0.3875
+    },
+    {
+      "countries": 44,
+      "post_years": 5,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.029705339219579952,
+      "mean_post_positives": 13.1025,
+      "power_nominal": 0.105,
+      "power_holm_worst": 0.0425
+    },
+    {
+      "countries": 44,
+      "post_years": 5,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06507271669687478,
+      "mean_post_positives": 13.115,
+      "power_nominal": 0.2575,
+      "power_holm_worst": 0.09
+    },
+    {
+      "countries": 44,
+      "post_years": 5,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.08961286276426722,
+      "mean_post_positives": 13.2525,
+      "power_nominal": 0.4375,
+      "power_holm_worst": 0.1725
+    },
+    {
+      "countries": 44,
+      "post_years": 5,
+      "recall_share": 0.5,
+      "memory_auc_gain": 0.13673626556768176,
+      "mean_post_positives": 13.1025,
+      "power_nominal": 0.825,
+      "power_holm_worst": 0.5725
+    },
+    {
+      "countries": 44,
+      "post_years": 8,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.032132979769263346,
+      "mean_post_positives": 20.3,
+      "power_nominal": 0.1275,
+      "power_holm_worst": 0.03
+    },
+    {
+      "countries": 44,
+      "post_years": 8,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06572743300160788,
+      "mean_post_positives": 21.255,
+      "power_nominal": 0.315,
+      "power_holm_worst": 0.1025
+    },
+    {
+      "countries": 44,
+      "post_years": 8,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.08904096536904361,
+      "mean_post_positives": 20.865,
+      "power_nominal": 0.5725,
+      "power_holm_worst": 0.2425
+    },
+    {
+      "countries": 44,
+      "post_years": 8,
+      "recall_share": 0.5,
+      "memory_auc_gain": 0.13765975590756388,
+      "mean_post_positives": 21.23,
+      "power_nominal": 0.905,
+      "power_holm_worst": 0.7225
+    },
+    {
+      "countries": 80,
+      "post_years": 3,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.032259019435015,
+      "mean_post_positives": 14.4425,
+      "power_nominal": 0.0875,
+      "power_holm_worst": 0.0375
+    },
+    {
+      "countries": 80,
+      "post_years": 3,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.0612482460594196,
+      "mean_post_positives": 14.0,
+      "power_nominal": 0.28,
+      "power_holm_worst": 0.11
+    },
+    {
+      "countries": 80,
+      "post_years": 3,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.09144493636793992,
+      "mean_post_positives": 14.02,
+      "power_nominal": 0.5425,
+      "power_holm_worst": 0.3275
+    },
+    {
+      "countries": 80,
+      "post_years": 3,
+      "recall_share": 0.5,
+      "memory_auc_gain": 0.13717007679596574,
+      "mean_post_positives": 14.3775,
+      "power_nominal": 0.865,
+      "power_holm_worst": 0.6525
+    },
+    {
+      "countries": 80,
+      "post_years": 5,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.033324045108234196,
+      "mean_post_positives": 23.715,
+      "power_nominal": 0.2,
+      "power_holm_worst": 0.06
+    },
+    {
+      "countries": 80,
+      "post_years": 5,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06369316026852784,
+      "mean_post_positives": 24.105,
+      "power_nominal": 0.3925,
+      "power_holm_worst": 0.18
+    },
+    {
+      "countries": 80,
+      "post_years": 5,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.09088100839867032,
+      "mean_post_positives": 23.275,
+      "power_nominal": 0.6975,
+      "power_holm_worst": 0.3975
+    },
+    {
+      "countries": 80,
+      "post_years": 5,
+      "recall_share": 0.5,
+      "memory_auc_gain": 0.136704419998994,
+      "mean_post_positives": 23.79,
+      "power_nominal": 0.9275,
+      "power_holm_worst": 0.83
+    },
+    {
+      "countries": 80,
+      "post_years": 8,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.033045527205288486,
+      "mean_post_positives": 37.7575,
+      "power_nominal": 0.195,
+      "power_holm_worst": 0.065
+    },
+    {
+      "countries": 80,
+      "post_years": 8,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06436396553829064,
+      "mean_post_positives": 38.2825,
+      "power_nominal": 0.5175,
+      "power_holm_worst": 0.275
+    },
+    {
+      "countries": 80,
+      "post_years": 8,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.09161035155096102,
+      "mean_post_positives": 37.71,
+      "power_nominal": 0.82,
+      "power_holm_worst": 0.5825
+    },
+    {
+      "countries": 80,
+      "post_years": 8,
+      "recall_share": 0.5,
+      "memory_auc_gain": 0.13829539286526024,
+      "mean_post_positives": 38.125,
+      "power_nominal": 0.9925,
+      "power_holm_worst": 0.9525
+    }
+  ],
+  "neutering": [
+    {
+      "countries": 44,
+      "recall_share": 0.05,
+      "memory_auc_gain": 0.020675788703921213,
+      "power_nominal": 0.3675,
+      "power_holm_worst": 0.12
+    },
+    {
+      "countries": 44,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.036391701496361326,
+      "power_nominal": 0.6025,
+      "power_holm_worst": 0.255
+    },
+    {
+      "countries": 44,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06939223315226815,
+      "power_nominal": 0.93,
+      "power_holm_worst": 0.705
+    },
+    {
+      "countries": 44,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.09414231118441219,
+      "power_nominal": 1.0,
+      "power_holm_worst": 0.92
+    },
+    {
+      "countries": 80,
+      "recall_share": 0.05,
+      "memory_auc_gain": 0.02166515745740123,
+      "power_nominal": 0.6475,
+      "power_holm_worst": 0.33
+    },
+    {
+      "countries": 80,
+      "recall_share": 0.1,
+      "memory_auc_gain": 0.037746883367565626,
+      "power_nominal": 0.88,
+      "power_holm_worst": 0.65
+    },
+    {
+      "countries": 80,
+      "recall_share": 0.2,
+      "memory_auc_gain": 0.06749353358890514,
+      "power_nominal": 1.0,
+      "power_holm_worst": 0.9725
+    },
+    {
+      "countries": 80,
+      "recall_share": 0.3,
+      "memory_auc_gain": 0.09417017646675321,
+      "power_nominal": 1.0,
+      "power_holm_worst": 1.0
+    }
+  ],
+  "seconds": 78.2
+}

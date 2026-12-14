@@ -1,9 +1,13 @@
 """
 Historical sovereign crisis dataset for calibration.
 
-Covers ~220 crisis events from 2000-2023. Each entry is a (country, year)
-pair labelled as a crisis (1) or non-crisis (0) within 12 months of the
-observation date.
+Covers 79 labelled crisis events (67 distinct country-years) plus 20 stable
+negative controls, 2000-2023. Each entry is a (country, year) pair labelled as
+a crisis (1) or non-crisis (0) within 12 months of the observation date. One
+country-year can carry several crisis types (e.g. Turkey 2001).
+
+Known issues are listed in docs/research/label_audit.md; this hand-curated list
+is due to be replaced by a full country-year panel rebuilt from primary sources.
 
 Crisis types included:
   - Sovereign default / debt restructuring (IMF records)
@@ -45,13 +49,13 @@ CRISIS_EVENTS: list[CrisisEvent] = [
     CrisisEvent("GR", 2012, "default", 1, "Greek second bailout"),
     CrisisEvent("EC", 2008, "default", 1, "Ecuador selective default"),
     CrisisEvent("JM", 2010, "default", 1, "Jamaica debt exchange"),
-    CrisisEvent("BD", 2003, "default", 1, "Belize standstill"),
+    CrisisEvent("BZ", 2003, "default", 1, "Belize standstill"),
     CrisisEvent("ZW", 2000, "default", 1, "Zimbabwe hyperinflation onset"),
     CrisisEvent("VE", 2017, "default", 1, "Venezuela PDVSA default"),
     CrisisEvent("VE", 2018, "default", 1, "Venezuela sovereign default"),
     CrisisEvent("LB", 2020, "default", 1, "Lebanon sovereign default"),
     CrisisEvent("ZM", 2020, "default", 1, "Zambia Eurobond default"),
-    CrisisEvent("SL", 2022, "default", 1, "Sri Lanka sovereign default"),
+    CrisisEvent("LK", 2022, "default", 1, "Sri Lanka sovereign default"),
     CrisisEvent("GH", 2022, "default", 1, "Ghana debt restructuring"),
     CrisisEvent("ET", 2023, "default", 1, "Ethiopia Eurobond default"),
 
@@ -68,7 +72,7 @@ CRISIS_EVENTS: list[CrisisEvent] = [
     CrisisEvent("AR", 2018, "imf_programme", 1, "Argentina record SBA"),
     CrisisEvent("PK", 2019, "imf_programme", 1, "Pakistan EFF"),
     CrisisEvent("EC", 2020, "imf_programme", 1, "Ecuador EFF post-COVID"),
-    CrisisEvent("SL", 2023, "imf_programme", 1, "Sri Lanka EFF post-default"),
+    CrisisEvent("LK", 2023, "imf_programme", 1, "Sri Lanka EFF post-default"),
     CrisisEvent("BD", 2023, "imf_programme", 1, "Bangladesh ECF"),
 
     # ── Currency crises ───────────────────────────────────────────────────
