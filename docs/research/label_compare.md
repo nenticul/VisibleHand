@@ -30,10 +30,10 @@ because sources date the same crisis differently.
 ## currency
 
 - In both, same year: AR 2002, BR 2015, EG 2016, NG 2016, NG 2023, TR 2001, TR 2018
-- In both, a year apart: EG 2022
-- Only in VisibleHand's list: AR 2018, LB 2019, TR 2021, VE 2013, ZA 2015
+- In both, a year apart: EG 2022, LB 2019
+- Only in VisibleHand's list: AR 2018, TR 2021, VE 2013, ZA 2015
 - VisibleHand events outside the 80-country universe: none
-- Only in the panel: 40 (AR 2014, AR 2023, BR 2020, BY 2009, BY 2015, CO 2015, DO 2003, EG 2003, ET 2024, GH 2000, GH 2009, GH 2014, GH 2022, IR 2002, IR 2013, KZ 2016, LB 2023, LK 2022, LY 2002, LY 2021, MM 2012, PK 2023, PY 2002, RU 2015, SD 2012, SD 2018, SY 2011, SY 2016, SY 2022, UA 2009, UA 2014, UY 2002, UZ 2017, VE 2002, VE 2011, VE 2016, YE 2019, ZW 2003, ZW 2008, ZW 2022)
+- Only in the panel: 36 (AR 2014, AR 2023, BR 2020, BY 2009, BY 2015, CO 2015, DO 2003, EG 2003, ET 2024, GH 2000, GH 2009, GH 2014, GH 2022, IR 2013, KZ 2016, LK 2022, LY 2002, LY 2021, PK 2023, PY 2002, RU 2015, SD 2012, SD 2018, SY 2011, SY 2016, SY 2022, UA 2009, UA 2014, UY 2002, VE 2002, VE 2011, VE 2016, YE 2019, ZW 2003, ZW 2008, ZW 2022)
 
 ## default
 

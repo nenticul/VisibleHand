@@ -7,7 +7,7 @@ unlabelled cells have no source yet and must be filled before the labels are fro
 | --- | ---: | ---: | ---: | --- |
 | default | 31 | 2,080 | 0 | BoC-BoE BoC-BoE-Database-2026 |
 | imf_programme | 57 | 1,920 | 160 | IMF MONA |
-| currency | 48 | 2,023 | 57 | Laeven & Valencia rule on WDI PA.NUS.FCRF |
+| currency | 45 | 2,023 | 57 | Laeven & Valencia rule on WDI PA.NUS.FCRF; World Bank, Lebanon Economic Monitor, Spring 2021 |
 | banking | 18 | 2,080 | 0 | Laeven & Valencia (2026), IMF WP/26/94, Table A1 |
 | civil_war | 22 | 2,000 | 80 | UCDP/PRIO ACD 25.1 |
 | coup | 10 | 2,080 | 0 | Powell & Thyne V2026.08.29 |
@@ -18,15 +18,12 @@ unlabelled cells have no source yet and must be filled before the labels are fro
 - BD 2003 imf_programme: check for an arrangement approved before 2002
 - GH 2003 imf_programme: check for an arrangement approved before 2002
 - KE 2003 imf_programme: check for an arrangement approved before 2002
-- LB 2023 currency: official rate moved in 2023; the market collapse began in 2019-20
+- LB 2020 currency: Parallel-market rate: the peg of 1,507.5 lira per dollar broke in late 2019 and the market rate averaged several times the peg in 2020; the official rate was unchanged until 2023, so the WDI series misses it
 - LK 2003 imf_programme: check for an arrangement approved before 2002
 - TR 2005 imf_programme: check for an arrangement approved before 2002
 - VE 2016 default: a much larger default followed in 2017 (US$16,941m vs US$255m); the window absorbs it
-- IR 2002 currency: official rate unification (March 2002), not a market collapse
 - UY 2002 imf_programme: check for an arrangement approved before 2002
 - DO 2003 imf_programme: check for an arrangement approved before 2002
 - EC 2003 imf_programme: check for an arrangement approved before 2002
 - CI 2002 imf_programme: check for an arrangement approved before 2002
-- UZ 2017 currency: exchange-rate liberalisation and unification (September 2017)
 - CM 2005 imf_programme: check for an arrangement approved before 2002
-- MM 2012 currency: official kyat float and rate unification (April 2012)

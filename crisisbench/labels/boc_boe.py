@@ -102,13 +102,16 @@ def _note(series, y: int, all_jumps: list[int], iso2: str) -> str:
     return "; ".join(notes)
 
 
-def onsets(path: Path | None = None) -> list[Onset]:
+def onsets(path: Path | None = None, include_official: bool = False) -> list[Onset]:
+    """Default onsets. include_official=True adds official-creditor arrears: a robustness
+    variant only; the main label leaves them out (decided 14 December 2026)."""
+    columns = MARKET + OFFICIAL if include_official else MARKET
     data, edition = read(path)
     last = max(y for s in data.values() for y in s)
     out = []
     for iso2 in sorted(BY_ISO2):
         series = data.get(iso2, {})
-        all_jumps = jumps(series, MARKET, LOOKBACK_FROM, min(last, LAST_YEAR))
+        all_jumps = jumps(series, columns, LOOKBACK_FROM, min(last, LAST_YEAR))
         for y in first_in_window(all_jumps):
             if FIRST_YEAR <= y:
                 out.append(Onset(iso2, y, "default", f"BoC-BoE {edition}", note=_note(series, y, all_jumps, iso2)))

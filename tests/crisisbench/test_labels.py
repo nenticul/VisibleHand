@@ -129,3 +129,18 @@ def test_known_imf_programmes():
         assert case in got
     assert ("EG", 2020) not in got  # follows the 2016 EFF within 12 months
     assert not any(iso2 == "MX" for iso2, _ in got)  # Mexico has only Flexible Credit Lines
+
+
+@pytest.mark.skipif(not currency_rule.CACHE.exists(), reason="exchange rates not cached")
+def test_rate_unifications_are_not_currency_crises():
+    got = {(o.iso2, o.year) for o in currency_rule.onsets()}
+    for case in currency_rule.UNIFICATIONS:
+        assert case not in got
+
+
+@pytest.mark.skipif(not _have_manual("boc_boe"), reason="BoC-BoE file not downloaded")
+def test_official_arrears_only_in_robustness_variant():
+    main = {(o.iso2, o.year) for o in boc_boe.onsets()}
+    wide = {(o.iso2, o.year) for o in boc_boe.onsets(include_official=True)}
+    assert len(wide) > len(main)
+    assert ("MX", 2017) in wide and ("MX", 2017) not in main  # official arrears only

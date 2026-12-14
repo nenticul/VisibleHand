@@ -61,6 +61,13 @@ SOURCES = {
             "https://www.imf.org/external/np/pdr/mona/Arrangements.aspx (MONA full dataset, 2002 to date)",
             "the arrangements export (tab-delimited or Excel)",
         ),
+        ManualSource(
+            "weo",
+            (),
+            "https://www.imf.org/external/pubs/ft/weo/data/weohistorical.xlsx "
+            "(Historical WEO Forecasts Database, linked from the WEO FAQ page)",
+            "weohistorical.xlsx",
+        ),
     ]
 }
 

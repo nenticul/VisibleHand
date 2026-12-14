@@ -80,3 +80,9 @@ Fixed while building `crisisbench/labels/`, before any forecast exists:
 - **IMF programmes** (MONA): approval of a new non-precautionary lending arrangement with none in effect in the previous 12 months. Flexible and precautionary credit lines and non-lending instruments are left out. MONA lacks arrangements approved before about mid-2002 (for example Turkey's of February 2002 and Argentina's of March 2000), so 2000-2001 are unlabelled. Onsets in 2002-2006 are flagged: at least Argentina 2003, Uruguay 2002 and Turkey 2005 are known successors of programmes missing from MONA and should become 0 once checked.
 
 Comparison with the old list: `docs/research/label_compare.md`. Coverage: `docs/research/label_coverage.md`.
+
+## Decisions taken 14 December 2026
+
+1. **Borderline banking crises are not onsets.** The seven borderline cases in the universe (Switzerland, France, Hungary, Kazakhstan and Russia in 2008; Vietnam 2022; Sri Lanka 2023) stay out of the main label, because the paper says they did not meet its definition. `laeven_valencia.onsets(include_borderline=True)` gives the robustness variant.
+2. **Official exchange-rate unifications are not currency crises.** Iran 2002, Myanmar 2012, Uzbekistan 2017 and Lebanon 2023 are removed before the 5-year window is applied (`currency_rule.UNIFICATIONS`). Lebanon's real collapse is hand-coded as 2020 in `data/crisisbench/hand_coded.csv`, from the parallel-market rate.
+3. **Arrears to official creditors are not defaults in the main label.** `boc_boe.onsets(include_official=True)` is the robustness variant. It adds 64 onsets and drops 12, including Mexico 2017, China 2010 and South Africa 2007, which shows how noisy official-arrears data are as a crisis signal.

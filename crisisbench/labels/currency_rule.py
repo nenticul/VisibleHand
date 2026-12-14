@@ -42,8 +42,10 @@ CONVERSIONS = {
 # (to be coded by hand): Zimbabwe's ZWL-to-ZiG switch in April 2024 mixes units
 # inside the 2024 annual average.
 NOT_COMPARABLE = {("ZW", 2025)}
-# Onsets kept but flagged for a decision before the labels are frozen.
-REVIEW_NOTES = {
+# Official-rate unifications: the official rate jumped to meet a market rate that had
+# already moved, so these are not crises. Decided 14 December 2026; they are removed
+# before the 5-year window is applied. Lebanon's real collapse is hand-coded (2020).
+UNIFICATIONS = {
     ("IR", 2002): "official rate unification (March 2002), not a market collapse",
     ("MM", 2012): "official kyat float and rate unification (April 2012)",
     ("UZ", 2017): "exchange-rate liberalisation and unification (September 2017)",
@@ -101,7 +103,8 @@ def crisis_years(series: dict[int, float], iso2: str = "") -> list[int]:
     """Years meeting the rule for one country's LCU-per-USD series."""
     dep = depreciations(iso2, series)
     hits = [y for y in sorted(dep)
-            if dep[y] >= THRESHOLD and y - 1 in dep and dep[y] - dep[y - 1] >= EXCESS]
+            if dep[y] >= THRESHOLD and y - 1 in dep and dep[y] - dep[y - 1] >= EXCESS
+            and (iso2, y) not in UNIFICATIONS]
     kept: list[int] = []
     for y in hits:
         if not kept or y - kept[-1] >= WINDOW:
@@ -114,6 +117,5 @@ def onsets(cache: Path = CACHE) -> list[Onset]:
     for iso2, series in sorted(load(cache).items()):
         for y in crisis_years(series, iso2):
             if FIRST_YEAR <= y <= LAST_YEAR:
-                out.append(Onset(iso2, y, "currency", "Laeven & Valencia rule on WDI PA.NUS.FCRF",
-                                 note=REVIEW_NOTES.get((iso2, y), "")))
+                out.append(Onset(iso2, y, "currency", "Laeven & Valencia rule on WDI PA.NUS.FCRF"))
     return out
