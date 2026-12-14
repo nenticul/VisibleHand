@@ -18,3 +18,4 @@ data/raw/
 
 # dossiers hold third-party text; only the manifest of hashes is committed
 data/crisisbench/dossiers/dossiers.jsonl
+data/crisisbench/leakscreen/dossier_hits.jsonl
