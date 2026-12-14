@@ -15,3 +15,6 @@ htmlcov/
 
 # crisisbench raw downloads (third-party data; sources and versions are recorded in the loaders)
 data/raw/
+
+# dossiers hold third-party text; only the manifest of hashes is committed
+data/crisisbench/dossiers/dossiers.jsonl
