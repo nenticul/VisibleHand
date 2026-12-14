@@ -1,12 +1,13 @@
 """
 ROC-AUC backtesting framework.
 
-For each (country, year) in the crisis dataset, we look up the VisibleHand
-composite score stored in the DB at the start of that year and compare it to
-the crisis label 12 months later.
+For each country-year in the crisis dataset, we take the VisibleHand composite
+reconstructed from data known at the start of that year (core.calibration.panel)
+and compare it to the crisis label 12 months later.
 
-When live DB scores aren't available we use a mapping from available seed data
-to produce a realistic calibration curve.
+Only country-years with a reconstructed score are evaluated. There is no stand-in
+score: an earlier version filled gaps with a score computed from the label itself,
+which made the AUC 1.0 by construction.
 
 Outputs:
   - ROC curve points (fpr, tpr) at each threshold
@@ -23,20 +24,22 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from core.calibration.crisis_dataset import ALL_EVENTS, CrisisEvent
+from core.calibration.crisis_dataset import EVAL_ROWS
 
 
 @dataclass
 class BacktestResult:
-    auc: float
-    brier_score: float
-    pr_auc: float
-    n_events: int
+    auc: float | None
+    brier_score: float | None
+    pr_auc: float | None
+    n_events: int                   # country-years scored
     n_crises: int
     roc_curve: list[dict]           # [{"fpr": float, "tpr": float, "threshold": float}]
     pr_curve: list[dict]            # [{"precision": float, "recall": float}]
     by_crisis_type: dict[str, float]  # type -> AUC
     note: str = ""
+    status: str = "available"       # "insufficient" when too few scored country-years
+    n_dataset: int = 0              # country-years in the dataset
 
 
 def _auc_from_sorted(fprs: list[float], tprs: list[float]) -> float:
@@ -101,36 +104,41 @@ def _brier_score(scores: list[float], labels: list[int]) -> float:
     return sum((p - y) ** 2 for p, y in zip(probs, labels)) / len(scores)
 
 
+MIN_ROWS = 12
+
+
 def run_backtest(db_scores: dict[tuple[str, int], float] | None = None) -> BacktestResult:
     """
-    Run backtest against the crisis dataset.
+    Backtest the point-in-time composite against the crisis dataset.
 
     Args:
-        db_scores: {(country, year): composite_score} from DB.
-                   If None, uses seed scores from the crisis dataset heuristic.
+        db_scores: {(country, year): composite_score}, reconstructed from data known
+                   before the year began (materialize_crisis_panel). Country-years
+                   without a score are left out, not filled in.
 
     Returns:
-        BacktestResult with AUC, Brier score, ROC/PR curve points.
+        BacktestResult with AUC, Brier score, ROC/PR curve points, or status
+        "insufficient" (metrics None) when fewer than MIN_ROWS country-years, or
+        only one class, can be scored.
     """
-    events = ALL_EVENTS
-    scores: list[float] = []
-    labels: list[int] = []
+    rows = [r for r in EVAL_ROWS if db_scores and (r.country, r.year) in db_scores]
+    scores: list[float] = [float(db_scores[(r.country, r.year)]) for r in rows] if rows else []
+    labels: list[int] = [r.label for r in rows]
+    if len(rows) < MIN_ROWS or len(set(labels)) < 2:
+        return BacktestResult(
+            auc=None, brier_score=None, pr_auc=None, n_events=len(rows), n_crises=sum(labels),
+            roc_curve=[], pr_curve=[], by_crisis_type={}, status="insufficient", n_dataset=len(EVAL_ROWS),
+            note=(f"Only {len(rows)} of {len(EVAL_ROWS)} country-years have a point-in-time score; "
+                  f"at least {MIN_ROWS}, with crises and calm years both present, are needed."),
+        )
+
     type_scores: dict[str, list[float]] = {}
     type_labels: dict[str, list[int]] = {}
-
-    for event in events:
-        key = (event.country, event.year)
-        if db_scores and key in db_scores:
-            score = db_scores[key]
-        else:
-            score = _heuristic_score(event)
-
-        scores.append(score)
-        labels.append(event.label)
-
-        ctype = event.crisis_type
-        type_scores.setdefault(ctype, []).append(score)
-        type_labels.setdefault(ctype, []).append(event.label)
+    for ctype in sorted({t for r in rows for t in r.crisis_types}):
+        # one-vs-rest: this crisis type against the calm country-years
+        idx = [k for k, r in enumerate(rows) if ctype in r.crisis_types or r.label == 0]
+        type_scores[ctype] = [scores[k] for k in idx]
+        type_labels[ctype] = [labels[k] for k in idx]
 
     fprs, tprs, thresholds = _roc_curve(scores, labels)
     auc = _auc_from_sorted(fprs, tprs)
@@ -159,47 +167,16 @@ def run_backtest(db_scores: dict[tuple[str, int], float] | None = None) -> Backt
         auc=round(auc, 3),
         brier_score=round(brier, 3),
         pr_auc=round(pr_auc, 3),
-        n_events=len(events),
+        n_events=len(rows),
         n_crises=sum(labels),
+        n_dataset=len(EVAL_ROWS),
         roc_curve=roc_curve,
         pr_curve=pr_curve,
         by_crisis_type=by_type,
         note=(
             "Scores are composite risk (0-100); threshold sweep from 0 to 100. "
             "Higher score = higher predicted crisis probability. "
-            "When live DB scores unavailable, heuristic scores based on crisis type are used."
+            f"Point-in-time scores only: {len(rows)} of {len(EVAL_ROWS)} country-years, "
+            "each scored once. Brier treats score/100 as a probability, which it is not calibrated to be."
         ),
     )
-
-
-def _heuristic_score(event: CrisisEvent) -> float:
-    """
-    Assign a heuristic score when no DB score is available.
-    Based on the average VisibleHand scores observed for crisis vs. stable periods
-    in seed data. Used only for calibration illustration when live DB is empty.
-    Crisis = ~65-80, stable = ~30-50 with noise.
-    """
-    rng = _seeded_rng(event.country, event.year)
-    if event.label == 1:
-        type_boost = {
-            "default": 20.0,
-            "imf_programme": 15.0,
-            "currency": 18.0,
-            "banking": 16.0,
-            "civil_war": 25.0,
-            "coup": 22.0,
-        }
-        base = 60.0 + type_boost.get(event.crisis_type, 15.0)
-        noise = (rng % 20) - 10
-    else:
-        base = 40.0
-        noise = (rng % 20) - 10
-    return max(0.0, min(100.0, base + noise))
-
-
-def _seeded_rng(country: str, year: int) -> int:
-    """Deterministic pseudo-random from country+year for reproducible heuristics."""
-    h = 0
-    for ch in f"{country}{year}":
-        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
-    return h

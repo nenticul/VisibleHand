@@ -6,6 +6,7 @@ from core.calibration.crisis_dataset import (
     ALL_EVENTS,
     CRISIS_EVENTS,
     NEGATIVE_CONTROLS,
+    EVAL_ROWS,
     CrisisEvent,
     get_crisis_labels,
     get_positive_rate,
@@ -49,6 +50,14 @@ class TestCrisisDataset:
         rate = get_positive_rate()
         # Should be between 50% and 95% given our dataset construction
         assert 0.5 < rate < 0.95
+
+    def test_each_country_year_scored_once(self):
+        keys = [(r.country, r.year) for r in EVAL_ROWS]
+        assert len(keys) == len(set(keys))
+        assert len(EVAL_ROWS) == len({(e.country, e.year) for e in ALL_EVENTS})
+        tr = next(r for r in EVAL_ROWS if (r.country, r.year) == ("TR", 2001))
+        assert tr.label == 1 and len(tr.crisis_types) == 3
+        assert all(r.crisis_types == () for r in EVAL_ROWS if r.label == 0)
 
     def test_crisis_types_present(self):
         types = {e.crisis_type for e in CRISIS_EVENTS}
@@ -116,44 +125,64 @@ class TestROCCurve:
         assert bs == pytest.approx(1.0, abs=0.01)
 
 
-class TestBacktest:
-    def test_run_backtest_returns_result(self):
-        result = run_backtest()
-        assert result.auc > 0.0
-        assert result.brier_score >= 0.0
-        assert result.n_events == len(ALL_EVENTS)
-        assert result.n_crises > 0
+def _scores(crisis: float = 80.0, calm: float = 30.0, spread: float = 30.0) -> dict:
+    """A deterministic, imperfect score per country-year (no reference to labels
+    beyond the class means), standing in for point-in-time composites."""
+    import random
+    rng = random.Random(11)
+    return {(r.country, r.year): (crisis if r.label else calm) + rng.uniform(-spread, spread)
+            for r in EVAL_ROWS}
 
-    def test_backtest_auc_above_random(self):
-        # Heuristic scores should give AUC > 0.5 (they're designed to be informative)
+
+class TestBacktest:
+    def test_no_scores_means_no_metric(self):
+        # Nothing is filled in: without point-in-time scores there is no AUC.
         result = run_backtest()
-        assert result.auc > 0.55, f"AUC {result.auc} not above 0.55 — check heuristic scores"
-        # Note: heuristic AUC may be 1.0 because synthetic scores perfectly separate
-        # crisis (60-85) from non-crisis (30-55). Live DB scores will be noisier.
+        assert result.status == "insufficient"
+        assert result.auc is None and result.n_events == 0
+        assert result.n_dataset == len(EVAL_ROWS)
+
+    def test_too_few_scores_insufficient(self):
+        db = dict(list(_scores().items())[:5])
+        assert run_backtest(db_scores=db).status == "insufficient"
+
+    def test_only_scored_country_years_count(self):
+        db = _scores()
+        keep = dict(list(db.items())[::2])
+        result = run_backtest(db_scores=keep)
+        assert result.status == "available"
+        assert result.n_events == len(keep)
 
     def test_backtest_roc_curve_valid(self):
-        result = run_backtest()
+        result = run_backtest(db_scores=_scores())
         assert len(result.roc_curve) > 5
         for pt in result.roc_curve:
             assert 0.0 <= pt["fpr"] <= 1.0
             assert 0.0 <= pt["tpr"] <= 1.0
 
     def test_backtest_by_crisis_type(self):
-        result = run_backtest()
-        # by_crisis_type only includes types with both positive and negative examples.
-        # With current dataset (negatives use type "none"), this may be empty.
-        assert isinstance(result.by_crisis_type, dict)
+        result = run_backtest(db_scores=_scores())
+        assert "currency" in result.by_crisis_type
+        assert all(0.0 <= v <= 1.0 for v in result.by_crisis_type.values())
 
     def test_backtest_with_perfect_db_scores(self):
-        # Provide perfect DB scores: crisis -> 90, non-crisis -> 10
-        db = {(e.country, e.year): 90.0 if e.label == 1 else 10.0
-              for e in ALL_EVENTS}
+        db = {(r.country, r.year): 90.0 if r.label == 1 else 10.0 for r in EVAL_ROWS}
         result = run_backtest(db_scores=db)
-        assert result.auc > 0.90
+        assert result.auc > 0.99
+        assert result.n_events == len(EVAL_ROWS)
+
+    def test_uninformative_scores_near_chance(self):
+        db = {(r.country, r.year): 50.0 for r in EVAL_ROWS}
+        from core.calibration.evaluation import auc_score as rank_auc
+        rows = list(db)
+        assert rank_auc([db[k] for k in rows], [get_crisis_labels()[k] for k in rows]) == pytest.approx(0.5)
 
     def test_pr_auc_positive(self):
-        result = run_backtest()
-        assert result.pr_auc > 0.0
+        assert run_backtest(db_scores=_scores()).pr_auc > 0.0
+
+    def test_stand_in_score_is_gone(self):
+        import core.calibration.backtest as bt
+        assert not hasattr(bt, "_heuristic_score")
 
 
 class TestEvaluationMetrics:
@@ -204,47 +233,56 @@ class TestEvaluationMetrics:
         assert all(b["count"] >= 1 for b in curve)
 
     def test_temporal_cv_no_lookahead(self):
-        from core.calibration.crisis_dataset import ALL_EVENTS as EV
-        from core.calibration.backtest import _heuristic_score
-        cv = temporal_calibration_cv(EV, _heuristic_score)
+        db = _scores()
+        cv = temporal_calibration_cv(EVAL_ROWS, lambda r: db[(r.country, r.year)])
         assert cv["available"] is True
         # every fold trains only on strictly-earlier years
         for f in cv["folds"]:
             assert f["n_train"] > 0 and f["n_test"] > 0
 
     def test_paired_bootstrap_detects_difference(self):
-        from core.calibration.crisis_dataset import ALL_EVENTS as EV
-        from core.calibration.backtest import _heuristic_score
         import numpy as np
-        labels = [e.label for e in EV]
-        good = [_heuristic_score(e) for e in EV]
-        rand = list(np.random.default_rng(0).random(len(EV)))
+        db = _scores(spread=20.0)
+        labels = [r.label for r in EVAL_ROWS]
+        good = [db[(r.country, r.year)] for r in EVAL_ROWS]
+        rand = list(np.random.default_rng(0).random(len(EVAL_ROWS)))
         cmp = paired_bootstrap_compare(good, rand, labels, n_boot=500)
         assert cmp["favours"] == "A"
         assert cmp["delta"] > 0
 
-    def test_baselines_present(self):
-        from core.calibration.crisis_dataset import ALL_EVENTS as EV
-        b = baseline_results(EV)
-        assert "random" in b and "base_rate" in b and "crisis_type_prior" in b
+    def test_baselines_present_and_no_label_leak(self):
+        b = baseline_results([r.label for r in EVAL_ROWS])
+        assert "random" in b and "base_rate" in b
+        assert "crisis_type_prior" not in b          # leaked the label (AUC 1.0)
+        assert b["random"]["point"] < 0.8
 
 
 class TestRunEvaluation:
+    def test_no_scores_no_report(self):
+        assert run_evaluation(n_boot=100) is None
+        assert run_evaluation(db_scores=dict(list(_scores().items())[:5]), n_boot=100) is None
+
     def test_report_structure(self):
-        rep = run_evaluation(n_boot=300)
-        assert rep.n_events == len(ALL_EVENTS)
-        assert rep.auc["point"] >= 0.5
+        rep = run_evaluation(db_scores=_scores(), n_boot=300)
+        assert rep.n_events == len(EVAL_ROWS)
+        assert 0.5 <= rep.auc["point"] < 1.0
         assert rep.average_precision["point"] >= 0.0
         assert rep.temporal_cv["available"] is True
         assert "reliability" in rep.brier_decomposition
-        assert rep.score_source.startswith("heuristic")
+        assert rep.score_source.startswith("live_db")
+        assert "crisis_type_prior" not in rep.baselines
 
     def test_live_db_scores_path(self):
-        # Supplying perfect DB scores should be reflected in score_source + AUC
-        db = {(e.country, e.year): 90.0 if e.label == 1 else 10.0 for e in ALL_EVENTS}
+        db = {(r.country, r.year): 90.0 if r.label == 1 else 10.0 for r in EVAL_ROWS}
         rep = run_evaluation(db_scores=db, n_boot=300)
         assert "live_db" in rep.score_source
         assert rep.auc["point"] > 0.9
+
+    def test_partial_scores_evaluate_only_those(self):
+        db = _scores()
+        part = {k: v for k, v in db.items() if k[1] >= 2010}
+        rep = run_evaluation(db_scores=part, n_boot=100)
+        assert rep.n_events == len(part)
 
     def test_live_only_evaluation(self):
         from core.calibration.evaluation import live_only_evaluation
@@ -260,6 +298,14 @@ class TestRunEvaluation:
         assert out["n"] == 30 and out["n_crises"] == 15
         assert out["auc"]["point"] > 0.95
         assert out["auc"]["ci_low"] is not None
+
+    def test_live_only_by_type_uses_all_types(self):
+        from core.calibration.evaluation import live_only_evaluation
+        events = [{"label": 1, "score": 80.0, "crisis_types": ["banking", "currency"]} for _ in range(8)]
+        events += [{"label": 0, "score": 20.0, "crisis_types": []} for _ in range(8)]
+        out = live_only_evaluation(events, n_boot=100)
+        assert out["by_crisis_type"]["banking"]["n"] == 8
+        assert out["by_crisis_type"]["currency"]["n"] == 8
 
     def test_live_only_evaluation_insufficient(self):
         from core.calibration.evaluation import live_only_evaluation
@@ -306,8 +352,8 @@ class TestPanelMaterialisation:
 
     def test_empty_db_all_insufficient(self, monkeypatch):
         import core.calibration.panel as panel
-        monkeypatch.setattr(panel, "ALL_EVENTS",
-                            [SimpleNamespace(country="AR", year=2018, crisis_type="currency", label=1)])
+        monkeypatch.setattr(panel, "EVAL_ROWS",
+                            [SimpleNamespace(country="AR", year=2018, crisis_types=("currency",), label=1)])
         db = _FakeSession({})
         out = panel.materialize_crisis_panel(db)
         assert out["scores"] == {}
@@ -316,8 +362,8 @@ class TestPanelMaterialisation:
 
     def test_scores_when_data_present(self, monkeypatch):
         import core.calibration.panel as panel
-        monkeypatch.setattr(panel, "ALL_EVENTS",
-                            [SimpleNamespace(country="AR", year=2018, crisis_type="currency", label=1)])
+        monkeypatch.setattr(panel, "EVAL_ROWS",
+                            [SimpleNamespace(country="AR", year=2018, crisis_types=("currency",), label=1)])
         # economic history strictly before 2018, plus a leaking 2019 row
         ind = [SimpleNamespace(country_code="AR", metric="gdp_growth", year=y, date=None,
                                value=float(2 - (y - 2010) * 0.3)) for y in range(2010, 2018)]

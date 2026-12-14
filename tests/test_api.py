@@ -228,11 +228,14 @@ def test_calibration_summary(client):
 
 
 def test_calibration_roc(client):
+    # The test database has no history, so there is no point-in-time AUC to report,
+    # and nothing may be filled in to produce one.
     resp = client.get("/calibration/roc")
     assert resp.status_code == 200
     body = resp.json()
-    assert "auc" in body
-    assert body["auc"] > 0.0
+    assert body["status"] == "insufficient"
+    assert body["auc"] is None
+    assert body["n_events"] == 0
 
 
 def test_calibration_roc_with_curve(client):
@@ -240,7 +243,20 @@ def test_calibration_roc_with_curve(client):
     assert resp.status_code == 200
     body = resp.json()
     assert "roc_curve" in body
-    assert len(body["roc_curve"]) > 5
+
+
+def test_calibration_evaluation_live_only(client):
+    body = client.get("/calibration/evaluation?n_boot=200").json()
+    assert body["status"] == "insufficient"
+    removed = client.get("/calibration/evaluation?source=heuristic").json()
+    assert removed["status"] == "removed"
+
+
+def test_validation_page_renders_without_data(client):
+    resp = client.get("/validation")
+    assert resp.status_code == 200
+    from core.calibration.crisis_dataset import EVAL_ROWS
+    assert f"0 of {len(EVAL_ROWS)} labelled country-years scored" in resp.text
 
 
 def test_calibration_dataset(client):

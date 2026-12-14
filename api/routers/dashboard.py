@@ -1797,7 +1797,6 @@ def _build_studio(latest: list) -> str:
 <div class="shockrow">
   <div class="sgrp"><span class="gl">Score source</span>
     <select class="focus-sel" id="btsrc">
-      <option value="heuristic">Heuristic bridge</option>
       <option value="live">Live point-in-time panel (C7)</option></select></div>
   <div class="sgrp"><span class="gl">Bootstrap</span>
     <select class="focus-sel" id="btboot">
@@ -2245,6 +2244,8 @@ _STUDIO_JS = r"""<script>(function(){
       .then(function(j){
         $("runbt").disabled=false;
         if(j.status==="error"){ $("btstatus").textContent="error: "+j.message; return; }
+        if(j.status==="insufficient"){ $("btstatus").textContent="not enough data";
+          $("btresults").innerHTML='<div class="corr-c">'+j.message+'</div>'; return; }
         $("btstatus").textContent="done · "+(j.score_source||src);
         var bd=j.brier_decomposition||{}, h='';
         h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">';
@@ -2256,7 +2257,7 @@ _STUDIO_JS = r"""<script>(function(){
         h+='</div>';
         if(j.baselines){
           h+='<div class="corr-c"><b>vs no-skill:</b> random AUC '+j.baselines.random.point.toFixed(3)
-            +' · crisis-type prior '+j.baselines.crisis_type_prior.point.toFixed(3)+'</div>';
+            +' · base rate 0.500</div>';
         }
         var t=j.temporal_cv;
         if(t && t.available){
@@ -2266,7 +2267,8 @@ _STUDIO_JS = r"""<script>(function(){
         if(j.panel_coverage){
           var c=j.panel_coverage;
           h+='<div class="corr-c" style="margin-top:4px"><b>Panel coverage:</b> '+c.live+'/'+c.n_events
-            +' events scored live ('+Math.round(c.coverage_rate*100)+'%), '+c.insufficient+' heuristic fallback</div>';
+            +' country-years scored ('+Math.round(c.coverage_rate*100)+'%); the other '+c.insufficient
+            +' are left out, not filled in</div>';
         }
         $("btresults").innerHTML=h;
       })
@@ -2544,10 +2546,13 @@ def _ci_bar(point: float, lo, hi, label: str, ref: float = 0.5) -> str:
 
 
 def _build_validation(bt, scores: list, ev=None, hz=None, live=None) -> str:
-    roc = _svg_roc(bt.roc_curve, bt.auc)
+    have = bt.auc is not None
+    roc = _svg_roc(bt.roc_curve, bt.auc) if have else f'<div class="vsub">{bt.note}</div>'
     dist = _svg_histogram([s.composite for s in scores])
-    kpis = [("ROC-AUC", f"{bt.auc:.2f}"), ("Brier", f"{bt.brier_score:.3f}"),
-            ("PR-AUC", f"{bt.pr_auc:.2f}"), ("Events", str(bt.n_events)),
+    kpis = [("ROC-AUC", f"{bt.auc:.2f}" if have else "—"),
+            ("Brier", f"{bt.brier_score:.3f}" if have else "—"),
+            ("PR-AUC", f"{bt.pr_auc:.2f}" if have else "—"),
+            ("Country-years scored", f"{bt.n_events} of {bt.n_dataset}"),
             ("Crises", str(bt.n_crises))]
     kpi_html = "".join(
         f'<div style="flex:1;min-width:90px;border:1px solid #000;padding:8px 10px;background:#fff">'
@@ -2591,14 +2596,14 @@ def _build_validation(bt, scores: list, ev=None, hz=None, live=None) -> str:
                        f'<span style="position:absolute;left:0;top:0;bottom:0;width:{w}%;background:{_risk_color(d["auc"]*100)}"></span></span>'
                        f'<span class="mono" style="width:54px;text-align:right">{d["auc"]:.2f} ·n{d["n"]}</span></div>')
         live_section = f"""
-<div class="lab-hd">★ Live result — point-in-time reconstruction (no heuristic fill)</div>
+<div class="lab-hd">★ Live result — point-in-time reconstruction, one row per country-year</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #000">{kcards}</div>
 <div class="vrow">
   <div class="vcard">
     <div class="vh2">Reliability — live point-in-time scores</div>
-    <div class="vsub">Calibration of the {live['n']} crisis events the DB reconstructs from
-      data known before each crisis. {cov.get('live')}/{cov.get('n_events')} events have
-      point-in-time coverage; the rest can't be scored live yet.</div>
+    <div class="vsub">Calibration over the {live['n']} country-years the DB reconstructs from
+      data known before each year began. {cov.get('live')}/{cov.get('n_events')} country-years have
+      point-in-time coverage; the rest are left out, not filled in.</div>
     {('<div class="vsub" style="margin-bottom:6px">Sub-scorer coverage across live events: '
       + ' · '.join(f'<b>{k}</b> {v}' for k, v in cov.get('feature_coverage', {}).items())
       + ' — economic-dominated until political/governance history backfills.</div>')
@@ -2621,8 +2626,6 @@ def _build_validation(bt, scores: list, ev=None, hz=None, live=None) -> str:
         bars = _ci_bar(auc["point"], auc.get("ci_low"), auc.get("ci_high"), "Model AUC")
         bars += _ci_bar(ap["point"], ap.get("ci_low"), ap.get("ci_high"),
                         f"Model AP (base {ev.base_rate:.2f})", ref=ev.base_rate)
-        bars += _ci_bar(bl["crisis_type_prior"]["point"], bl["crisis_type_prior"].get("ci_low"),
-                        bl["crisis_type_prior"].get("ci_high"), "Baseline: type prior")
         bars += _ci_bar(bl["random"]["point"], bl["random"].get("ci_low"),
                         bl["random"].get("ci_high"), "Baseline: random")
 
@@ -2717,8 +2720,8 @@ def _build_validation(bt, scores: list, ev=None, hz=None, live=None) -> str:
 <div class="window">
 {_titlebar("VisibleHand — Calibration & Validation", "/")}
 <div class="statbar">
-  <span><span class="ldot"></span>{bt.n_events} labelled events &#183; {bt.n_crises} crises</span>
-  <span style="color:#555">2000–2023 backtest</span>
+  <span><span class="ldot"></span>{bt.n_events} of {bt.n_dataset} labelled country-years scored &#183; {bt.n_crises} crises</span>
+  <span style="color:#555">2000–2023 point-in-time backtest</span>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #000">{kpi_html}</div>
 {live_section}
@@ -2727,8 +2730,8 @@ def _build_validation(bt, scores: list, ev=None, hz=None, live=None) -> str:
 <div class="vrow">
   <div class="vcard">
     <div class="vh2">ROC curve — does an elevated score precede a crisis?</div>
-    <div class="vsub">Threshold sweep over composite scores 12 months before each labelled
-      stress event. The diagonal is chance; bowed toward the top-left is skill.</div>
+    <div class="vsub">Threshold sweep over point-in-time composite scores at the start of each
+      labelled country-year. The diagonal is chance; bowed toward the top-left is skill.</div>
     {roc}
   </div>
   <div class="vcard">
@@ -2740,9 +2743,14 @@ def _build_validation(bt, scores: list, ev=None, hz=None, live=None) -> str:
   </div>
 </div>
 <div style="padding:10px 12px;border-top:1px solid #000;font-size:11px;color:#555;line-height:1.6">
-  <b>Honest note.</b> {"The ★ live section is the real result: composites reconstructed from data known before each crisis (no look-ahead), over the events the DB actually covers. Small n means wide CIs — read the interval. The lower ROC/by-type panels use a heuristic bridge across all events and remain illustrative of the framework." if live is not None else (bt.note + " A heuristic stands in where live per-year DB scores are unavailable, so AUC here is illustrative of the framework, not a published result.")}
-  The full historical study (Reinhart–Rogoff defaults, IMF restructurings,
-  UCDP conflicts) is the path to a fully-powered citable figure. Methodology: <a href="/methodology">/methodology</a>.
+  <b>Honest note.</b> Every number on this page uses composites reconstructed from data
+  stored before each year began, over only the country-years the database can reconstruct;
+  nothing is filled in. Small n means wide intervals: read the interval, not the point.
+  Two known limits remain. Calm years are hand-picked stable controls rather than every
+  country-year, which flatters the AUC. And stored figures are today's revised values, filtered
+  by year rather than by publication date. A rebuild on a full country-year panel with
+  as-published IMF data is under way. Earlier versions of this page showed an AUC near 1.0
+  from a stand-in score computed from the label; it has been removed. Methodology: <a href="/methodology">/methodology</a>.
 </div>
 {_tabbar([("Browse","/"),("Dashboard","/dashboard"),("Compare","/compare"),("Map","/map"),("Studio","/studio"),("Validation",""),("API","/api"),("",""),("Exit","/")], active="Validation")}
 </div></div></body></html>"""
@@ -2945,11 +2953,12 @@ async def studio_page(db: Session = Depends(get_db)) -> HTMLResponse:
 
 @router.get("/validation", response_class=HTMLResponse, include_in_schema=False)
 async def validation_page(db: Session = Depends(get_db)) -> HTMLResponse:
-    from api.routers.calibration import _cached_backtest, _cached_evaluation, cached_panel
-    bt = _cached_backtest()
+    from api.routers.calibration import cached_panel, live_backtest, live_evaluation
+    bt = live_backtest(db)
     try:
-        ev = _cached_evaluation(2000)
+        ev = live_evaluation(db, 2000)
     except Exception:
+        log.exception("validation evaluation failed")
         ev = None
     hz = None
     live = None
@@ -3171,7 +3180,7 @@ async def terminal(db: Session = Depends(get_db)) -> HTMLResponse:
 
 
 @router.get("/methodology", response_class=HTMLResponse, include_in_schema=False)
-async def methodology_page() -> HTMLResponse:
+async def methodology_page(db: Session = Depends(get_db)) -> HTMLResponse:
     try:
         from core.scoring.composite import DEFAULT_WEIGHTS
         weights = DEFAULT_WEIGHTS
@@ -3179,19 +3188,21 @@ async def methodology_page() -> HTMLResponse:
         weights = {"economic": 0.45, "political": 0.25, "nlp_sentiment": 0.20, "governance": 0.10}
 
     try:
-        from core.calibration.backtest import run_backtest
-        bt = run_backtest()
+        from api.routers.calibration import live_backtest
+        bt = live_backtest(db)
+        if bt.auc is None:
+            raise ValueError(bt.note)
         cal_rows = (
             f'<div class="d-row"><span class="d-label">ROC-AUC</span><span class="d-val">{bt.auc:.3f}</span></div>'
             f'<div class="d-row"><span class="d-label">Brier score</span><span class="d-val">{bt.brier_score:.3f}</span></div>'
             f'<div class="d-row"><span class="d-label">PR-AUC</span><span class="d-val">{bt.pr_auc:.3f}</span></div>'
-            f'<div class="d-row"><span class="d-label">Events (n)</span><span class="d-val">{bt.n_events}</span></div>'
+            f'<div class="d-row"><span class="d-label">Country-years scored</span><span class="d-val">{bt.n_events}</span></div>'
             f'<div class="d-row"><span class="d-label">Crises (n)</span><span class="d-val">{bt.n_crises}</span></div>'
         )
         bt_note = bt.note
     except Exception:
-        cal_rows = '<div class="d-row"><span class="d-label">AUC</span><span class="d-val">unavailable â€” run /calibration/roc</span></div>'
-        bt_note = "Backtest unavailable. Run /calibration/roc to trigger."
+        cal_rows = '<div class="d-row"><span class="d-label">AUC</span><span class="d-val">not enough point-in-time data</span></div>'
+        bt_note = "Too few country-years can be reconstructed point-in-time to report an AUC; see /validation."
 
     def wrow(name, pct, sources):
         bar_w = int(pct * 100)
@@ -3238,7 +3249,7 @@ async def methodology_page() -> HTMLResponse:
       <tbody>{weight_rows}</tbody>
     </table>
     <p style="font-size:10px;color:#666;margin-top:6px">
-      Weights derived from backtested AUC optimisation. Override via POST /risk/&#123;code&#125; with weight fields.
+      Hand-set weights, not yet fitted to data. Override via POST /risk/&#123;code&#125; with weight fields.
     </p>
   </div>
 </div>
@@ -3389,7 +3400,7 @@ async def methodology_page() -> HTMLResponse:
       </div>
       <div style="padding:6px 8px">
         <div class="infobox" style="margin:0">
-          Dataset: ~220 crisis events (sovereign defaults, IMF programmes,
+          Dataset: 79 crisis entries in 67 country-years plus 20 stable controls, scored once per country-year (sovereign defaults, IMF programmes,
           currency crises, banking crises, civil war onsets, coups).<br>
           Sources: IMF HPDD Â· Laeven &amp; Valencia (2012/2018) Â· UCDP Â·
           REIGN Â· World Bank (2000â€“2023).
@@ -3489,7 +3500,7 @@ async def api_reference() -> HTMLResponse:
         ep("GET", "/calibration/roc", "Full ROC/PR curve data Â· include_curve=true for arrays",
            "include_curve: bool",
            "â†’ ROCResult"),
-        ep("GET", "/calibration/dataset", "Crisis event dataset (220 events, 2000â€“2023)",
+        ep("GET", "/calibration/dataset", "Crisis event dataset (67 crisis country-years + 20 controls, 2000â€“2023)",
            "",
            "â†’ &#123; n_total, events: [â€¦] &#125;"),
         ep("GET", "/health", "API health + DB connectivity + scored country count",

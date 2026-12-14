@@ -111,12 +111,12 @@ All free or public. New sources are **ingested and exposed first**, and only add
 
 This is what separates VisibleHand from a dashboard: the model is held to a **labelled historical crisis dataset** (sovereign defaults, IMF programmes, currency/banking crises, civil-war onsets, coups — 2000–2023, with hard-negative stable controls) and evaluated with real rigor. All of it is exposed at `/calibration/*` and visualised at `/validation`.
 
-- **Rigorous evaluation harness** (`core/calibration/evaluation.py`): rank-based (Mann-Whitney) AUC + average precision with **stratified bootstrap confidence intervals**, **no-skill baselines** (random, base-rate, crisis-type prior), a look-ahead-free **walk-forward (rolling-origin) calibration CV**, the **Murphy/Brier decomposition** (reliability / resolution / uncertainty / skill), and a paired-bootstrap model-comparison test.
-- **C7 point-in-time panel** (`core/calibration/panel.py`): for each crisis event, reconstructs what VisibleHand *would have scored at the start of the crisis year* using only data timestamped before that date (no look-ahead), with a per-year as-of governance population. Coverage is reported honestly (live vs heuristic fallback, and per-sub-scorer coverage).
+- **Rigorous evaluation harness** (`core/calibration/evaluation.py`): rank-based (Mann-Whitney) AUC + average precision with **stratified bootstrap confidence intervals**, **no-skill baselines** (random, base rate), a look-ahead-free **walk-forward (rolling-origin) calibration CV**, the **Murphy/Brier decomposition** (reliability / resolution / uncertainty / skill), and a paired-bootstrap model-comparison test.
+- **C7 point-in-time panel** (`core/calibration/panel.py`): for each labelled country-year (scored once, however many crisis types it has), reconstructs what VisibleHand *would have scored at the start of the year* using only data timestamped before that date (no look-ahead), with a per-year as-of governance population. Country-years it cannot reconstruct are left out, never filled in; coverage is reported (scored vs left out, and per-sub-scorer coverage).
 - **Discrete-time hazard model** (`core/calibration/hazard_model.py`): a Shumway-style logistic hazard for *P(crisis within 12 months)* from the four sub-scores, with **monotonic (coefficient ≥ 0) constraints** so a worse sub-score can never lower predicted risk, plus L2 regularisation. Glass-box coefficients, not a black box.
 - **In-browser backtest**: run any of the above live from the Data Studio against the crisis dataset.
 
-**Current honest figures (live, point-in-time):** on the ~48 crisis events the production database can reconstruct without look-ahead, the composite scores **AUC ≈ 0.79 [0.62, 0.92]** and is **well-calibrated** (reliability climbs monotonically; currency crises best-predicted, coups worst). The wider "all-events" number is inflated by heuristic fill and is *not* the honest figure. The current bottleneck is **historical depth of political/governance ingestion** — most reconstructed events are economic-dominated until those back-years backfill. The validation page labels exactly which path produced each number.
+**Current figures (point-in-time only):** every metric is computed on the country-years the database can reconstruct from data stored before each year began; nothing is filled in. The last published figure, **AUC ≈ 0.79 [0.62, 0.92] on ~48 events**, counted some country-years more than once (Turkey 2001 and Ukraine 2014 three times each) and will be restated from the next production run. Two known limits still flatter it: calm years are 20 hand-picked stable controls rather than every country-year, and stored figures are today's revised values filtered by year, not by publication date. A rebuild on a full country-year panel with as-published IMF data is in progress. Earlier versions reported an "all-events" AUC near 1.0 that used a stand-in score computed from the crisis label; it has been removed.
 
 ---
 
@@ -170,7 +170,7 @@ What you can do, all client-side:
 - **Choose data sources** — toggle each scorer family (Economic / Political / NLP / Governance) in or out of the blend, with provenance chips showing the real underlying sources.
 - **Analyse** — selectable X/Y scatter with an OLS fit line + R², a Pearson correlation matrix, a distribution histogram, and a sortable/filterable ranked table with 95% CIs.
 - **Run scenarios** — shock the sub-scores (or apply stress presets like "2008 GFC"), watch the composite and risk-band crossings ripple across all countries; a per-country **tornado** sensitivity chart and an **inverse solver** ("what's the smallest single-driver cut to leave the current band?").
-- **Backtest** — run the evaluation harness (heuristic or live point-in-time) against the crisis dataset and read AUC/CIs, baselines, walk-forward calibration, and panel coverage inline.
+- **Backtest** — run the evaluation harness on point-in-time scores against the crisis dataset and read AUC/CIs, baselines, walk-forward calibration, and panel coverage inline.
 - **Query** — a real **SQL console (DuckDB-WASM)** that runs entirely in your browser over the cross-section: joins, aggregates, window functions, `CORR`, with CSV export.
 - **Export** — CSV, JSON, and an auto-generated Python `requests` snippet that reproduces the current view against the live API.
 
@@ -206,7 +206,7 @@ Interactive docs at `/docs`; OpenAPI schema at `/openapi.json`.
 |---|---|
 | `GET /calibration/summary` | Methodology + headline calibration |
 | `GET /calibration/roc` | ROC curve / AUC / Brier / PR-AUC |
-| `GET /calibration/evaluation?source=heuristic\|live` | Full harness (bootstrap CIs, baselines, walk-forward, decomposition) |
+| `GET /calibration/evaluation` | Full harness (bootstrap CIs, baselines, walk-forward, decomposition) |
 | `GET /calibration/baselines` | No-skill floors |
 | `GET /calibration/panel` | C7 point-in-time coverage report |
 | `GET /calibration/hazard-model` | Trained discrete-time hazard model |
@@ -393,7 +393,8 @@ Tests run against an in-memory SQLite stub (`tests/conftest.py`) so CI needs no 
 ## Honest limitations
 
 - The four-component blend is **linear and transparent** by design; it is not a black-box model and does not claim to be one.
-- The **live, point-in-time** AUC (≈0.79 on ~48 reconstructable events) is a genuine but small-sample result; read the confidence interval, not the point. Out-of-panel crisis countries fall back to a documented heuristic, and the validation page says so.
+- The **point-in-time** AUC is a small-sample result on hand-picked calm years; read the confidence interval, not the point. Country-years the database cannot reconstruct are left out, and the validation page says how many.
+- The component weights are **hand-set**, not fitted; an earlier weight optimiser had an objective that did not depend on the weights and has been switched off.
 - Most point-in-time reconstructions are currently **economic-dominated** because political/governance history is shallow before ~2018; deeper ingestion back-years are the main unlock (WGI is already backfilled to 1996).
 - ACLED is non-commercial without a paid licence; respect each source's terms (`DATA_SOURCES.md`, `TERMS_OF_USE.md`).
 - Forecasts are **extrapolations**, not predictions, and are labelled as such.

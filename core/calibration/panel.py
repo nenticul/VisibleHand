@@ -11,8 +11,8 @@ look-ahead. The crisis label then sits 12 months in the future, exactly as an
 early-warning system would face it.
 
 Coverage is honest and explicit: many crisis countries (Zimbabwe, Lebanon,
-Ethiopia, …) are outside the 44-country panel or lack deep history, so they fall
-back to the heuristic in `run_evaluation`. But the panel countries do overlap a
+Ethiopia, …) are outside the 44-country panel or lack deep history, so they are
+left out of the evaluation (never filled with a stand-in score). But the panel countries do overlap a
 meaningful slice — US 2008, Türkiye 2001/2018/2021, Argentina 2018, Brazil 2015,
 Nigeria, Egypt, South Africa, Greece, Ukraine, plus most negative controls — so
 this yields genuine live scores where the data exists, and says so.
@@ -21,7 +21,7 @@ this yields genuine live scores where the data exists, and says so.
 from __future__ import annotations
 
 from core.scoring.composite import compute_composite, DEFAULT_WEIGHTS
-from core.calibration.crisis_dataset import ALL_EVENTS
+from core.calibration.crisis_dataset import EVAL_ROWS
 
 
 def _before(row, year: int, cutoff_iso: str) -> bool:
@@ -70,7 +70,7 @@ def materialize_crisis_panel(db, weights: dict | None = None) -> dict:
     live_events: list[dict] = []
     n_insufficient = 0
 
-    for ev in ALL_EVENTS:
+    for ev in EVAL_ROWS:                      # one row per country-year
         code = ev.country
         cutoff_iso = f"{ev.year}-01-01"
 
@@ -118,7 +118,9 @@ def materialize_crisis_panel(db, weights: dict | None = None) -> dict:
             continue
         scores[(code, ev.year)] = round(float(comp), 1)
         live_events.append({"country": code, "year": ev.year,
-                            "crisis_type": ev.crisis_type, "label": ev.label,
+                            "crisis_types": list(ev.crisis_types),
+                            "crisis_type": "+".join(ev.crisis_types) or "none",
+                            "label": ev.label,
                             "score": round(float(comp), 1),
                             "economic": result.get("economic"),
                             "political": result.get("political"),
@@ -133,7 +135,7 @@ def materialize_crisis_panel(db, weights: dict | None = None) -> dict:
         for f in ("economic", "political", "nlp", "governance")
     }
 
-    n_events = len(ALL_EVENTS)
+    n_events = len(EVAL_ROWS)
     coverage = {
         "n_events": n_events,
         "live": len(scores),

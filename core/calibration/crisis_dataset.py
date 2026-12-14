@@ -160,12 +160,37 @@ NEGATIVE_CONTROLS: list[CrisisEvent] = [
 ALL_EVENTS: list[CrisisEvent] = CRISIS_EVENTS + NEGATIVE_CONTROLS
 
 
+@dataclass(frozen=True)
+class CountryYear:
+    """One evaluation row. A country-year with several crisis types (Turkey 2001 has
+    three) is scored once, not once per type, so it cannot inflate n or narrow
+    confidence intervals."""
+    country: str
+    year: int
+    label: int                       # 1 = any crisis in the year
+    crisis_types: tuple[str, ...]    # empty for stable controls
+
+
+def country_years(events: list[CrisisEvent] = ALL_EVENTS) -> list[CountryYear]:
+    types: dict[tuple[str, int], set[str]] = {}
+    label: dict[tuple[str, int], int] = {}
+    for e in events:
+        key = (e.country, e.year)
+        label[key] = max(label.get(key, 0), e.label)
+        types.setdefault(key, set())
+        if e.label == 1:
+            types[key].add(e.crisis_type)
+    return [CountryYear(c, y, label[(c, y)], tuple(sorted(types[(c, y)]))) for c, y in sorted(label)]
+
+
+EVAL_ROWS: list[CountryYear] = country_years()
+
+
 def get_crisis_labels() -> dict[tuple[str, int], int]:
-    """Return {(country_code, year): label} for all events."""
-    return {(e.country, e.year): e.label for e in ALL_EVENTS}
+    """Return {(country_code, year): label}, one entry per country-year."""
+    return {(r.country, r.year): r.label for r in EVAL_ROWS}
 
 
 def get_positive_rate() -> float:
-    """Fraction of labelled observations that are crises."""
-    n_pos = sum(1 for e in ALL_EVENTS if e.label == 1)
-    return n_pos / max(len(ALL_EVENTS), 1)
+    """Fraction of country-years that are crises."""
+    return sum(r.label for r in EVAL_ROWS) / max(len(EVAL_ROWS), 1)

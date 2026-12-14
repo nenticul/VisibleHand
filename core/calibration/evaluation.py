@@ -7,9 +7,9 @@ dependencies:
 
   1. **Bootstrap confidence intervals** on AUC and AUPRC, so "AUC = 0.84" comes
      with a band instead of a bare point estimate.
-  2. **Baseline comparators** — a random/coin-flip floor, the base-rate (no-skill)
-     classifier, and a single-indicator model — so the headline number means
-     something relative to a floor a sceptic would accept.
+  2. **Baseline comparators** — a random/coin-flip floor and the base-rate
+     (no-skill) classifier. (A crisis-type prior used to be here; on this dataset
+     only stable controls have type "none", so it leaked the label: AUC 1.0.)
   3. **Temporal (walk-forward / rolling-origin) calibration CV** — fit a logistic
      calibration on years strictly before the test year, predict the test year,
      pool the out-of-sample predictions. This is the look-ahead-free way to
@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from core.calibration.crisis_dataset import ALL_EVENTS, CrisisEvent
+from core.calibration.crisis_dataset import EVAL_ROWS, CountryYear
 
 
 # ── core metrics ─────────────────────────────────────────────────────────────
@@ -220,7 +220,7 @@ def _fit_logistic_1d(x: np.ndarray, y: np.ndarray, iters: int = 200, lr: float =
 
 
 def temporal_calibration_cv(
-    events: list[CrisisEvent],
+    events: list[CountryYear],
     score_of,
     min_train_years: int = 3,
     score_scale: float = 100.0,
@@ -274,40 +274,23 @@ def temporal_calibration_cv(
 
 
 # ── baselines ────────────────────────────────────────────────────────────────
-def _heuristic_scores(events: list[CrisisEvent]) -> np.ndarray:
-    """Bridge to the existing heuristic so the harness runs without a live DB."""
-    from core.calibration.backtest import _heuristic_score
-    return np.array([_heuristic_score(e) for e in events], dtype=float)
-
-
-def baseline_results(events: list[CrisisEvent], seed: int = 0) -> dict:
+def baseline_results(labels: list[int], seed: int = 0) -> dict:
     """
-    Floors a sceptic should accept. AUC of:
-      - random            : coin-flip scores (expected 0.5)
-      - base_rate         : everyone gets the population crisis rate (AUC 0.5, but
-                            anchors the Brier 'no-skill' reference)
-      - crisis_type_prior : score = historical positive-rate of the event's type
+    Floors a sceptic should accept, on the same country-years as the model:
+      - random    : coin-flip scores (expected AUC 0.5)
+      - base_rate : everyone gets the sample crisis rate (AUC 0.5; anchors the
+                    Brier no-skill reference)
+    The country's own past crisis rate and a model on published IMF figures are
+    the baselines that matter; they need the full country-year panel
+    (docs/research/visiblehand_validation_fix.md, phase 3).
     """
-    y = np.array([e.label for e in events], dtype=int)
+    y = np.asarray(labels, dtype=int)
     rng = np.random.default_rng(seed)
-
-    rand = rng.random(len(events))
-
     base = float(y.mean())
-    base_scores = np.full(len(events), base)
-
-    # crisis-type prior: P(label=1 | crisis_type) computed in-sample
-    type_rate: dict[str, float] = {}
-    for ct in {e.crisis_type for e in events}:
-        sub = [e.label for e in events if e.crisis_type == ct]
-        type_rate[ct] = sum(sub) / len(sub)
-    prior = np.array([type_rate[e.crisis_type] for e in events], dtype=float)
-
     return {
-        "random": bootstrap_ci(rand, y, auc_score, seed=seed),
+        "random": bootstrap_ci(rng.random(len(y)), y, auc_score, seed=seed),
         "base_rate": {"point": 0.5, "note": "no-skill reference; Brier floor",
-                      "brier": round(brier_score(base_scores, y), 4)},
-        "crisis_type_prior": bootstrap_ci(prior, y, auc_score, seed=seed),
+                      "brier": round(brier_score(np.full(len(y), base), y), 4)},
     }
 
 
@@ -357,74 +340,62 @@ class EvaluationReport:
     baselines: dict
     by_crisis_type: dict
     note: str = ""
-    score_source: str = "heuristic"
+    score_source: str = "live_db"
     extras: dict = field(default_factory=dict)
+
+
+MIN_ROWS = 12
 
 
 def run_evaluation(
     db_scores: dict[tuple[str, int], float] | None = None,
     n_boot: int = 2000,
     seed: int = 0,
-) -> EvaluationReport:
+) -> EvaluationReport | None:
     """
-    Full evaluation pass over the crisis dataset. Uses live DB composite scores
-    where available (keyed by (country, year)), otherwise the documented
-    heuristic bridge. The reported metrics are honest about which path was used.
+    Full evaluation over the country-years that have a point-in-time composite
+    score (keyed by (country, year), from materialize_crisis_panel). Country-years
+    without one are left out. Returns None when fewer than MIN_ROWS can be scored
+    or only one class is present.
     """
-    events = ALL_EVENTS
-    if db_scores:
-        scores = np.array([
-            db_scores.get((e.country, e.year), _heuristic_score_single(e)) for e in events
-        ], dtype=float)
-        n_live = sum(1 for e in events if (e.country, e.year) in db_scores)
-        source = f"live_db ({n_live}/{len(events)} from DB, remainder heuristic)"
-    else:
-        scores = _heuristic_scores(events)
-        source = "heuristic (no live DB scores supplied)"
-
-    labels = [e.label for e in events]
+    rows = [r for r in EVAL_ROWS if db_scores and (r.country, r.year) in db_scores]
+    labels = [r.label for r in rows]
+    if len(rows) < MIN_ROWS or len(set(labels)) < 2:
+        return None
+    scores = np.array([db_scores[(r.country, r.year)] for r in rows], dtype=float)
     probs = (scores / 100.0).tolist()
 
-    def score_of(ev: CrisisEvent) -> float:
-        if db_scores and (ev.country, ev.year) in db_scores:
-            return db_scores[(ev.country, ev.year)]
-        return _heuristic_score_single(ev)
-
     by_type: dict[str, dict] = {}
-    for ct in sorted({e.crisis_type for e in events if e.crisis_type != "none"}):
-        # one-vs-rest AUC: does the score separate this crisis type from negatives?
-        idx = [i for i, e in enumerate(events) if e.crisis_type == ct or e.label == 0]
-        sub_scores = scores[idx]
+    for ct in sorted({t for r in rows for t in r.crisis_types}):
+        # one-vs-rest AUC: does the score separate this crisis type from calm years?
+        idx = [i for i, r in enumerate(rows) if ct in r.crisis_types or r.label == 0]
         sub_labels = [labels[i] for i in idx]
         if len(set(sub_labels)) < 2:
             continue
-        by_type[ct] = {"auc": round(auc_score(sub_scores, sub_labels), 3),
-                       "n": int(sum(1 for i in idx if events[i].crisis_type == ct))}
+        by_type[ct] = {"auc": round(auc_score(scores[idx], sub_labels), 3),
+                       "n": sum(1 for i in idx if labels[i] == 1)}
 
     return EvaluationReport(
-        n_events=len(events),
+        n_events=len(rows),
         n_crises=sum(labels),
         base_rate=round(sum(labels) / len(labels), 4),
         auc=bootstrap_ci(scores, labels, auc_score, n_boot=n_boot, seed=seed),
         average_precision=bootstrap_ci(scores, labels, average_precision, n_boot=n_boot, seed=seed),
         brier_decomposition=brier_decomposition(probs, labels),
         reliability_curve=reliability_curve(probs, labels),
-        temporal_cv=temporal_calibration_cv(events, score_of),
-        baselines=baseline_results(events, seed=seed),
+        temporal_cv=temporal_calibration_cv(rows, lambda r: db_scores[(r.country, r.year)]),
+        baselines=baseline_results(labels, seed=seed),
         by_crisis_type=by_type,
-        score_source=source,
+        score_source=f"live_db ({len(rows)} of {len(EVAL_ROWS)} country-years, point-in-time, no fill)",
         note=(
-            "AUC/AP carry stratified-bootstrap 95% CIs. temporal_cv reports "
-            "look-ahead-free out-of-sample calibration (logistic fit on prior "
-            "years only). Brier is decomposed into reliability/resolution/"
-            "uncertainty (Murphy 1973). Baselines give the no-skill floor."
+            "Point-in-time scores only, one row per country-year. AUC/AP carry "
+            "class-stratified bootstrap 95% CIs. temporal_cv reports look-ahead-free "
+            "out-of-sample calibration (logistic fit on prior years only). Brier is "
+            "decomposed into reliability/resolution/uncertainty (Murphy 1973). Calm "
+            "years are hand-picked controls, not every country-year, so AUC is "
+            "optimistic; see docs/research/visiblehand_validation_fix.md."
         ),
     )
-
-
-def _heuristic_score_single(e: CrisisEvent) -> float:
-    from core.calibration.backtest import _heuristic_score
-    return _heuristic_score(e)
 
 
 def live_only_evaluation(live_events: list[dict], n_boot: int = 2000, seed: int = 0) -> dict | None:
@@ -442,13 +413,16 @@ def live_only_evaluation(live_events: list[dict], n_boot: int = 2000, seed: int 
         return None
     probs = [s / 100.0 for s in scores]
     by_type: dict[str, dict] = {}
-    for ct in sorted({e.get("crisis_type", "?") for e in rows if int(e["label"]) == 1}):
-        idx = [i for i, e in enumerate(rows) if e.get("crisis_type") == ct or int(e["label"]) == 0]
+    def types_of(e: dict) -> list[str]:
+        return list(e.get("crisis_types") or ([e["crisis_type"]] if e.get("crisis_type") else []))
+
+    for ct in sorted({t for e in rows if int(e["label"]) == 1 for t in types_of(e)}):
+        idx = [i for i, e in enumerate(rows) if ct in types_of(e) or int(e["label"]) == 0]
         sub_l = [labels[i] for i in idx]
         if len(set(sub_l)) < 2:
             continue
         by_type[ct] = {"auc": round(auc_score([scores[i] for i in idx], sub_l), 3),
-                       "n": sum(1 for i in idx if rows[i].get("crisis_type") == ct)}
+                       "n": sum(1 for i in idx if labels[i] == 1)}
     return {
         "n": len(labels),
         "n_crises": sum(labels),

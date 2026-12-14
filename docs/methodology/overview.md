@@ -36,9 +36,11 @@ CI widens linearly with horizon. **This is extrapolation, not prediction.**
 
 ## Calibration
 
-Weights were author-assigned for v0.3 and validated via heuristic backtest against  
-~220 historical crisis events (2000–2023). Full ROC-AUC reporting at `/calibration/roc`.  
-Phase 7 will run full re-scoring against live DB for final weights.
+Weights are author-assigned (v0.3) and have not been fitted to data. The score is
+backtested on point-in-time reconstructions only, one row per labelled country-year
+(67 crisis country-years and 20 stable controls, 2000–2023), at `/calibration/roc` and
+`/validation`. Country-years the database cannot reconstruct are left out. A rebuild on
+a full country-year panel with as-published IMF data is in progress.
 
 ---
 
