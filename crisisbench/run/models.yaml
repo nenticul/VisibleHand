@@ -1,0 +1,39 @@
+# Lab models (backlog item 15). One entry per model; the runner reads it with --model <key>.
+#
+# Required:
+#   hf_repo         Hugging Face repository
+#   revision        the 40-character commit hash. A branch name or null is refused, except
+#                   for smoke runs with --allow-unpinned. Resolve with:
+#                   python -m crisisbench.run.models --resolve
+#   max_model_len   context length to serve; dossiers reach about 10,000 tokens, the
+#                   prompt adds about 600, and replies need room to reason
+#   sampling        temperature, top_p, max_tokens (reply budget) and seed
+# Optional:
+#   tensor_parallel_size (default 1), dtype (auto), gpu_memory_utilization (0.90),
+#   chat_template_kwargs (for example enable_thinking for paired thinking variants),
+#   family and thinking (for pairing in the analysis), logprobs (top alternatives, 5),
+#   trust_remote_code (false), download_dir.
+#
+# Item 15 fills in the ladder and pins every commit. The entries below are the dry-run model
+# (item 16), Qwen3-1.7B with thinking on and off, pinned 14 December 2026.
+
+models:
+  qwen3-1.7b-think:
+    hf_repo: Qwen/Qwen3-1.7B
+    revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+    family: qwen3
+    thinking: true
+    max_model_len: 16384
+    tensor_parallel_size: 1
+    chat_template_kwargs: {enable_thinking: true}
+    sampling: {temperature: 0.6, top_p: 0.95, max_tokens: 4096, seed: 0}
+
+  qwen3-1.7b-nothink:
+    hf_repo: Qwen/Qwen3-1.7B
+    revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+    family: qwen3
+    thinking: false
+    max_model_len: 16384
+    tensor_parallel_size: 1
+    chat_template_kwargs: {enable_thinking: false}
+    sampling: {temperature: 0.7, top_p: 0.8, max_tokens: 1024, seed: 0}

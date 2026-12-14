@@ -1,0 +1,12 @@
+{
+ "arms": [
+  "plain",
+  "base_rate"
+ ],
+ "condition": "raw",
+ "dossiers_sha256": "66cd505ab34761fb0090f173054e831c0af58e70453df984ddfff9e208915c59",
+ "prompt_version": "forecast-v1",
+ "requests": 3920,
+ "sha256": "ec7c555b3460350766faff6be293f8c2634594c29b09a4e76d30f2b7f3c99727",
+ "skipped_arm_unavailable": 240
+}

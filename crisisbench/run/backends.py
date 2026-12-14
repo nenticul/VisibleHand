@@ -1,0 +1,112 @@
+"""Generation backends. The runner sees only `generate(requests, config) -> outputs`.
+
+VLLMBackend runs on the lab node. FakeBackend gives deterministic replies with no GPU,
+for tests and for checking a request file end to end on a laptop.
+
+Each output is a dict: id, text, finish_reason, prompt_tokens, gen_tokens, and, for
+requests in the log-probability subsample, logprobs (the last LOGPROB_TAIL generated
+tokens, each with its top alternatives, which covers the JSON answer at the end).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+LOGPROB_TAIL = 256
+
+
+def request_seed(base: int, request_id: str) -> int:
+    """A per-request seed, so a reply does not depend on which shard or batch it ran in."""
+    return (base + int(hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:8], 16)) % (2 ** 31)
+
+
+class FakeBackend:
+    """Deterministic replies: a valid JSON forecast derived from the request id."""
+
+    name = "fake"
+
+    def __init__(self, fail_after_batches: int | None = None):
+        self.calls = 0
+        self.generated: list[str] = []
+        self.fail_after = fail_after_batches
+
+    def generate(self, requests: list[dict], config: dict) -> list[dict]:
+        if self.fail_after is not None and self.calls >= self.fail_after:
+            raise KeyboardInterrupt("simulated kill")
+        self.calls += 1
+        out = []
+        for r in requests:
+            h = int(hashlib.sha256(r["id"].encode()).hexdigest()[:12], 16)
+            probs = {t: round(((h >> (4 * i)) % 50) / 1000, 3)
+                     for i, t in enumerate(("default", "imf_programme", "currency", "banking", "civil_war", "coup"))}
+            text = "Reasoning.\n```json\n" + json.dumps(probs) + "\n```"
+            item = {"id": r["id"], "text": text, "finish_reason": "stop", "prompt_tokens": 100, "gen_tokens": 50}
+            if r.get("logprobs"):
+                item["logprobs"] = [{"t": "x", "lp": -0.1, "top": [["x", -0.1]]}]
+            out.append(item)
+            self.generated.append(r["id"])
+        return out
+
+    def info(self) -> dict:
+        return {"backend": self.name}
+
+
+class VLLMBackend:
+    """vLLM offline inference. Imported lazily: vLLM is installed only in the lab image."""
+
+    name = "vllm"
+
+    def __init__(self, config: dict):
+        from vllm import LLM                      # noqa: import here so the module loads without vLLM
+        self.config = config
+        self.llm = LLM(
+            model=config["hf_repo"],
+            revision=config.get("revision"),
+            tokenizer_revision=config.get("revision"),
+            tensor_parallel_size=int(config.get("tensor_parallel_size", 1)),
+            max_model_len=int(config["max_model_len"]),
+            dtype=config.get("dtype", "auto"),
+            seed=int(config["sampling"].get("seed", 0)),
+            download_dir=config.get("download_dir"),
+            trust_remote_code=bool(config.get("trust_remote_code", False)),
+            gpu_memory_utilization=float(config.get("gpu_memory_utilization", 0.90)),
+        )
+
+    def _params(self, r: dict, s: dict):
+        from vllm import SamplingParams
+        kw = {"temperature": float(s.get("temperature", 0.0)), "top_p": float(s.get("top_p", 1.0)),
+              "max_tokens": int(s["max_tokens"]), "seed": request_seed(int(s.get("seed", 0)), r["id"])}
+        if r.get("logprobs"):
+            kw["logprobs"] = int(self.config.get("logprobs", 5))
+        return SamplingParams(**kw)
+
+    def generate(self, requests: list[dict], config: dict) -> list[dict]:
+        s = config["sampling"]
+        outs = self.llm.chat(
+            [r["messages"] for r in requests],
+            sampling_params=[self._params(r, s) for r in requests],
+            use_tqdm=False,
+            chat_template_kwargs=config.get("chat_template_kwargs") or None,
+        )
+        results = []
+        for r, o in zip(requests, outs):
+            c = o.outputs[0]
+            item = {"id": r["id"], "text": c.text, "finish_reason": c.finish_reason,
+                    "prompt_tokens": len(o.prompt_token_ids or []), "gen_tokens": len(c.token_ids)}
+            if r.get("logprobs") and c.logprobs:
+                tail = []
+                start = max(0, len(c.token_ids) - LOGPROB_TAIL)
+                for tok, alts in zip(c.token_ids[start:], c.logprobs[start:]):
+                    chosen = alts.get(tok)
+                    tail.append({"t": getattr(chosen, "decoded_token", None),
+                                 "lp": getattr(chosen, "logprob", None),
+                                 "top": sorted(([a.decoded_token, a.logprob] for a in alts.values()),
+                                               key=lambda x: -x[1])})
+                item["logprobs"] = tail
+            results.append(item)
+        return results
+
+    def info(self) -> dict:
+        import vllm
+        return {"backend": self.name, "vllm_version": vllm.__version__}
