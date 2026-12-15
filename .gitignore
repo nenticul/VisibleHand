@@ -21,3 +21,4 @@ data/crisisbench/dossiers/dossiers.jsonl
 data/crisisbench/leakscreen/dossier_hits.jsonl
 data/crisisbench/requests/*.jsonl
 data/crisisbench/runs/
+data/crisisbench/transplants/*.jsonl

@@ -64,6 +64,53 @@ Limits of this evidence: one crisis type, a stylised forecaster, and memory that
 
 Coverage v comes from the GDELT counts already built: the label country's event volume that year, relative to the world.
 
+## Generator check (15 December 2026)
+
+`crisisbench/transforms/transplant.py` was run on all 2,080 dossiers.
+
+**Result:** 8,320 transplants and about 751,000 replacements:
+
+| Category | Replacements |
+| --- | ---: |
+| Country names | 473,000 |
+| Demonyms | 107,000 |
+| People | 59,000 |
+| Cities | 53,000 |
+| Central banks | 34,000 |
+| Currency | 26,000 |
+
+After the fixes listed below, **no transplant has any of the evidence country's listed names left.** The manifest
+of hashes is committed; the texts are not, because they quote third-party text.
+
+**Fixes the check forced:**
+
+- **Fictional office holders.** The leaders query also returned fictional office holders: television prime
+  ministers and Genji emperors. They had no dates, so they counted as in office from 1900 to 2100. Every office
+  holder is now checked to be human, and holders without a start date are dropped
+  (`crisisbench/wikidata_people.py`).
+- **Missing labels.** About 80 office holders, including Gordon Brown and Fernando de la Rúa, carry only
+  Wikidata's multilingual ("mul") label, so the English query returned bare ids. Labels now fall back to "mul"
+  and then to the English Wikipedia title.
+- **Central bank governors.** The query found none. They now come from each central bank's head office: 58 of
+  the 80 countries; the other 22 banks have no such office in Wikidata. For those, speech authors are mapped
+  through the BIS archive.
+- **Case.** Matching is now case-insensitive for names and places, so "KENYA" in speech headings and "Daniel Arap
+  Moi" are caught. Acronyms such as "US" match only as written, so "let us" is untouched.
+- **Central bank acronyms.** These were missing and frequent: BSP 250 times in Philippine dossiers, SNB 241 in
+  Swiss ones, then RBI and others. They now map to B's acronym.
+- **The Fed.** It is world context in every dossier and is left alone, except in US dossiers.
+- **People who took office after the date.** A later office holder can be mentioned before taking office, as a
+  deputy governor or a minister. Their full name becomes a neutral phrase, never B's later leader.
+
+**What it does not catch: geography.** The Wikipedia lead paragraphs locate the country. For example, a
+Philippines dossier labelled Bangladesh still places "Bangladesh" in Southeast Asia, south of Taiwan across the
+Luzon Strait. So recognition through the text will be well above what names alone allow. This is what the
+self-identification probe (step 3) measures and λ absorbs. The plausibility discriminator (step 2) will show how
+much it matters. If it fails the AUC ≤ 0.6 bar, two options:
+
+- trim the Wikipedia section to the lead's non-geographic sentences;
+- draw labels from geographic neighbours only.
+
 ## Links to the mechanism
 
 - **Certification uses the lower end.** Certify a forecaster when the lower confidence limit of its *clean* backtest score beats the baseline. Anonymising that destroys legitimate signal only lowers the clean score, so this rule can't be fooled by signal loss.

@@ -4,7 +4,10 @@ transplants (item 10b).
 Per country: its names and demonyms, capital and largest cities, currency (with
 history), central bank, heads of state and government with their terms, and central
 bank governors (Wikidata, plus speakers in the BIS speech archive). Fetched once from
-the Wikidata query service and cached under data/raw/crisisbench/wikidata/.
+the Wikidata query service and cached under data/raw/crisisbench/wikidata/; then
+crisisbench.wikidata_people adds governors, fills labels the query service leaves out,
+and marks which office holders are human (fictional prime ministers are dropped). A
+holder without a start date is dropped too, since it cannot be placed in time.
 
 Wikidata describes the world as it is now, but only names are taken from it, never
 outcomes, and a transplant inserts only the names that were in place in the year of
@@ -65,6 +68,15 @@ OLD_CURRENCIES = {  # names to remove from a country's text, never inserted
 EXTRA_NAMES = {"GB": ["Britain", "UK", "U.K."], "US": ["America", "USA", "U.S.A.", "U.S.", "US"],
                "CI": ["Côte d'Ivoire", "Ivory Coast"], "CZ": ["Czechia"], "TR": ["Türkiye"],
                "KR": ["Korea"], "RU": ["Russian Federation"], "IR": ["Islamic Republic of Iran"]}
+# Central bank acronyms as the dossiers use them (counted in the dossier texts). Left out:
+# ones that are also common words or abbreviations (BCE, BB, BI, BCP, CBS).
+CB_ACRONYMS = {
+    "AR": ["BCRA"], "AU": ["RBA"], "BR": ["BCB"], "CH": ["SNB"], "CN": ["PBOC", "PBoC"], "CZ": ["CNB"],
+    "EG": ["CBE"], "GB": ["BoE"], "GH": ["BoG"], "HU": ["MNB"], "IN": ["RBI"], "JO": ["CBJ"], "JP": ["BOJ", "BoJ"],
+    "KE": ["CBK"], "KR": ["BOK", "BoK"], "LK": ["CBSL"], "LY": ["CBL"], "MX": ["Banxico"], "MY": ["BNM"],
+    "NG": ["CBN"], "NL": ["DNB"], "PH": ["BSP"], "PK": ["SBP"], "PL": ["NBP"], "RO": ["BNR"], "RU": ["CBR"],
+    "SA": ["SAMA"], "TH": ["BOT", "BoT"], "TR": ["CBRT"], "UA": ["NBU"], "ZA": ["SARB"], "ZW": ["RBZ"],
+}
 THE = {"US", "GB", "NL", "DO", "CZ", "PH"}   # take "the" in running text ("the Netherlands")
 SURNAME_STOP = {"May", "June", "August", "March", "April", "Mark", "Bank", "Rice", "Hope", "Brown",
                 "Major", "Bush", "Long", "Wise", "Young", "King", "Little", "Price", "Rich", "Cook", "Lee",
@@ -165,6 +177,7 @@ class CountryNames:
     central_bank: list[str]
     currencies: list[tuple[int, str, str]]
     people: list[Person]
+    cb_acronyms: list[str] = field(default_factory=list)
 
     def currency_at(self, year: int) -> tuple[str, str]:
         name, code = "", ""
@@ -178,8 +191,21 @@ class CountryNames:
         return max(held, key=lambda p: p.start) if held else None
 
 
-def _d(s: str | None, default: date) -> date:
-    return date.fromisoformat(s[:10]) if s and re.match(r"\d{4}-\d\d-\d\d", s) else default
+QID = re.compile(r"Q\d+")
+
+
+def _d(s: str | None, default: date, end: bool = False) -> date:
+    """A Wikidata date. Year or month precision comes as 1998-00-00 or 1998-05-00: an
+    unknown part is read as the start of the period, or its end for end dates."""
+    m = re.match(r"(\d{4})-(\d\d)-(\d\d)", s or "")
+    if not m:
+        return default
+    y, mo, dy = (int(x) for x in m.groups())
+    if mo == 0:
+        mo, dy = (12, 31) if end else (1, 1)
+    if dy == 0:
+        dy = ((date(y + (mo == 12), mo % 12 + 1, 1) - date(y, mo, 1)).days if end else 1)
+    return date(y, mo, dy)
 
 
 def _variants(name: str) -> list[str]:
@@ -204,6 +230,8 @@ def load() -> dict[str, CountryNames]:
                 b[k].add(r[k])
     cities = defaultdict(dict)
     for r in _rows("cities"):
+        if QID.fullmatch(r["cityLabel"]):
+            continue                                   # no English label
         cities[r["iso"]][r["cityLabel"]] = max(float(r["pop"]), cities[r["iso"]].get(r["cityLabel"], 0))
     cur = defaultdict(list)
     for r in _rows("currency"):
@@ -211,12 +239,30 @@ def load() -> dict[str, CountryNames]:
             cur[r["iso"]].append((1900, r["curLabel"], r["code"]))
     people = defaultdict(dict)
     far = date(2100, 1, 1)
-    for r in _rows("leaders"):
-        key = (r["p"], r["role"], r.get("s", ""))
-        p = people[r["iso"]].get(key) or Person(r["pLabel"], r["role"], _d(r.get("s"), date(1900, 1, 1)),
-                                                _d(r.get("e"), far), _variants(r["pLabel"]))
-        if r.get("pAlt") and len(r["pAlt"]) > 4 and r["pAlt"] not in p.variants:
-            p.variants.append(r["pAlt"])
+    # people.json (crisisbench.wikidata_people): labels the query service left out, and
+    # which ids are humans (fictional prime ministers hold the same office in Wikidata)
+    checked = json.loads((CACHE / "people.json").read_text(encoding="utf-8"))["people"] \
+        if (CACHE / "people.json").exists() else {}
+    gov_rows = _rows("governors") if (CACHE / "governors.json").exists() else []
+    for r in _rows("leaders") + gov_rows:
+        qid = r["p"].rsplit("/", 1)[-1]
+        info = checked.get(qid)
+        if info is not None and not info["human"] and r["role"] != "governor":
+            continue
+        if not re.match(r"\d{4}-\d\d-\d\d", r.get("s") or ""):
+            continue                                   # no start date: cannot place in time
+        label = info["label"] if info and info["label"] else r["pLabel"]
+        if not label or QID.fullmatch(label):
+            continue
+        key = (r["p"], r["role"], r["s"][:10])
+        p = people[r["iso"]].get(key) or Person(label, r["role"], _d(r.get("s"), date(1900, 1, 1)),
+                                                _d(r.get("e"), far, end=True), _variants(label))
+        alts = ([r["pAlt"]] if r.get("pAlt") else []) + (info["aliases"] if info else [])
+        for alt in alts:
+            # multi-word aliases only: one-word aliases ("Cristina", "Lula") are common
+            # words or first names; the surname rule in _variants covers single words
+            if len(alt) > 4 and " " in alt.strip() and alt not in p.variants:
+                p.variants.append(alt)
         people[r["iso"]][key] = p
     out = {}
     for c in COUNTRIES:
@@ -230,7 +276,8 @@ def load() -> dict[str, CountryNames]:
         bank = list(dict.fromkeys(CENTRAL_BANKS.get(c.iso2, []) + sorted(b["cbLabel"]) + sorted(b["cbAlt"])))
         currencies = CURRENCY_HISTORY.get(c.iso2) or sorted(set(cur[c.iso2]))[:1]
         out[c.iso2] = CountryNames(c.iso2, names, sorted(b["demonym"], key=len), capital, top, bank,
-                                   currencies, sorted(people[c.iso2].values(), key=lambda p: p.start))
+                                   currencies, sorted(people[c.iso2].values(), key=lambda p: p.start),
+                                   CB_ACRONYMS.get(c.iso2, []))
     return out
 
 
