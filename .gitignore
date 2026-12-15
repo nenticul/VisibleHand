@@ -27,3 +27,4 @@ data/crisisbench/requests/*.key.json
 data/crisisbench/poison/*.jsonl
 data/crisisbench/dryrun/requests/
 data/crisisbench/dryrun/runs/
+data/crisisbench/baselines/forecasts.csv
