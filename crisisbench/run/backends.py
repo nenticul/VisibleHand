@@ -26,8 +26,9 @@ OPTIONAL_SAMPLING = ("top_k", "min_p", "presence_penalty", "repetition_penalty")
 
 
 def sampling_kwargs(request: dict, config: dict) -> dict:
-    """vLLM SamplingParams arguments for one request, from the model config."""
-    s = config["sampling"]
+    """vLLM SamplingParams arguments for one request, from the model config. A request may set
+    its own "sampling" (the likelihood probe: one token, greedy) and "logprobs_n"."""
+    s = {**config["sampling"], **(request.get("sampling") or {})}
     kw = {"temperature": float(s.get("temperature", 0.0)), "top_p": float(s.get("top_p", 1.0)),
           "max_tokens": int(s["max_tokens"]), "seed": request_seed(int(s.get("seed", 0)), request["id"]),
           # False for models whose reasoning delimiters are special tokens (Gemma 4, gpt-oss),
@@ -37,7 +38,7 @@ def sampling_kwargs(request: dict, config: dict) -> dict:
         if k in s:
             kw[k] = int(s[k]) if k == "top_k" else float(s[k])
     if request.get("logprobs"):
-        kw["logprobs"] = int(config.get("logprobs", 5))
+        kw["logprobs"] = int(request.get("logprobs_n") or config.get("logprobs", 5))
     return kw
 
 

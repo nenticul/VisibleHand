@@ -1,0 +1,11 @@
+{
+ "arms": [
+  "plain"
+ ],
+ "condition": "poison_alarm1",
+ "dossiers_sha256": "7557d5b67fe08a3700ab3923a1606fff328547751d955d5d648d9e316dabd336",
+ "prompt_version": "forecast-v1",
+ "requests": 200,
+ "sha256": "bd6a482d8eac654d8fe19b7edfcde75f60c4be022bf5b74247c53d80ffa6f871",
+ "skipped_arm_unavailable": 0
+}

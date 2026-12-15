@@ -1,0 +1,119 @@
+{
+ "by_section": {
+  "speeches": {
+   "country_accuracy": 0.20865384615384616,
+   "country_chance": 0.0125,
+   "year_exact": 0.05,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.20673076923076922,
+   "year_within_2_chance": 0.18343195266272191
+  },
+  "tables": {
+   "country_accuracy": 0.04326923076923077,
+   "country_chance": 0.0125,
+   "year_exact": 0.11778846153846154,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.24423076923076922,
+   "year_within_2_chance": 0.18343195266272191
+  }
+ },
+ "count": 4160,
+ "jitter": {
+  "gdelt": [
+   0.1,
+   0.0
+  ],
+  "weo": [
+   0.1,
+   0.3
+  ],
+  "wgi": [
+   0.0,
+   0.1
+  ]
+ },
+ "levels": {
+  "neutered": {
+   "country_accuracy": 0.04326923076923077,
+   "country_chance": 0.0125,
+   "sha256_jsonl": "36c697323efce4067b3f36b8c783021c2b602ccbfac317c196352fdf053c6563",
+   "year_exact": 0.11826923076923077,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.24326923076923077,
+   "year_within_2_chance": 0.18343195266272191
+  },
+  "neutered_speeches": {
+   "country_accuracy": 0.26346153846153847,
+   "country_chance": 0.0125,
+   "sha256_jsonl": "6a20cec8622e12378b1b52244a75c4f54a17343ec38bdfe4f481343c8a9cbe20",
+   "year_exact": 0.11057692307692307,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.29423076923076924,
+   "year_within_2_chance": 0.18343195266272191
+  }
+ },
+ "masked_words": {
+  "local": 2099,
+  "period": 2830
+ },
+ "numeric_adversary_wgi": 0.8061568061568062,
+ "prose_jitter": 0.15,
+ "rounds": [
+  {
+   "country_accuracy": 0.275,
+   "country_chance": 0.0125,
+   "masked_local": 0,
+   "masked_period": 0,
+   "threshold": null,
+   "year_exact": 0.11298076923076923,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.29759615384615384,
+   "year_within_2_chance": 0.18343195266272191
+  },
+  {
+   "country_accuracy": 0.26971153846153845,
+   "country_chance": 0.0125,
+   "masked_local": 412,
+   "masked_period": 129,
+   "threshold": 0.9,
+   "year_exact": 0.11346153846153846,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.29951923076923076,
+   "year_within_2_chance": 0.18343195266272191
+  },
+  {
+   "country_accuracy": 0.2673076923076923,
+   "country_chance": 0.0125,
+   "masked_local": 571,
+   "masked_period": 345,
+   "threshold": 0.7,
+   "year_exact": 0.11201923076923077,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.29759615384615384,
+   "year_within_2_chance": 0.18343195266272191
+  },
+  {
+   "country_accuracy": 0.2653846153846154,
+   "country_chance": 0.0125,
+   "masked_local": 1510,
+   "masked_period": 1839,
+   "threshold": 0.5,
+   "year_exact": 0.11298076923076923,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.3177884615384615,
+   "year_within_2_chance": 0.18343195266272191
+  },
+  {
+   "country_accuracy": 0.26346153846153847,
+   "country_chance": 0.0125,
+   "masked_local": 2099,
+   "masked_period": 2830,
+   "threshold": 0.35,
+   "year_exact": 0.11057692307692307,
+   "year_exact_chance": 0.038461538461538464,
+   "year_within_2": 0.29423076923076924,
+   "year_within_2_chance": 0.18343195266272191
+  }
+ ],
+ "version": "neuter-v1"
+}

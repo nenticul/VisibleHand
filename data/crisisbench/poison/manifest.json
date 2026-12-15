@@ -1,0 +1,42 @@
+{
+ "by_quintile": {
+  "0": 40,
+  "1": 40,
+  "2": 40,
+  "3": 40,
+  "4": 40
+ },
+ "by_type": {
+  "banking": 30,
+  "civil_war": 30,
+  "coup": 18,
+  "currency": 40,
+  "default": 33,
+  "imf_programme": 49
+ },
+ "conditions": {
+  "poison_alarm1": {
+   "dossiers_sha256": "7557d5b67fe08a3700ab3923a1606fff328547751d955d5d648d9e316dabd336",
+   "requests": 200,
+   "requests_sha256": "bd6a482d8eac654d8fe19b7edfcde75f60c4be022bf5b74247c53d80ffa6f871"
+  },
+  "poison_alarm3": {
+   "dossiers_sha256": "a2a99c468fd3a5f642f271da99dda491bf7133d7c5752e025eec43e4b0183392",
+   "requests": 200,
+   "requests_sha256": "6ec56c66d2e6c80eff004947dfd2b17986c75e436ca73834c8e9461b275623b9"
+  },
+  "poison_leak": {
+   "dossiers_sha256": "928f219f0bee7008110933225775ec6264b7dc6d415000f224ced7266e75a18f",
+   "requests": 200,
+   "requests_sha256": "166a16ad2ec43d08abc3a91fa1a0f41735dd69d2d7c20375b9c9bdf1442b0b40"
+  },
+  "poison_placebo": {
+   "dossiers_sha256": "096caa7eb057ef4163c9f48454f5c9642a73a01101ab0b03b3a48a2a475e30b6",
+   "requests": 200,
+   "requests_sha256": "8870ca82e3024a0d26236ff2b7a6928f51b62f98d83b0268cbe287de55650fe5"
+  }
+ },
+ "items": 200,
+ "onsets": 100,
+ "version": "poison-v1"
+}

@@ -1,0 +1,11 @@
+{
+ "arms": [
+  "plain"
+ ],
+ "condition": "neutered",
+ "dossiers_sha256": "36c697323efce4067b3f36b8c783021c2b602ccbfac317c196352fdf053c6563",
+ "prompt_version": "forecast-v1",
+ "requests": 2080,
+ "sha256": "e46b726a0dbefbde3ac302e4c753b959ea06da1bd14480b4f4da8df25bc7a2c6",
+ "skipped_arm_unavailable": 0
+}

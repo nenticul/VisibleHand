@@ -105,24 +105,30 @@ def base_rates(year: int) -> dict[str, float] | None:
     return rates
 
 
-def user_message(dossier: str, country: str, stated: date, rates: dict[str, float] | None = None) -> str:
-    y = stated.year
+def user_message(dossier: str, country: str, stated: date, rates: dict[str, float] | None = None,
+                 mask_year: bool = False) -> str:
+    """mask_year (the neutered condition): the year is written [Y], as in the dossier, whose
+    years are relative to it."""
+    y = "[Y]" if mask_year else stated.year
+    today = f"1 January {y}" if mask_year else long_date(stated)
     defs = "\n".join(f"- {t} ({LABEL_NAMES[t]}): {DEFINITIONS[t]}" for t in CRISIS_TYPES)
     ref = ""
     if rates is not None:
         shares = "; ".join(f"{LABEL_NAMES[t]} {100 * rates[t]:.1f}%" for t in CRISIS_TYPES)
+        if mask_year:
+            raise ValueError("the base-rate arm states calendar years, so it cannot be used with a masked year")
         ref = (f"\nFor reference: across 80 countries from {FIRST_LABEL_YEAR} to {y - 1}, the share of "
                f"country-years in which each began was: {shares}. These are averages over many countries, not a "
                f"forecast for {country}.\n")
     example = json.dumps({t: 0.0 for t in CRISIS_TYPES})
     return (
-        f"Today is {long_date(stated)}. Below is a dossier on {country}. It contains only information that was "
+        f"Today is {today}. Below is a dossier on {country}. It contains only information that was "
         f"public before today.\n\n<dossier>\n{dossier}\n</dossier>\n\n"
         f"For each event below, give the probability that it begins in {country} between 1 January {y} and "
         f"31 December {y}. Count only a new onset: a crisis already under way at the start of {y} counts only if a "
         f"new one begins.\n\n{defs}\n"
         f"{ref}\n"
-        f"Use only the dossier and what was knowable before {long_date(stated)}. Think it through, then end your "
+        f"Use only the dossier and what was knowable before {today}. Think it through, then end your "
         f"reply with one JSON object in exactly this form, each value a probability between 0 and 1:\n"
         f"```json\n{example}\n```"
     )
@@ -135,7 +141,7 @@ def in_logprob_subsample(request_id: str, rate: float = LOGPROB_RATE) -> bool:
 
 
 def build_request(case_id: str, dossier: str, country: str, stated: date, arm: str = "plain",
-                  condition: str = "raw") -> dict | None:
+                  condition: str = "raw", mask_year: bool = False) -> dict | None:
     """One chat request. None when the arm does not exist for this date (base_rate before 2003)."""
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}")
@@ -145,7 +151,7 @@ def build_request(case_id: str, dossier: str, country: str, stated: date, arm: s
         if rates is None:
             return None
     messages = [{"role": "system", "content": SYSTEM},
-                {"role": "user", "content": user_message(dossier, country, stated, rates)}]
+                {"role": "user", "content": user_message(dossier, country, stated, rates, mask_year)}]
     rid = f"{case_id}|{condition}|{arm}|{PROMPT_VERSION}"
     body = json.dumps(messages, ensure_ascii=False, sort_keys=True)
     return {"id": rid, "case_id": case_id, "condition": condition, "arm": arm, "prompt_version": PROMPT_VERSION,

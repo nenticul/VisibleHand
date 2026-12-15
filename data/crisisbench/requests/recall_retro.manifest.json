@@ -1,0 +1,6 @@
+{
+ "condition": "recall_retro",
+ "prompt_version": "recall-v1",
+ "requests": 2240,
+ "sha256": "6147a0a2e6e9785616a89420f3fcfa64d383e7e4785fc8886051238c722e9874"
+}

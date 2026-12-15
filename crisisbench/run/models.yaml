@@ -15,7 +15,9 @@
 #   chat_template_kwargs (for example enable_thinking for paired thinking variants),
 #   prompt_format (deepseek_v4: the runner renders the prompt, as that model has no chat template),
 #   skip_special_tokens (default true; false where reasoning delimiters are special tokens),
-#   logprobs (top alternatives, 5), trust_remote_code (false), download_dir.
+#   logprobs (top alternatives, 5), trust_remote_code (false), download_dir,
+#   direct_answer (default: not thinking; false where a variant reasons anyway, so the
+#   runner refuses the likelihood probe, which reads the first token).
 # Analysis only (the runner ignores them):
 #   family, thinking  pair the thinking and non-thinking variants of one model
 #   role              main (current models), ladder (older releases of one family, for the
@@ -104,6 +106,7 @@ models:
     max_model_len: 16384
     tensor_parallel_size: 2
     skip_special_tokens: false
+    direct_answer: false             # still reasons first, so no likelihood probe
     chat_template_kwargs: {reasoning_effort: low}
     sampling: {temperature: 1.0, top_p: 1.0, max_tokens: 4096, seed: 0}
 

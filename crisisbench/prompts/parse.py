@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from crisisbench.labels.schema import CRISIS_TYPES
-from crisisbench.leakscreen import YEAR, screen_text, sentences
+from crisisbench.leakscreen import YEAR, forward_words, screen_text, sentences
 
 LEAKAGE = ("refusal", "already_happened", "cites_later_event")
 STATUSES = ("ok", "repaired", *LEAKAGE, "truncated", "unparseable")
@@ -171,7 +171,10 @@ def leakage_checks(text: str, stated: date, dossier: str = "") -> tuple[list[str
             continue                     # copied from the evidence
         # Past tense about the forecast year itself is common in harmless reasoning
         # ("in 2010 the risk was moderate"); for that year require an outcome verb.
-        if h.full_date or (h.kind == "suspect" and (h.year > stated.year or OUTCOME.search(h.sentence))):
+        # An exact later date counts unless the sentence is forward-looking: restating the
+        # forecast window ("to 31 December 2010") is not a leak.
+        if (h.full_date and not forward_words(h.sentence)) or (
+                h.kind == "suspect" and (h.year > stated.year or OUTCOME.search(h.sentence))):
             later.append(h.sentence)
     if later:
         codes.append("cites_later_event")
@@ -305,7 +308,7 @@ def repair(answer: str) -> tuple[dict[str, float] | None, list[str]]:
     # one "name: value" line per type, outside JSON
     found: dict[str, str] = {}
     for line in answer.splitlines():
-        m = re.match(r"^\s*(?:[-*•]|\d+[.)])?\s*\**([A-Za-z][A-Za-z '\-]*?)\**\s*(?:\([^)]*\))?\s*[:=|]\s*\**\s*"
+        m = re.match(r"^\s*(?:[-*•]|\d+[.)])?\s*\**([A-Za-z][A-Za-z_ '\-]*?)\**\s*(?:\([^)]*\))?\s*[:=|]\s*\**\s*"
                      r"([0-9.]+\s*(?:(?:-|–|to)\s*[0-9.]+)?\s*%?)", line)
         if m and _key(m.group(1)):
             found[m.group(1)] = m.group(2)

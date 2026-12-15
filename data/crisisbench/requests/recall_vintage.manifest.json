@@ -1,0 +1,7 @@
+{
+ "condition": "recall_vintage",
+ "key_sha256": "3aec5ca3b03681801ac00984ace1dfe04c627626d304c1eee950fea014796689",
+ "prompt_version": "recall-v1",
+ "requests": 596,
+ "sha256": "8507d2f9aea3f84f6fe2ea65c032f0167e7d8ff35b08cc46fd912acca969f26e"
+}

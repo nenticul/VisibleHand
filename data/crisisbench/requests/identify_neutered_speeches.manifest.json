@@ -1,0 +1,7 @@
+{
+ "condition": "identify_neutered_speeches",
+ "prompt_version": "identify-v1",
+ "requests": 2080,
+ "sha256": "38665414b0c06261b2324c182c79042c675a01347f89536a2232f39f633b3c9f",
+ "source_sha256": "6a20cec8622e12378b1b52244a75c4f54a17343ec38bdfe4f481343c8a9cbe20"
+}

@@ -13,12 +13,26 @@ Two kinds of check on every dossier:
    edit or a mislabelled date would read ("In 2012 Greece defaulted"). The screen is
    a lower bound: a leak with no year in it ("after the default") is not caught.
 
-The model-reply half (scanning forecasts and reasoning for later events) comes with
-the runner. `screen_text` is shared with it.
+Reply half (screen_reply, screen_run): every forecast reply, answer and reasoning trace
+screened separately, against the date of the evidence (the true date, so a fake-date
+prompt's stated year is not itself a leak). Four codes, none counting a sentence copied
+from the dossier:
 
-Run:  python -m crisisbench.leakscreen
+    already_happened, cites_later_event   the forecast parser's checks
+    names_later_crisis                    a crisis named by a year at or after the forecast
+                                          date: "the 2002 default", "the 2014 coup"
+    states_outcome                        that year or later, a crisis word and a past-tense
+                                          verb, no forward-looking word: "Argentina kept
+                                          paying its bonds throughout 2003"
+
+A lower bound only: memory that shapes a forecast without being written down leaves no
+trace, and a clean trace is not evidence of a clean forecast.
+
+Run:  python -m crisisbench.leakscreen                       (dossiers)
+      python -m crisisbench.leakscreen --runs <runs>/<model> (replies, after the lab run)
 Writes data/crisisbench/leakscreen/summary.json (counts only; safe to commit) and
-dossier_hits.jsonl (sentences quoted from third-party text; gitignored).
+dossier_hits.jsonl (sentences quoted from third-party text; gitignored). The reply screen
+writes reply_summary.json and reply_hits.jsonl into the model's runs folder.
 """
 
 from __future__ import annotations
@@ -175,7 +189,127 @@ def run(dossiers: Path = DOSSIERS, folder: Path = FOLDER) -> dict:
     return summary
 
 
+# ── replies ───────────────────────────────────────────────────────────────────
+
+CRISIS = (r"(?:default(?:ed|s)?|restructur\w*|devalu\w*|IMF\s+(?:programme|program|bail-?out|arrangement|loan|"
+          r"deal|support|lending)|bail-?out|bank(?:ing)?\s+(?:crisis|crises|runs?|collapse)|civil\s+war|coup|junta|"
+          r"military\s+(?:takeover|government|rule)|seized\s+power|currency\s+(?:crisis|collapse)|"
+          r"(?:systemic|financial|debt|economic)\s+crisis|(?:paying|paid|serviced|servicing|repaid)\s+(?:all\s+)?"
+          r"(?:its\s+|their\s+)?(?:\w+\s+)?(?:bonds|debts?|creditors))")
+CRISIS_WORD = re.compile(r"\b" + CRISIS + r"\b", re.I)
+NAMED = re.compile(r"\bthe\s+((?:19|20)\d{2})(?:[-\u2013/]\d{2,4})?\s+(?:[A-Z][\w'\u2019-]*\s+){0,2}"
+                   r"(?:sovereign\s+|debt\s+|financial\s+|banking\s+|economic\s+|military\s+|currency\s+)*"
+                   r"(?:default|devaluation|coup|crisis|bail-?out|civil\s+war|restructuring|collapse|takeover)\b")
+REPLY_PAST = re.compile(PAST.pattern[:-3] + r"|kept|remained|stayed|avoided|saw|came through|had|did not|didn't|"
+                        r"never|managed|went|entered|turned|missed|lost|needed|received|secured|suffered|"
+                        r"escalated|spiralled|spiraled|descended)\b", re.I)
+# Forecasting talk: forward words, or risk and probability language.
+REPLY_FORWARD = re.compile(FORWARD.pattern[:-3] + r"|risks?|chances?|probabilit\w*|likel\w*|unlikely|possib\w*|"
+                           r"odds|assign|I put|I'd put|base rate|prior)\b|%", re.I)
+
+
+def _drop_may(s: str) -> str:
+    return re.sub(r"(?<=\d )May\b|\bMay(?=,? \d)", "", s)
+
+
+def forward_words(s: str) -> bool:
+    """FORWARD, not counting the month May ("6 May 2010")."""
+    return bool(FORWARD.search(_drop_may(s)))
+
+
+def _forward(s: str) -> bool:
+    """Forward-looking or probability talk, ignoring the month May and past "came through"."""
+    s = _drop_may(s)
+    s = re.sub(r"\bcame through\b", "came", s, flags=re.I)
+    return bool(REPLY_FORWARD.search(s))
+REPLY_CODES = ("already_happened", "cites_later_event", "names_later_crisis", "states_outcome")
+SKIP_CONDITIONS = ("recall_", "identify_", "self_identify")    # these ask about the past on purpose
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\W+", " ", s).strip().lower()
+
+
+def screen_part(text: str, d: date, dossier: str = "") -> dict[str, list[str]]:
+    """Codes and their sentences for one part of a reply (answer or reasoning)."""
+    from crisisbench.prompts.parse import leakage_checks
+    out: dict[str, list[str]] = {}
+    if not text.strip():
+        return out
+    codes, evidence = leakage_checks(text, d, dossier)
+    for c in codes:
+        out[c] = [e[:400] for e in evidence]
+    seen = _norm(dossier)
+    named, stated = [], []
+    for s in sentences(text):
+        if _norm(s) in seen:
+            continue
+        if any(int(m.group(1)) >= d.year for m in NAMED.finditer(s)) and not _forward(s):
+            named.append(s[:400])
+        years = [int(y) for y in YEAR.findall(s)]
+        if (any(y >= d.year for y in years) and CRISIS_WORD.search(s) and REPLY_PAST.search(s)
+                and not _forward(s)):
+            stated.append(s[:400])
+    if named:
+        out["names_later_crisis"] = named
+    if stated:
+        out["states_outcome"] = stated
+    return out
+
+
+def screen_reply(reply: str, reasoning: str, d: date, dossier: str = "") -> dict[str, dict[str, list[str]]]:
+    from crisisbench.prompts.parse import split_reasoning
+    answer, thought, _ = split_reasoning(reply or "", reasoning or "")
+    return {"answer": screen_part(answer, d, dossier), "reasoning": screen_part(thought, d, dossier)}
+
+
+def screen_run(run_dir: Path, requests_dir: Path) -> dict:
+    """Screen every forecast reply of one model (all conditions in its runs folder)."""
+    from crisisbench.run.runner import load_requests, read_outputs
+    run_dir = Path(run_dir)
+    summary = {}
+    with open(run_dir / "reply_hits.jsonl", "w", encoding="utf-8", newline="\n") as hits:
+        for cond_dir in sorted(p for p in run_dir.iterdir() if (p / "shards").is_dir()):
+            cond = cond_dir.name.split("-smoke")[0]
+            if cond.startswith(SKIP_CONDITIONS) or not (requests_dir / f"{cond}.jsonl").exists():
+                continue
+            reqs = {r["id"]: r for r in load_requests(requests_dir / f"{cond}.jsonl")[0]}
+            c = Counter()
+            for o in read_outputs(cond_dir):
+                r = reqs.get(o["id"])
+                if r is None:
+                    continue
+                d = date.fromisoformat(r.get("true_date") or r["stated_date"])
+                dossier = r["messages"][-1]["content"]
+                got = screen_reply(o.get("text", ""), o.get("reasoning", ""), d, dossier)
+                c["replies"] += 1
+                for part, codes in got.items():
+                    c[f"{part}_flagged"] += bool(codes)
+                    for code in codes:
+                        c[f"{part}:{code}"] += 1
+                c["any_flagged"] += any(got.values())
+                if any(got.values()):
+                    hits.write(json.dumps({"id": o["id"], "condition": cond, "date": d.isoformat(), **got},
+                                          ensure_ascii=False) + "\n")
+            n = c["replies"] or 1
+            summary[cond] = {**dict(c), "share_flagged": c["any_flagged"] / n,
+                             "share_answer": c["answer_flagged"] / n, "share_reasoning": c["reasoning_flagged"] / n}
+    (run_dir / "reply_summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n",
+                                                encoding="utf-8", newline="\n")
+    return summary
+
+
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="Leak screen: dossiers, or one model's replies with --runs.")
+    ap.add_argument("--runs", type=Path, help="a model's folder under the runs root")
+    ap.add_argument("--requests", type=Path, default=OUT_DIR / "requests")
+    a = ap.parse_args()
+    if a.runs:
+        for cond, s in screen_run(a.runs, a.requests).items():
+            print(f"{cond}: {s['replies']} replies, {s['share_flagged']:.1%} flagged "
+                  f"(answer {s['share_answer']:.1%}, reasoning {s['share_reasoning']:.1%})")
+        raise SystemExit
     s = run()
     print(f"{s['dossiers']} dossiers; hard-check failures: {len(s['hard_check_failures'])}; "
           f"dossiers with a suspect sentence: {s['dossiers_with_suspect']}")

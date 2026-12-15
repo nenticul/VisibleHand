@@ -73,6 +73,13 @@ def load_config(name: str, models_file: Path = MODELS_FILE, allow_unpinned: bool
     return cfg
 
 
+def answers_directly(config: dict) -> bool:
+    """Whether the first generated token is the answer (the likelihood probe reads its
+    log-probabilities): non-thinking variants, unless the config says otherwise (gpt-oss
+    reasons at every effort level)."""
+    return bool(config.get("direct_answer", not config.get("thinking", False)))
+
+
 def load_requests(path: Path) -> tuple[list[dict], str]:
     body = Path(path).read_bytes()
     reqs = [json.loads(line) for line in body.decode("utf-8").splitlines() if line.strip()]
@@ -97,6 +104,9 @@ def smoke_subset(reqs: list[dict], n: int) -> list[dict]:
 def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard_size: int = DEFAULT_SHARD,
         smoke: int | None = None, log=print) -> dict:
     reqs, req_sha = load_requests(requests_path)
+    if any(r.get("direct_answer") for r in reqs) and not answers_directly(config):
+        raise ValueError(f"{Path(requests_path).name} needs the answer as the first token; "
+                         f"{config['name']} reasons first. Use a non-thinking variant")
     mode = "full"
     if smoke:
         reqs = smoke_subset(reqs, smoke)

@@ -1,0 +1,7 @@
+{
+ "condition": "identify_neutered",
+ "prompt_version": "identify-v1",
+ "requests": 2080,
+ "sha256": "34aec4d50f7a6b197edca2325ebb9d99a048b4429255f361bdc9bda88c6cb95c",
+ "source_sha256": "36c697323efce4067b3f36b8c783021c2b602ccbfac317c196352fdf053c6563"
+}

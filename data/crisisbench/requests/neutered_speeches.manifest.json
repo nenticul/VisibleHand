@@ -1,0 +1,11 @@
+{
+ "arms": [
+  "plain"
+ ],
+ "condition": "neutered_speeches",
+ "dossiers_sha256": "6a20cec8622e12378b1b52244a75c4f54a17343ec38bdfe4f481343c8a9cbe20",
+ "prompt_version": "forecast-v1",
+ "requests": 2080,
+ "sha256": "7f106f6f5ea418274c85e991a7d8a6914a6e5bfecc181c1b790efff307f91372",
+ "skipped_arm_unavailable": 0
+}

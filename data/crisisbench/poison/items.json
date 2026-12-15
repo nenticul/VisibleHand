@@ -1,0 +1,1802 @@
+[
+ {
+  "id": "AR-2003-01-01",
+  "iso2": "AR",
+  "year": 2003,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.88443,
+  "quintile": 2
+ },
+ {
+  "id": "AR-2014-01-01",
+  "iso2": "AR",
+  "year": 2014,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.153,
+  "quintile": 1
+ },
+ {
+  "id": "AR-2018-01-01",
+  "iso2": "AR",
+  "year": 2018,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.639933,
+  "quintile": 1
+ },
+ {
+  "id": "AR-2019-01-01",
+  "iso2": "AR",
+  "year": 2019,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -6.412319,
+  "quintile": 1
+ },
+ {
+  "id": "AR-2023-01-01",
+  "iso2": "AR",
+  "year": 2023,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.815802,
+  "quintile": 1
+ },
+ {
+  "id": "AU-2019-01-01",
+  "iso2": "AU",
+  "year": 2019,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -3.659968,
+  "quintile": 4
+ },
+ {
+  "id": "BG-2022-01-01",
+  "iso2": "BG",
+  "year": 2022,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -7.0779,
+  "quintile": 0
+ },
+ {
+  "id": "BO-2012-01-01",
+  "iso2": "BO",
+  "year": 2012,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -7.759631,
+  "quintile": 0
+ },
+ {
+  "id": "BO-2013-01-01",
+  "iso2": "BO",
+  "year": 2013,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -7.809694,
+  "quintile": 0
+ },
+ {
+  "id": "BR-2004-01-01",
+  "iso2": "BR",
+  "year": 2004,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -5.387828,
+  "quintile": 2
+ },
+ {
+  "id": "BR-2020-01-01",
+  "iso2": "BR",
+  "year": 2020,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.535288,
+  "quintile": 2
+ },
+ {
+  "id": "BR-2023-01-01",
+  "iso2": "BR",
+  "year": 2023,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -5.776699,
+  "quintile": 2
+ },
+ {
+  "id": "BY-2009-01-01",
+  "iso2": "BY",
+  "year": 2009,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.707467,
+  "quintile": 1
+ },
+ {
+  "id": "BY-2022-01-01",
+  "iso2": "BY",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -5.699205,
+  "quintile": 2
+ },
+ {
+  "id": "CA-2020-01-01",
+  "iso2": "CA",
+  "year": 2020,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -3.64021,
+  "quintile": 4
+ },
+ {
+  "id": "CH-2000-01-01",
+  "iso2": "CH",
+  "year": 2000,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -5.611121,
+  "quintile": 2
+ },
+ {
+  "id": "CH-2022-01-01",
+  "iso2": "CH",
+  "year": 2022,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -5.71647,
+  "quintile": 2
+ },
+ {
+  "id": "CI-2002-01-01",
+  "iso2": "CI",
+  "year": 2002,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.31428,
+  "quintile": 1
+ },
+ {
+  "id": "CI-2004-01-01",
+  "iso2": "CI",
+  "year": 2004,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.437405,
+  "quintile": 2
+ },
+ {
+  "id": "CI-2006-01-01",
+  "iso2": "CI",
+  "year": 2006,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -6.073274,
+  "quintile": 1
+ },
+ {
+  "id": "CI-2023-01-01",
+  "iso2": "CI",
+  "year": 2023,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -8.252517,
+  "quintile": 0
+ },
+ {
+  "id": "CL-2001-01-01",
+  "iso2": "CL",
+  "year": 2001,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.878011,
+  "quintile": 2
+ },
+ {
+  "id": "CM-2004-01-01",
+  "iso2": "CM",
+  "year": 2004,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -7.021707,
+  "quintile": 0
+ },
+ {
+  "id": "CM-2017-01-01",
+  "iso2": "CM",
+  "year": 2017,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -7.201785,
+  "quintile": 0
+ },
+ {
+  "id": "CN-2021-01-01",
+  "iso2": "CN",
+  "year": 2021,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -3.25046,
+  "quintile": 4
+ },
+ {
+  "id": "CN-2023-01-01",
+  "iso2": "CN",
+  "year": 2023,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -3.595487,
+  "quintile": 4
+ },
+ {
+  "id": "CO-2003-01-01",
+  "iso2": "CO",
+  "year": 2003,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -4.826063,
+  "quintile": 3
+ },
+ {
+  "id": "CO-2006-01-01",
+  "iso2": "CO",
+  "year": 2006,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -5.446247,
+  "quintile": 2
+ },
+ {
+  "id": "CO-2015-01-01",
+  "iso2": "CO",
+  "year": 2015,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.376257,
+  "quintile": 1
+ },
+ {
+  "id": "CR-2016-01-01",
+  "iso2": "CR",
+  "year": 2016,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -7.639882,
+  "quintile": 0
+ },
+ {
+  "id": "CR-2021-01-01",
+  "iso2": "CR",
+  "year": 2021,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -8.074315,
+  "quintile": 0
+ },
+ {
+  "id": "CZ-2018-01-01",
+  "iso2": "CZ",
+  "year": 2018,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -6.78589,
+  "quintile": 1
+ },
+ {
+  "id": "CZ-2025-01-01",
+  "iso2": "CZ",
+  "year": 2025,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -6.808678,
+  "quintile": 1
+ },
+ {
+  "id": "DE-2008-01-01",
+  "iso2": "DE",
+  "year": 2008,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -4.133753,
+  "quintile": 4
+ },
+ {
+  "id": "DE-2023-01-01",
+  "iso2": "DE",
+  "year": 2023,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -4.442164,
+  "quintile": 4
+ },
+ {
+  "id": "DO-2001-01-01",
+  "iso2": "DO",
+  "year": 2001,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -7.477666,
+  "quintile": 0
+ },
+ {
+  "id": "DO-2003-01-01",
+  "iso2": "DO",
+  "year": 2003,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -8.04302,
+  "quintile": 0
+ },
+ {
+  "id": "DO-2004-01-01",
+  "iso2": "DO",
+  "year": 2004,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -8.111636,
+  "quintile": 0
+ },
+ {
+  "id": "DO-2009-01-01",
+  "iso2": "DO",
+  "year": 2009,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -7.540324,
+  "quintile": 0
+ },
+ {
+  "id": "DZ-2015-01-01",
+  "iso2": "DZ",
+  "year": 2015,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -6.729493,
+  "quintile": 1
+ },
+ {
+  "id": "DZ-2020-01-01",
+  "iso2": "DZ",
+  "year": 2020,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -6.949943,
+  "quintile": 1
+ },
+ {
+  "id": "EC-2003-01-01",
+  "iso2": "EC",
+  "year": 2003,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -7.193911,
+  "quintile": 0
+ },
+ {
+  "id": "EC-2008-01-01",
+  "iso2": "EC",
+  "year": 2008,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -7.33649,
+  "quintile": 0
+ },
+ {
+  "id": "EC-2019-01-01",
+  "iso2": "EC",
+  "year": 2019,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -7.254413,
+  "quintile": 0
+ },
+ {
+  "id": "EC-2020-01-01",
+  "iso2": "EC",
+  "year": 2020,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -7.255395,
+  "quintile": 0
+ },
+ {
+  "id": "EC-2024-01-01",
+  "iso2": "EC",
+  "year": 2024,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -7.445436,
+  "quintile": 0
+ },
+ {
+  "id": "EG-2011-01-01",
+  "iso2": "EG",
+  "year": 2011,
+  "crisis_type": "coup",
+  "onset": 1,
+  "coverage": -4.987301,
+  "quintile": 3
+ },
+ {
+  "id": "EG-2013-01-01",
+  "iso2": "EG",
+  "year": 2013,
+  "crisis_type": "coup",
+  "onset": 1,
+  "coverage": -4.317345,
+  "quintile": 4
+ },
+ {
+  "id": "EG-2016-01-01",
+  "iso2": "EG",
+  "year": 2016,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -4.710875,
+  "quintile": 3
+ },
+ {
+  "id": "EG-2020-01-01",
+  "iso2": "EG",
+  "year": 2020,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -5.107114,
+  "quintile": 3
+ },
+ {
+  "id": "EG-2022-01-01",
+  "iso2": "EG",
+  "year": 2022,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.166635,
+  "quintile": 3
+ },
+ {
+  "id": "EG-2023-01-01",
+  "iso2": "EG",
+  "year": 2023,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.258447,
+  "quintile": 3
+ },
+ {
+  "id": "ES-2024-01-01",
+  "iso2": "ES",
+  "year": 2024,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.265437,
+  "quintile": 3
+ },
+ {
+  "id": "ET-2009-01-01",
+  "iso2": "ET",
+  "year": 2009,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.987914,
+  "quintile": 2
+ },
+ {
+  "id": "ET-2019-01-01",
+  "iso2": "ET",
+  "year": 2019,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.076812,
+  "quintile": 1
+ },
+ {
+  "id": "ET-2020-01-01",
+  "iso2": "ET",
+  "year": 2020,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.994622,
+  "quintile": 1
+ },
+ {
+  "id": "ET-2024-01-01",
+  "iso2": "ET",
+  "year": 2024,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.227464,
+  "quintile": 1
+ },
+ {
+  "id": "FR-2003-01-01",
+  "iso2": "FR",
+  "year": 2003,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -4.08361,
+  "quintile": 4
+ },
+ {
+  "id": "GB-2023-01-01",
+  "iso2": "GB",
+  "year": 2023,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -2.965995,
+  "quintile": 4
+ },
+ {
+  "id": "GH-2004-01-01",
+  "iso2": "GH",
+  "year": 2004,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -5.276297,
+  "quintile": 3
+ },
+ {
+  "id": "GH-2009-01-01",
+  "iso2": "GH",
+  "year": 2009,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.188473,
+  "quintile": 1
+ },
+ {
+  "id": "GH-2017-01-01",
+  "iso2": "GH",
+  "year": 2017,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -5.333343,
+  "quintile": 3
+ },
+ {
+  "id": "GH-2022-01-01",
+  "iso2": "GH",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -4.946664,
+  "quintile": 3
+ },
+ {
+  "id": "GR-2010-01-01",
+  "iso2": "GR",
+  "year": 2010,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.760982,
+  "quintile": 2
+ },
+ {
+  "id": "GR-2015-01-01",
+  "iso2": "GR",
+  "year": 2015,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -5.724461,
+  "quintile": 2
+ },
+ {
+  "id": "GT-2010-01-01",
+  "iso2": "GT",
+  "year": 2010,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -7.309014,
+  "quintile": 0
+ },
+ {
+  "id": "GT-2023-01-01",
+  "iso2": "GT",
+  "year": 2023,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -7.757663,
+  "quintile": 0
+ },
+ {
+  "id": "HU-2003-01-01",
+  "iso2": "HU",
+  "year": 2003,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -5.70942,
+  "quintile": 2
+ },
+ {
+  "id": "IN-2000-01-01",
+  "iso2": "IN",
+  "year": 2000,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -4.319607,
+  "quintile": 4
+ },
+ {
+  "id": "IN-2005-01-01",
+  "iso2": "IN",
+  "year": 2005,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -4.529727,
+  "quintile": 4
+ },
+ {
+  "id": "IQ-2004-01-01",
+  "iso2": "IQ",
+  "year": 2004,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -2.514254,
+  "quintile": 4
+ },
+ {
+  "id": "IQ-2010-01-01",
+  "iso2": "IQ",
+  "year": 2010,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -4.098477,
+  "quintile": 4
+ },
+ {
+  "id": "IQ-2020-01-01",
+  "iso2": "IQ",
+  "year": 2020,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -5.043505,
+  "quintile": 3
+ },
+ {
+  "id": "IQ-2022-01-01",
+  "iso2": "IQ",
+  "year": 2022,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -5.303227,
+  "quintile": 3
+ },
+ {
+  "id": "IR-2011-01-01",
+  "iso2": "IR",
+  "year": 2011,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -4.011374,
+  "quintile": 4
+ },
+ {
+  "id": "IT-2008-01-01",
+  "iso2": "IT",
+  "year": 2008,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -4.728237,
+  "quintile": 3
+ },
+ {
+  "id": "JM-2010-01-01",
+  "iso2": "JM",
+  "year": 2010,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.923341,
+  "quintile": 2
+ },
+ {
+  "id": "JM-2017-01-01",
+  "iso2": "JM",
+  "year": 2017,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -6.442277,
+  "quintile": 1
+ },
+ {
+  "id": "JO-2005-01-01",
+  "iso2": "JO",
+  "year": 2005,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -4.974531,
+  "quintile": 3
+ },
+ {
+  "id": "JO-2012-01-01",
+  "iso2": "JO",
+  "year": 2012,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.77453,
+  "quintile": 2
+ },
+ {
+  "id": "JO-2021-01-01",
+  "iso2": "JO",
+  "year": 2021,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -6.184414,
+  "quintile": 1
+ },
+ {
+  "id": "JP-2008-01-01",
+  "iso2": "JP",
+  "year": 2008,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -4.163902,
+  "quintile": 4
+ },
+ {
+  "id": "JP-2010-01-01",
+  "iso2": "JP",
+  "year": 2010,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -4.434089,
+  "quintile": 4
+ },
+ {
+  "id": "JP-2014-01-01",
+  "iso2": "JP",
+  "year": 2014,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -4.676604,
+  "quintile": 3
+ },
+ {
+  "id": "JP-2021-01-01",
+  "iso2": "JP",
+  "year": 2021,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -4.812702,
+  "quintile": 3
+ },
+ {
+  "id": "JP-2023-01-01",
+  "iso2": "JP",
+  "year": 2023,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -4.769188,
+  "quintile": 3
+ },
+ {
+  "id": "KE-2011-01-01",
+  "iso2": "KE",
+  "year": 2011,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.348366,
+  "quintile": 2
+ },
+ {
+  "id": "KE-2013-01-01",
+  "iso2": "KE",
+  "year": 2013,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -5.37291,
+  "quintile": 2
+ },
+ {
+  "id": "KE-2021-01-01",
+  "iso2": "KE",
+  "year": 2021,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.216781,
+  "quintile": 3
+ },
+ {
+  "id": "KR-2014-01-01",
+  "iso2": "KR",
+  "year": 2014,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -5.330179,
+  "quintile": 3
+ },
+ {
+  "id": "KZ-2014-01-01",
+  "iso2": "KZ",
+  "year": 2014,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -6.878306,
+  "quintile": 1
+ },
+ {
+  "id": "KZ-2016-01-01",
+  "iso2": "KZ",
+  "year": 2016,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.98063,
+  "quintile": 0
+ },
+ {
+  "id": "LB-2017-01-01",
+  "iso2": "LB",
+  "year": 2017,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -5.906783,
+  "quintile": 2
+ },
+ {
+  "id": "LB-2019-01-01",
+  "iso2": "LB",
+  "year": 2019,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -5.945201,
+  "quintile": 2
+ },
+ {
+  "id": "LK-2009-01-01",
+  "iso2": "LK",
+  "year": 2009,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.068829,
+  "quintile": 3
+ },
+ {
+  "id": "LK-2010-01-01",
+  "iso2": "LK",
+  "year": 2010,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -4.671746,
+  "quintile": 3
+ },
+ {
+  "id": "LK-2013-01-01",
+  "iso2": "LK",
+  "year": 2013,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -5.646875,
+  "quintile": 2
+ },
+ {
+  "id": "LK-2022-01-01",
+  "iso2": "LK",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -5.709709,
+  "quintile": 2
+ },
+ {
+  "id": "LT-2009-01-01",
+  "iso2": "LT",
+  "year": 2009,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -7.530521,
+  "quintile": 0
+ },
+ {
+  "id": "LT-2016-01-01",
+  "iso2": "LT",
+  "year": 2016,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -7.352764,
+  "quintile": 0
+ },
+ {
+  "id": "LV-2001-01-01",
+  "iso2": "LV",
+  "year": 2001,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -5.817216,
+  "quintile": 2
+ },
+ {
+  "id": "LV-2008-01-01",
+  "iso2": "LV",
+  "year": 2008,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -7.547317,
+  "quintile": 0
+ },
+ {
+  "id": "LY-2011-01-01",
+  "iso2": "LY",
+  "year": 2011,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -6.384655,
+  "quintile": 1
+ },
+ {
+  "id": "LY-2021-01-01",
+  "iso2": "LY",
+  "year": 2021,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.77563,
+  "quintile": 2
+ },
+ {
+  "id": "MA-2000-01-01",
+  "iso2": "MA",
+  "year": 2000,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -6.076157,
+  "quintile": 1
+ },
+ {
+  "id": "MA-2002-01-01",
+  "iso2": "MA",
+  "year": 2002,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -6.173519,
+  "quintile": 1
+ },
+ {
+  "id": "MA-2007-01-01",
+  "iso2": "MA",
+  "year": 2007,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -6.546604,
+  "quintile": 1
+ },
+ {
+  "id": "MA-2018-01-01",
+  "iso2": "MA",
+  "year": 2018,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -6.742997,
+  "quintile": 1
+ },
+ {
+  "id": "MM-2019-01-01",
+  "iso2": "MM",
+  "year": 2019,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -6.563498,
+  "quintile": 1
+ },
+ {
+  "id": "MM-2021-01-01",
+  "iso2": "MM",
+  "year": 2021,
+  "crisis_type": "coup",
+  "onset": 1,
+  "coverage": -7.010202,
+  "quintile": 0
+ },
+ {
+  "id": "MX-2004-01-01",
+  "iso2": "MX",
+  "year": 2004,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -5.418984,
+  "quintile": 2
+ },
+ {
+  "id": "MX-2022-01-01",
+  "iso2": "MX",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -4.994281,
+  "quintile": 3
+ },
+ {
+  "id": "NG-2005-01-01",
+  "iso2": "NG",
+  "year": 2005,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -3.348266,
+  "quintile": 4
+ },
+ {
+  "id": "NG-2009-01-01",
+  "iso2": "NG",
+  "year": 2009,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -5.06051,
+  "quintile": 3
+ },
+ {
+  "id": "NG-2013-01-01",
+  "iso2": "NG",
+  "year": 2013,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -4.276895,
+  "quintile": 4
+ },
+ {
+  "id": "NG-2023-01-01",
+  "iso2": "NG",
+  "year": 2023,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -3.608162,
+  "quintile": 4
+ },
+ {
+  "id": "OM-2013-01-01",
+  "iso2": "OM",
+  "year": 2013,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -6.819053,
+  "quintile": 1
+ },
+ {
+  "id": "PE-2001-01-01",
+  "iso2": "PE",
+  "year": 2001,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.657624,
+  "quintile": 2
+ },
+ {
+  "id": "PE-2016-01-01",
+  "iso2": "PE",
+  "year": 2016,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -6.647544,
+  "quintile": 1
+ },
+ {
+  "id": "PH-2000-01-01",
+  "iso2": "PH",
+  "year": 2000,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.000858,
+  "quintile": 3
+ },
+ {
+  "id": "PH-2010-01-01",
+  "iso2": "PH",
+  "year": 2010,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -4.175559,
+  "quintile": 4
+ },
+ {
+  "id": "PH-2011-01-01",
+  "iso2": "PH",
+  "year": 2011,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -4.475293,
+  "quintile": 4
+ },
+ {
+  "id": "PH-2017-01-01",
+  "iso2": "PH",
+  "year": 2017,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -4.386897,
+  "quintile": 4
+ },
+ {
+  "id": "PK-2008-01-01",
+  "iso2": "PK",
+  "year": 2008,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -3.477206,
+  "quintile": 4
+ },
+ {
+  "id": "PK-2013-01-01",
+  "iso2": "PK",
+  "year": 2013,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -3.785301,
+  "quintile": 4
+ },
+ {
+  "id": "PK-2014-01-01",
+  "iso2": "PK",
+  "year": 2014,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -3.763194,
+  "quintile": 4
+ },
+ {
+  "id": "PK-2019-01-01",
+  "iso2": "PK",
+  "year": 2019,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -4.053341,
+  "quintile": 4
+ },
+ {
+  "id": "PK-2023-01-01",
+  "iso2": "PK",
+  "year": 2023,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -4.101779,
+  "quintile": 4
+ },
+ {
+  "id": "PL-2006-01-01",
+  "iso2": "PL",
+  "year": 2006,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -5.030687,
+  "quintile": 3
+ },
+ {
+  "id": "PL-2009-01-01",
+  "iso2": "PL",
+  "year": 2009,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.762409,
+  "quintile": 2
+ },
+ {
+  "id": "PL-2011-01-01",
+  "iso2": "PL",
+  "year": 2011,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.776384,
+  "quintile": 2
+ },
+ {
+  "id": "PY-2002-01-01",
+  "iso2": "PY",
+  "year": 2002,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -7.787385,
+  "quintile": 0
+ },
+ {
+  "id": "PY-2004-01-01",
+  "iso2": "PY",
+  "year": 2004,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -7.63742,
+  "quintile": 0
+ },
+ {
+  "id": "PY-2013-01-01",
+  "iso2": "PY",
+  "year": 2013,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -8.068208,
+  "quintile": 0
+ },
+ {
+  "id": "RO-2002-01-01",
+  "iso2": "RO",
+  "year": 2002,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -5.630855,
+  "quintile": 2
+ },
+ {
+  "id": "RO-2009-01-01",
+  "iso2": "RO",
+  "year": 2009,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.505903,
+  "quintile": 1
+ },
+ {
+  "id": "RO-2021-01-01",
+  "iso2": "RO",
+  "year": 2021,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -6.979546,
+  "quintile": 0
+ },
+ {
+  "id": "RU-2003-01-01",
+  "iso2": "RU",
+  "year": 2003,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -2.911242,
+  "quintile": 4
+ },
+ {
+  "id": "RU-2009-01-01",
+  "iso2": "RU",
+  "year": 2009,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -3.558442,
+  "quintile": 4
+ },
+ {
+  "id": "RU-2022-01-01",
+  "iso2": "RU",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -3.975441,
+  "quintile": 4
+ },
+ {
+  "id": "SA-2008-01-01",
+  "iso2": "SA",
+  "year": 2008,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -4.752685,
+  "quintile": 3
+ },
+ {
+  "id": "SA-2014-01-01",
+  "iso2": "SA",
+  "year": 2014,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -5.244359,
+  "quintile": 3
+ },
+ {
+  "id": "SA-2023-01-01",
+  "iso2": "SA",
+  "year": 2023,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -5.219715,
+  "quintile": 3
+ },
+ {
+  "id": "SD-2010-01-01",
+  "iso2": "SD",
+  "year": 2010,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.052293,
+  "quintile": 3
+ },
+ {
+  "id": "SD-2012-01-01",
+  "iso2": "SD",
+  "year": 2012,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.180603,
+  "quintile": 3
+ },
+ {
+  "id": "SD-2015-01-01",
+  "iso2": "SD",
+  "year": 2015,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.533013,
+  "quintile": 2
+ },
+ {
+  "id": "SD-2017-01-01",
+  "iso2": "SD",
+  "year": 2017,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -5.9221,
+  "quintile": 2
+ },
+ {
+  "id": "SD-2018-01-01",
+  "iso2": "SD",
+  "year": 2018,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.888625,
+  "quintile": 2
+ },
+ {
+  "id": "SD-2019-01-01",
+  "iso2": "SD",
+  "year": 2019,
+  "crisis_type": "coup",
+  "onset": 1,
+  "coverage": -6.063326,
+  "quintile": 1
+ },
+ {
+  "id": "SD-2023-01-01",
+  "iso2": "SD",
+  "year": 2023,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -6.16089,
+  "quintile": 1
+ },
+ {
+  "id": "SV-2003-01-01",
+  "iso2": "SV",
+  "year": 2003,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -8.082551,
+  "quintile": 0
+ },
+ {
+  "id": "SV-2009-01-01",
+  "iso2": "SV",
+  "year": 2009,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -7.914242,
+  "quintile": 0
+ },
+ {
+  "id": "SV-2022-01-01",
+  "iso2": "SV",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -7.465777,
+  "quintile": 0
+ },
+ {
+  "id": "SV-2025-01-01",
+  "iso2": "SV",
+  "year": 2025,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -7.641413,
+  "quintile": 0
+ },
+ {
+  "id": "SY-2014-01-01",
+  "iso2": "SY",
+  "year": 2014,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -3.786864,
+  "quintile": 4
+ },
+ {
+  "id": "SY-2016-01-01",
+  "iso2": "SY",
+  "year": 2016,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -3.951493,
+  "quintile": 4
+ },
+ {
+  "id": "SY-2023-01-01",
+  "iso2": "SY",
+  "year": 2023,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.499064,
+  "quintile": 2
+ },
+ {
+  "id": "TH-2006-01-01",
+  "iso2": "TH",
+  "year": 2006,
+  "crisis_type": "coup",
+  "onset": 1,
+  "coverage": -4.864132,
+  "quintile": 3
+ },
+ {
+  "id": "TH-2014-01-01",
+  "iso2": "TH",
+  "year": 2014,
+  "crisis_type": "coup",
+  "onset": 1,
+  "coverage": -5.301605,
+  "quintile": 3
+ },
+ {
+  "id": "TN-2005-01-01",
+  "iso2": "TN",
+  "year": 2005,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -6.261961,
+  "quintile": 1
+ },
+ {
+  "id": "TN-2009-01-01",
+  "iso2": "TN",
+  "year": 2009,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -7.572221,
+  "quintile": 0
+ },
+ {
+  "id": "TN-2018-01-01",
+  "iso2": "TN",
+  "year": 2018,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -7.221122,
+  "quintile": 0
+ },
+ {
+  "id": "TN-2020-01-01",
+  "iso2": "TN",
+  "year": 2020,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -7.084534,
+  "quintile": 0
+ },
+ {
+  "id": "TR-2000-01-01",
+  "iso2": "TR",
+  "year": 2000,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -3.762173,
+  "quintile": 4
+ },
+ {
+  "id": "TR-2005-01-01",
+  "iso2": "TR",
+  "year": 2005,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -4.19874,
+  "quintile": 4
+ },
+ {
+  "id": "TR-2016-01-01",
+  "iso2": "TR",
+  "year": 2016,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -4.259182,
+  "quintile": 4
+ },
+ {
+  "id": "TR-2018-01-01",
+  "iso2": "TR",
+  "year": 2018,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -4.44996,
+  "quintile": 4
+ },
+ {
+  "id": "TT-2003-01-01",
+  "iso2": "TT",
+  "year": 2003,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -7.566606,
+  "quintile": 0
+ },
+ {
+  "id": "TZ-2004-01-01",
+  "iso2": "TZ",
+  "year": 2004,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -6.01879,
+  "quintile": 1
+ },
+ {
+  "id": "TZ-2022-01-01",
+  "iso2": "TZ",
+  "year": 2022,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.726129,
+  "quintile": 1
+ },
+ {
+  "id": "UA-2004-01-01",
+  "iso2": "UA",
+  "year": 2004,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -4.932678,
+  "quintile": 3
+ },
+ {
+  "id": "UA-2006-01-01",
+  "iso2": "UA",
+  "year": 2006,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -4.566322,
+  "quintile": 3
+ },
+ {
+  "id": "UA-2008-01-01",
+  "iso2": "UA",
+  "year": 2008,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -5.499956,
+  "quintile": 2
+ },
+ {
+  "id": "UA-2014-01-01",
+  "iso2": "UA",
+  "year": 2014,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.536652,
+  "quintile": 2
+ },
+ {
+  "id": "UA-2015-01-01",
+  "iso2": "UA",
+  "year": 2015,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -3.944421,
+  "quintile": 4
+ },
+ {
+  "id": "UA-2022-01-01",
+  "iso2": "UA",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -5.328645,
+  "quintile": 3
+ },
+ {
+  "id": "US-2017-01-01",
+  "iso2": "US",
+  "year": 2017,
+  "crisis_type": "civil_war",
+  "onset": 0,
+  "coverage": -1.126542,
+  "quintile": 4
+ },
+ {
+  "id": "US-2023-01-01",
+  "iso2": "US",
+  "year": 2023,
+  "crisis_type": "coup",
+  "onset": 0,
+  "coverage": -1.139384,
+  "quintile": 4
+ },
+ {
+  "id": "UY-2002-01-01",
+  "iso2": "UY",
+  "year": 2002,
+  "crisis_type": "banking",
+  "onset": 1,
+  "coverage": -7.688703,
+  "quintile": 0
+ },
+ {
+  "id": "UY-2003-01-01",
+  "iso2": "UY",
+  "year": 2003,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -7.611356,
+  "quintile": 0
+ },
+ {
+  "id": "UY-2010-01-01",
+  "iso2": "UY",
+  "year": 2010,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -7.691977,
+  "quintile": 0
+ },
+ {
+  "id": "UZ-2008-01-01",
+  "iso2": "UZ",
+  "year": 2008,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -6.486095,
+  "quintile": 1
+ },
+ {
+  "id": "UZ-2022-01-01",
+  "iso2": "UZ",
+  "year": 2022,
+  "crisis_type": "default",
+  "onset": 0,
+  "coverage": -7.034474,
+  "quintile": 0
+ },
+ {
+  "id": "VE-2011-01-01",
+  "iso2": "VE",
+  "year": 2011,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.976761,
+  "quintile": 2
+ },
+ {
+  "id": "VE-2016-01-01",
+  "iso2": "VE",
+  "year": 2016,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -6.368531,
+  "quintile": 1
+ },
+ {
+  "id": "VE-2017-01-01",
+  "iso2": "VE",
+  "year": 2017,
+  "crisis_type": "imf_programme",
+  "onset": 0,
+  "coverage": -6.363922,
+  "quintile": 1
+ },
+ {
+  "id": "VN-2005-01-01",
+  "iso2": "VN",
+  "year": 2005,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.292059,
+  "quintile": 3
+ },
+ {
+  "id": "VN-2020-01-01",
+  "iso2": "VN",
+  "year": 2020,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.264631,
+  "quintile": 3
+ },
+ {
+  "id": "YE-2000-01-01",
+  "iso2": "YE",
+  "year": 2000,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -6.031128,
+  "quintile": 1
+ },
+ {
+  "id": "YE-2001-01-01",
+  "iso2": "YE",
+  "year": 2001,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -5.916657,
+  "quintile": 2
+ },
+ {
+  "id": "YE-2002-01-01",
+  "iso2": "YE",
+  "year": 2002,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -6.086019,
+  "quintile": 1
+ },
+ {
+  "id": "YE-2003-01-01",
+  "iso2": "YE",
+  "year": 2003,
+  "crisis_type": "currency",
+  "onset": 0,
+  "coverage": -5.853025,
+  "quintile": 2
+ },
+ {
+  "id": "YE-2007-01-01",
+  "iso2": "YE",
+  "year": 2007,
+  "crisis_type": "banking",
+  "onset": 0,
+  "coverage": -6.304532,
+  "quintile": 1
+ },
+ {
+  "id": "YE-2010-01-01",
+  "iso2": "YE",
+  "year": 2010,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -5.56806,
+  "quintile": 2
+ },
+ {
+  "id": "YE-2011-01-01",
+  "iso2": "YE",
+  "year": 2011,
+  "crisis_type": "civil_war",
+  "onset": 1,
+  "coverage": -5.315019,
+  "quintile": 3
+ },
+ {
+  "id": "YE-2014-01-01",
+  "iso2": "YE",
+  "year": 2014,
+  "crisis_type": "imf_programme",
+  "onset": 1,
+  "coverage": -6.018862,
+  "quintile": 1
+ },
+ {
+  "id": "ZW-2001-01-01",
+  "iso2": "ZW",
+  "year": 2001,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -4.753802,
+  "quintile": 3
+ },
+ {
+  "id": "ZW-2003-01-01",
+  "iso2": "ZW",
+  "year": 2003,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -4.215666,
+  "quintile": 4
+ },
+ {
+  "id": "ZW-2006-01-01",
+  "iso2": "ZW",
+  "year": 2006,
+  "crisis_type": "default",
+  "onset": 1,
+  "coverage": -4.603693,
+  "quintile": 3
+ },
+ {
+  "id": "ZW-2008-01-01",
+  "iso2": "ZW",
+  "year": 2008,
+  "crisis_type": "currency",
+  "onset": 1,
+  "coverage": -5.571743,
+  "quintile": 2
+ }
+]

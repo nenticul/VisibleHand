@@ -188,3 +188,17 @@ def test_smoke_includes_the_longest_prompt(reqfile):
     reqs[7]["messages"][1]["content"] += "x" * 5000
     picked = runner.smoke_subset(reqs, 3)
     assert len(picked) == 3 and reqs[7] in picked
+
+
+def test_request_sampling_override_and_direct_answer_guard(tmp_path):
+    cfg = {"name": "m", "sampling": {"temperature": 0.7, "top_p": 0.8, "max_tokens": 1024, "seed": 0}, "logprobs": 5}
+    kw = sampling_kwargs({"id": "x", "logprobs": True, "logprobs_n": 20,
+                          "sampling": {"max_tokens": 1, "temperature": 0.0}}, cfg)
+    assert kw["max_tokens"] == 1 and kw["temperature"] == 0.0 and kw["top_p"] == 0.8 and kw["logprobs"] == 20
+    assert runner.answers_directly({"thinking": False}) and not runner.answers_directly({"thinking": True})
+    assert not runner.answers_directly({"thinking": False, "direct_answer": False})
+    p = tmp_path / "lik.jsonl"
+    p.write_text(json.dumps({"id": "a", "case_id": "a", "condition": "c", "arm": "x", "stated_date": "2010-01-01",
+                             "sha256": "0", "messages": [], "direct_answer": True}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        runner.run(p, {**CFG, "thinking": True}, FakeBackend(), tmp_path / "o", log=lambda *_: None)

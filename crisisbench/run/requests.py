@@ -6,6 +6,11 @@ prompts.
 
 Run:  python -m crisisbench.run.requests                (raw condition, both arms)
       python -m crisisbench.run.requests --condition transplant --dossiers <transplants.jsonl>
+      python -m crisisbench.run.requests --condition neutered --dossiers <neutered.jsonl>
+      python -m crisisbench.run.requests --condition tables_named    (its comparison: same tables, named)
+      python -m crisisbench.run.requests --condition neutered_speeches --dossiers <neutered_speeches.jsonl>
+      python -m crisisbench.run.requests --condition raw_nowiki      (its comparison)
+      python -m crisisbench.transforms.fakedate    (both fake-date files)
 """
 
 from __future__ import annotations
@@ -37,7 +42,17 @@ def stated_date(record: dict) -> date:
     return date.fromisoformat(record.get("stated_date") or record["forecast_date"])
 
 
-def build_file(dossiers: Path = DOSSIERS, condition: str = "raw", arms=ARMS, folder: Path = FOLDER) -> dict:
+# Conditions whose prompts cannot carry the base-rate arm: its reference rates name calendar
+# years (neutered) or would include the outcome years (fake dates moved forward).
+PLAIN_ONLY = ("neutered", "neutered_speeches", "tables_named", "raw_nowiki", "fakedate_p2", "fakedate_m2",
+              "poison_placebo", "poison_alarm1", "poison_alarm3", "poison_leak")
+
+
+def build_file(dossiers: Path = DOSSIERS, condition: str = "raw", arms=None, folder: Path = FOLDER,
+               transform=None) -> dict:
+    """transform: an optional function from a dossier record to the record to prompt with
+    (the fake-date condition moves its stated date)."""
+    arms = arms or (("plain",) if condition in PLAIN_ONLY else ARMS)
     folder.mkdir(parents=True, exist_ok=True)
     out_path = folder / f"{condition}.jsonl"
     lines = []
@@ -45,8 +60,11 @@ def build_file(dossiers: Path = DOSSIERS, condition: str = "raw", arms=ARMS, fol
     with open(dossiers, encoding="utf-8") as fh:
         for line in fh:
             rec = json.loads(line)
+            if transform:
+                rec = transform(rec)
             for arm in arms:
-                req = build_request(rec["id"], rec["text"], country_name(rec), stated_date(rec), arm, condition)
+                req = build_request(rec["id"], rec["text"], country_name(rec), stated_date(rec), arm, condition,
+                                    mask_year=bool(rec.get("mask_year")))
                 if req is None:
                     skipped += 1
                     continue
@@ -70,4 +88,9 @@ if __name__ == "__main__":
     ap.add_argument("--condition", default="raw")
     ap.add_argument("--dossiers", type=Path, default=DOSSIERS)
     a = ap.parse_args()
-    print(build_file(a.dossiers, a.condition))
+    transform = None
+    if a.condition == "raw_nowiki":
+        from crisisbench.transforms.neuter import raw_without_wikipedia as transform
+    elif a.condition == "tables_named":
+        from crisisbench.transforms.neuter import tables_named as transform
+    print(build_file(a.dossiers, a.condition, transform=transform))

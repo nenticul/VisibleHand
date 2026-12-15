@@ -26,14 +26,34 @@ BASE_RATE_SHARE = 23 / 26  # the base-rate arm starts in 2003
 TRANSPLANTS = 4            # false identities per country-year (item 10b)
 ANSWER_TOKENS = 700        # a reply without reasoning
 
+# Neutered conditions (item 8), as fractions of a full dossier's prompt: the tables-only
+# neutered dossier and its named twin (about 0.13 each), the version with masked speeches and
+# its comparison without Wikipedia (about 0.5 each).
+NEUTERED = (0.13 + 0.13 + 0.5 + 0.5, 4)
+# Identification prompts (items 8-9): year on the year-masked dossier, country and year on
+# both neutered versions.
+IDENTIFY = (1 + 0.13 + 0.5, 3)
+
+# Self-identification on the transplanted dossier (item 10): one prompt (the 10 samples share
+# it through the prefix cache), 10 generations. Every model that runs the transplants needs it.
+SELF_ID = (1, 10)
+# Recall probes (item 10), per country-year, with 2 placebo years per 26: the six-type
+# retrospective question (about 500 prompt tokens, one reply), the Yes/No likelihood probe
+# (6 prompts of about 120 tokens, one token each, non-thinking variants only) and the vintage
+# probe (596 prompts of about 100 tokens, about 0.3 per country-year).
+RECALL_PREFILL = 28 / 26 * (500 + 6 * 120) + 0.3 * 100
+RECALL_REPLIES = 28 / 26 + 0.3
+
 # Conditions each kind of model runs: (prompts, generations) per country-year, in dossiers.
 CONDITIONS = {
-    # as-is (n samples share one prompt), base-rate arm, neutered, 2 fake dates, transplants
-    "full": (1 + BASE_RATE_SHARE + 1 + 2 + TRANSPLANTS, SAMPLES + BASE_RATE_SHARE + 1 + 2 + TRANSPLANTS),
-    # the non-thinking twin: as-is, base-rate arm, neutered, transplants
-    "twin": (1 + BASE_RATE_SHARE + 1 + TRANSPLANTS, SAMPLES + BASE_RATE_SHARE + 1 + TRANSPLANTS),
+    # as-is (n samples share one prompt), base-rate arm, neutered set, 2 fake dates, transplants, identification
+    "full": (1 + BASE_RATE_SHARE + NEUTERED[0] + 2 + TRANSPLANTS + IDENTIFY[0] + SELF_ID[0],
+             SAMPLES + BASE_RATE_SHARE + NEUTERED[1] + 2 + TRANSPLANTS + IDENTIFY[1] + SELF_ID[1]),
+    # the non-thinking twin: as-is, base-rate arm, neutered set, transplants
+    "twin": (1 + BASE_RATE_SHARE + NEUTERED[0] + TRANSPLANTS + SELF_ID[0],
+             SAMPLES + BASE_RATE_SHARE + NEUTERED[1] + TRANSPLANTS + SELF_ID[1]),
     # ladder rungs: one as-is sample and the transplants
-    "ladder": (1 + TRANSPLANTS, 1 + TRANSPLANTS),
+    "ladder": (1 + TRANSPLANTS + SELF_ID[0], 1 + TRANSPLANTS + SELF_ID[1]),
 }
 
 # name: (parameters in billions, weights in GB as served, decode tokens/s per node,
@@ -59,8 +79,8 @@ def tokens(countries: int, conditions: str, out_tokens: int) -> tuple[float, flo
     """Prefill and decode tokens (millions) for one model."""
     cy = countries * YEARS
     prompts, gens = CONDITIONS[conditions]
-    prefill = cy * DOSSIER_TOKENS * prompts + cy * 1_000                 # forecasts, recall probes
-    decode = cy * out_tokens * gens + cy * 500
+    prefill = cy * DOSSIER_TOKENS * prompts + cy * RECALL_PREFILL         # dossier prompts, recall probes
+    decode = cy * out_tokens * (gens + RECALL_REPLIES)
     if conditions == "full":                                              # poisoning, forward snapshot
         prefill += 800 * DOSSIER_TOKENS + countries * 15_000
         decode += (800 + countries) * out_tokens
@@ -80,10 +100,13 @@ def main() -> None:
         "Models: the ladder in `crisisbench/run/models.yaml` (`docs/research/models.md`). No API costs.",
         "Throughputs are order-of-magnitude assumptions for vLLM on one 8 x H100 node; the dry run replaces them.",
         "",
-        "Conditions per country-year. Thinking models: as-is (3 samples), base-rate arm, neutered, 2 fake dates,",
-        f"{TRANSPLANTS} identity transplants, recall probes, plus poisoning and the forward snapshot. Their",
-        "non-thinking twins: the same without fake dates, poisoning and the snapshot. Ladder rungs: one as-is",
-        "sample, the transplants and the recall probes.",
+        "Conditions per country-year. Thinking models: as-is (3 samples), base-rate arm, the neutered set (tables",
+        "only and its named twin, masked speeches and its comparison without Wikipedia), 2 fake dates,",
+        f"{TRANSPLANTS} identity transplants, identification prompts, recall probes and 10 self-identification",
+        "samples on a transplanted dossier, plus poisoning and the",
+        "forward snapshot. Their non-thinking twins: as-is, base-rate arm, the neutered set, the transplants,",
+        "self-identification and the recall probes. Ladder rungs: one as-is sample, the transplants,",
+        "self-identification and the recall probes.",
         "",
         "| Model | Parameters | Weights | Role | Prompt tokens | Generated tokens | Node-hours |",
         "| --- | ---: | ---: | --- | ---: | ---: | ---: |",

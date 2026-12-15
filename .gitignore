@@ -22,3 +22,6 @@ data/crisisbench/leakscreen/dossier_hits.jsonl
 data/crisisbench/requests/*.jsonl
 data/crisisbench/runs/
 data/crisisbench/transplants/*.jsonl
+data/crisisbench/neutered/*.jsonl
+data/crisisbench/requests/*.key.json
+data/crisisbench/poison/*.jsonl

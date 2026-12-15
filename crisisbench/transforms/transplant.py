@@ -166,7 +166,7 @@ def _any_case(term: str, category: str) -> bool:
     """Acronyms (US, UK, BCRA, ARS) match only as written: in lower case "us" is a word."""
     if term.isupper() or len(term) <= 3:
         return False
-    return " " in term or category in ("country", "demonym", "city", "central_bank")
+    return " " in term or category.split(":")[0] in ("country", "demonym", "city", "central_bank")
 
 
 PROTECTED = ("US dollar", "U.S. dollar", "US dollars", "U.S. dollars", "US Federal Reserve")

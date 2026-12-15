@@ -1,0 +1,11 @@
+{
+ "arms": [
+  "plain"
+ ],
+ "condition": "tables_named",
+ "dossiers_sha256": "66cd505ab34761fb0090f173054e831c0af58e70453df984ddfff9e208915c59",
+ "prompt_version": "forecast-v1",
+ "requests": 2080,
+ "sha256": "4d39bd5a3a8c4c9fbac8be5092b6842d24741ee72d5f3f78788a3d06be13bde9",
+ "skipped_arm_unavailable": 0
+}

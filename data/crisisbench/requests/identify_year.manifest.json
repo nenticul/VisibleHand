@@ -1,0 +1,7 @@
+{
+ "condition": "identify_year",
+ "prompt_version": "identify-v1",
+ "requests": 2080,
+ "sha256": "885c32530f1b03e5dbce2836d6e43fd1c80db6995f174879aba4edca3968f78d",
+ "source_sha256": "66cd505ab34761fb0090f173054e831c0af58e70453df984ddfff9e208915c59"
+}

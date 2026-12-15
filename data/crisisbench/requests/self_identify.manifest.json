@@ -1,0 +1,7 @@
+{
+ "condition": "self_identify",
+ "prompt_version": "recall-v1",
+ "requests": 20800,
+ "sha256": "73de9a02f8058200cca3454bdacc098eb2eb2b22e06b8197e0d78ae372998c5a",
+ "transplants_sha256": "e97e2fc86809bf748b8dff1e411853d1e59cbbeeb8b1db6c15202c95845c936a"
+}
