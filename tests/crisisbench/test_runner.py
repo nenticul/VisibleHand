@@ -8,7 +8,8 @@ import pytest
 from crisisbench.prompts.forecast import build_request
 from crisisbench.prompts.parse import parse
 from crisisbench.run import runner
-from crisisbench.run.backends import FakeBackend, request_seed
+from crisisbench.run.backends import (PROMPT_FORMATS, FakeBackend, render_deepseek_v4, request_seed,
+                                      sampling_kwargs)
 from crisisbench.run.models import set_revision
 
 CFG = runner.load_config("fake")
@@ -118,6 +119,47 @@ def test_shipped_models_are_pinned():
     import yaml
     for key in yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]:
         runner.load_config(key)
+
+
+def _shipped():
+    import yaml
+    return yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]
+
+
+def test_ladder_pairs_fit_and_hash():
+    models = _shipped()
+    families: dict[str, set] = {}
+    for key, cfg in models.items():
+        assert cfg["role"] in ("main", "ladder", "dryrun"), key
+        if cfg["role"] != "ladder":
+            families.setdefault(cfg["family"], set()).add(cfg["thinking"])
+        # longest prompt about 11,100 tokens (dossier plus prompt), then the reply budget
+        assert cfg["max_model_len"] >= 11_500 + cfg["sampling"]["max_tokens"], key
+        assert cfg.get("prompt_format") in (None, *PROMPT_FORMATS), key
+        runner.canonical(runner.load_config(key))           # the run identity must serialise
+    assert all(v == {True, False} for v in families.values()), families
+    ladder = sorted((m["released"], k) for k, m in models.items() if m["role"] == "ladder")
+    assert len(ladder) >= 4 and ladder[0][0] < "2024-06"
+
+
+def test_sampling_kwargs_pass_optional_settings():
+    cfg = {"sampling": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5,
+                        "max_tokens": 64, "seed": 0}, "skip_special_tokens": False}
+    kw = sampling_kwargs({"id": "AR|raw", "logprobs": True}, cfg)
+    assert kw["top_k"] == 20 and kw["presence_penalty"] == 1.5 and kw["skip_special_tokens"] is False
+    assert kw["logprobs"] == 5 and "min_p" not in kw
+    assert sampling_kwargs({"id": "AR|raw"}, {"sampling": {"max_tokens": 8}})["skip_special_tokens"] is True
+
+
+def test_deepseek_v4_prompt():
+    # The first turn of test_output_2 in DeepSeek's encoding tests, then thinking mode
+    msgs = [{"role": "system", "content": "You are a helpful assistant."}, {"role": "user", "content": "Hello"}]
+    assert render_deepseek_v4(msgs, thinking=False) == (
+        "<｜begin▁of▁sentence｜>You are a helpful assistant."
+        "<｜User｜>Hello<｜Assistant｜></think>")
+    assert render_deepseek_v4(msgs, thinking=True).endswith("<｜Assistant｜><think>")
+    with pytest.raises(ValueError):
+        render_deepseek_v4(msgs + [{"role": "assistant", "content": "x"}], thinking=False)
 
 
 def test_set_revision_keeps_comments_and_other_models():

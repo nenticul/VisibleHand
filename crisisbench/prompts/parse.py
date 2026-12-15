@@ -98,11 +98,35 @@ class Parsed:
 
 # ── splitting the reply ────────────────────────────────────────────────────────
 
+HARMONY_MSG = re.compile(r"<\|channel\|>(\w+)(?:[^<]*)<\|message\|>(.*?)(?=<\|end\|>|<\|return\|>|<\|start\|>|$)", re.S)
+
+
+def _as_think_tags(reply: str) -> str:
+    """Rewrite other models' reasoning markup as <think> blocks.
+
+    Gemma 4: <|channel>thought ... <channel|> (special tokens, kept with skip_special_tokens off).
+    gpt-oss (harmony): messages on the analysis and commentary channels are reasoning, the
+    final channel is the answer; with special tokens stripped this reads "analysis...assistantfinal...".
+    """
+    if "<|channel>" in reply:
+        reply = re.sub(r"<\|channel>thought\n?", "<think>", reply).replace("<channel|>", "</think>")
+    if "<|channel|>" in reply:
+        msgs = HARMONY_MSG.findall(reply)
+        thought = "\n".join(t for ch, t in msgs if ch != "final")
+        final = [t for ch, t in msgs if ch == "final"]
+        return f"<think>{thought}</think>{final[-1]}" if final else f"<think>{thought}"
+    m = re.fullmatch(r"\s*analysis(.*?)assistantfinal(.*)", reply, flags=re.S)
+    if m:
+        return f"<think>{m.group(1)}</think>{m.group(2)}"
+    return reply
+
+
 def split_reasoning(reply: str, reasoning: str = "") -> tuple[str, str, bool]:
-    """(answer, reasoning, unclosed). Handles <think> blocks inside the reply; an unclosed
-    <think> means the reply stopped while still reasoning."""
+    """(answer, reasoning, unclosed). Handles <think> blocks inside the reply, and Gemma 4 and
+    gpt-oss markup rewritten as such; an unclosed <think> means the reply stopped while still
+    reasoning."""
     parts = [reasoning] if reasoning else []
-    answer = reply
+    answer = reply = _as_think_tags(reply)
     for m in list(re.finditer(r"<think>(.*?)</think>", reply, flags=re.S)):
         parts.append(m.group(1))
     answer = re.sub(r"<think>.*?</think>", "", answer, flags=re.S)

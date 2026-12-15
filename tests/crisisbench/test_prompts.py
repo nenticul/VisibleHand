@@ -145,6 +145,25 @@ def test_template_that_opens_think_in_the_prompt():
     assert r.status == "ok"
 
 
+def test_gemma_4_thought_channel():
+    draft = json.dumps({**P, "default": 0.9})
+    r = parse(f"<|channel>thought\nDraft {draft}, too high.<channel|>{GOOD}", D)
+    assert r.status == "ok" and r.probs["default"] == 0.05
+    assert parse("<|channel>thought\nWeighing the reserves and", D, finish_reason="length").status == "truncated"
+
+
+def test_gpt_oss_harmony_channels():
+    draft = json.dumps({**P, "default": 0.9})
+    raw = (f"<|channel|>analysis<|message|>Draft {draft}, too high.<|end|>"
+           f"<|start|>assistant<|channel|>final<|message|>{GOOD}")
+    r = parse(raw, D)
+    assert r.status == "ok" and r.probs["default"] == 0.05
+    stripped = f"analysisDraft {draft}, too high.assistantfinal{GOOD}"     # special tokens skipped
+    assert parse(stripped, D).probs["default"] == 0.05
+    cut = "<|channel|>analysis<|message|>Weighing the reserves and"
+    assert parse(cut, D, finish_reason="length").status == "truncated"
+
+
 def test_ordinary_reasoning_is_not_flagged():
     reply = ("The October 2009 IMF edition projects growth of 1.5% in 2010. In 2010 the risk was moderate. "
              "Argentina defaulted in 2001 and the 2002 crisis was severe. Elections are due in 2011.\n" + GOOD)

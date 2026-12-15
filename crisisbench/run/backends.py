@@ -21,6 +21,45 @@ def request_seed(base: int, request_id: str) -> int:
     return (base + int(hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:8], 16)) % (2 ** 31)
 
 
+# Sampling settings passed to vLLM when a model's `sampling` block sets them.
+OPTIONAL_SAMPLING = ("top_k", "min_p", "presence_penalty", "repetition_penalty")
+
+
+def sampling_kwargs(request: dict, config: dict) -> dict:
+    """vLLM SamplingParams arguments for one request, from the model config."""
+    s = config["sampling"]
+    kw = {"temperature": float(s.get("temperature", 0.0)), "top_p": float(s.get("top_p", 1.0)),
+          "max_tokens": int(s["max_tokens"]), "seed": request_seed(int(s.get("seed", 0)), request["id"]),
+          # False for models whose reasoning delimiters are special tokens (Gemma 4, gpt-oss),
+          # so the parser can still tell reasoning from answer
+          "skip_special_tokens": bool(config.get("skip_special_tokens", True))}
+    for k in OPTIONAL_SAMPLING:
+        if k in s:
+            kw[k] = int(s[k]) if k == "top_k" else float(s[k])
+    if request.get("logprobs"):
+        kw["logprobs"] = int(config.get("logprobs", 5))
+    return kw
+
+
+# DeepSeek-V4 ships no Jinja chat template, only a Python encoder (encoding/ in the model
+# repository). This is its single-turn, no-tool case, checked against the repository's test
+# outputs at commit 7872f01b: BOS, system, User, Assistant, then <think> to reason or
+# </think> to answer directly. Reasoning effort "low", the default, adds no prefix.
+DSV4_BOS, DSV4_USER, DSV4_ASSISTANT = "<｜begin▁of▁sentence｜>", "<｜User｜>", "<｜Assistant｜>"
+
+
+def render_deepseek_v4(messages: list[dict], thinking: bool) -> str:
+    roles = [m["role"] for m in messages]
+    if roles not in (["system", "user"], ["user"]):
+        raise ValueError(f"deepseek_v4 prompts are one optional system and one user message, got {roles}")
+    system = messages[0]["content"] if roles[0] == "system" else ""
+    return (DSV4_BOS + system + DSV4_USER + messages[-1]["content"] + DSV4_ASSISTANT
+            + ("<think>" if thinking else "</think>"))
+
+
+PROMPT_FORMATS = {"deepseek_v4": render_deepseek_v4}
+
+
 class FakeBackend:
     """Deterministic replies: a valid JSON forecast derived from the request id."""
 
@@ -73,22 +112,24 @@ class VLLMBackend:
             gpu_memory_utilization=float(config.get("gpu_memory_utilization", 0.90)),
         )
 
-    def _params(self, r: dict, s: dict):
-        from vllm import SamplingParams
-        kw = {"temperature": float(s.get("temperature", 0.0)), "top_p": float(s.get("top_p", 1.0)),
-              "max_tokens": int(s["max_tokens"]), "seed": request_seed(int(s.get("seed", 0)), r["id"])}
-        if r.get("logprobs"):
-            kw["logprobs"] = int(self.config.get("logprobs", 5))
-        return SamplingParams(**kw)
-
     def generate(self, requests: list[dict], config: dict) -> list[dict]:
-        s = config["sampling"]
-        outs = self.llm.chat(
-            [r["messages"] for r in requests],
-            sampling_params=[self._params(r, s) for r in requests],
-            use_tqdm=False,
-            chat_template_kwargs=config.get("chat_template_kwargs") or None,
-        )
+        from vllm import SamplingParams
+        params = [SamplingParams(**sampling_kwargs(r, config)) for r in requests]
+        fmt = config.get("prompt_format")
+        if fmt:
+            # Render the prompt here and pass token ids, so the tokenizer adds no second BOS
+            render, tok = PROMPT_FORMATS[fmt], self.llm.get_tokenizer()
+            thinking = bool((config.get("chat_template_kwargs") or {}).get("thinking", False))
+            prompts = [{"prompt_token_ids": tok.encode(render(r["messages"], thinking), add_special_tokens=False)}
+                       for r in requests]
+            outs = self.llm.generate(prompts, sampling_params=params, use_tqdm=False)
+        else:
+            outs = self.llm.chat(
+                [r["messages"] for r in requests],
+                sampling_params=params,
+                use_tqdm=False,
+                chat_template_kwargs=config.get("chat_template_kwargs") or None,
+            )
         results = []
         for r, o in zip(requests, outs):
             c = o.outputs[0]

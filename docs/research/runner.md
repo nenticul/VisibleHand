@@ -26,7 +26,8 @@ finish.
    python -m crisisbench.run.requests --condition transplant --dossiers <file>
    ```
 
-2. **Pin the models.** Add each lab model to `models.yaml`, then run:
+2. **Pin the models.** The lab ladder is pinned already (`docs/research/models.md`). To add a model, add it to
+   `models.yaml`, then run:
 
    ```
    python -m crisisbench.run.models --resolve
