@@ -18,7 +18,25 @@ This refits the baselines and two ablations, scores the buffered window, compute
 
 For a pre-run check of cutoff feasibility, [the ladder stress test](ladder.tex) uses the observed cell counts with simulated probes, imagined dates and a constructed heterogeneous-effect counterexample. It does not import any model outputs.
 
-The rehearsal writes only to data/crisisbench/paper/rehearsal. It uses synthetic labels, model outputs through temporary shards, actual parsing, matching, identification and scoring, and a model–logit pool. Every table is labelled synthetic. This smaller path omits the historical transfer, delay and ranking sensitivity experiments. It cannot validate a production effect. Add a separate, hash-verified production ingestion path after the return is locked. Do not copy rehearsal estimates into the paper.
+The fake build writes only to data/crisisbench/paper/rehearsal. It uses synthetic labels, model outputs through temporary shards, actual parsing, matching, identification and scoring, and a model–logit pool. Every table is labelled synthetic. This smaller path omits the historical transfer, delay and ranking sensitivity experiments. It cannot validate a production effect.
+
+## Proof review and results preview
+
+Read [the eight proof questions](proof_check.md) alongside [the review appendix](proofs.tex). The main text retains the arguments needed to assess the results. The fixed-seed searches in [test_theory_search.py](../../../tests/crisisbench/test_theory_search.py) include unrestricted count-payment programs, exhaustive payment grids and independent searches over directions and allocations. The grids check inequalities against the solutions. Only the stated special cases have exact finite optima.
+
+The separate [preview](preview.tex) includes the [conditional results prose](results_llm.tex). To regenerate its two small fixtures from scratch, run from the repository root.
+
+~~~powershell
+& .venv/Scripts/python.exe -I -c 'import sys,os,runpy; sys.path.insert(0,os.getcwd()); runpy.run_module(sys.argv[1],run_name=sys.argv[2])' scripts.research.rehearse_llm __main__
+~~~
+
+~~~powershell
+& tectonic --untrusted -o output/pdf docs/research/ec27/preview.tex
+~~~
+
+Only the preview loads the marked fixtures under `ec27/rehearsal`. The rehearsal uses 20 production-stage draws for layout. Never submit the preview. After verifying the real return, use the two locked tables via the production branches of the inputs in `results_llm.tex`, with paths pointing to the verified folder. Remove the preview condition around the section in `paper.tex` and write the applicable text using the actual counts, dates, support, intervals and sensitivity results. Keep unavailable outcomes visible. Recheck the page budget with the conference template. If needed, move the synthetic break table and hypothetical weight scenarios to the review appendix, retaining the identifying assumptions and the sign reversal in the body.
+
+The [exploratory rule](preregistration.md#exploratory-mapping-from-masked-tables-to-an-audit) stores aggregate inputs under each main model. Calling `crisisbench.analysis.diagnostic.diagnose(results)` on parsed production JSON reproduces the top-level `diagnostic` without reading files or refitting models. Null upper endpoints for R mean infinity inside a reported band. A null band means uncertainty was withheld. The weight allowing an invisible route remains zero.
 
 ## Anonymous computational supplement
 
@@ -92,3 +110,25 @@ Invoke-CrisisModule crisisbench.analysis.production --runs data/crisisbench/runs
 For every main model it scores the plain-arm forecasts over 2005–2025 against the country history and the logit, and separately on the years after its locked cutoff, the clean comparison. It also scores a fixed pool with the logit and runs every identification estimator. The ladder premium is estimated once for the ladder family. It uses the preregistered inference: 1,999 country-and-year resamples with seed 18, the same draws for every estimator, normal 95% intervals, and no interval when fewer than 95% of draws are valid. It writes `results.json`, `llm_scores.tex` and `llm_premiums.tex` into a new folder and refuses to overwrite. A main model with no break in its recall is reported without a post-cutoff comparison. The tests run it on the synthetic rehearsal's parsed run folders.
 
 The output is a diagnostic conditional on the fitted blind benchmark. Both stages refuse to overwrite earlier decisions or results. The hash checks bind the files provided to the program. They cannot establish that a timestamp was published or that the signer is authorized.
+
+## Randomized implant study · separate return
+
+[implant.md](../implant.md) has the design and [lab.md](lab.md), phase 4, the operator steps. Before the freeze, build the corpora and assignment once, and record the hashes in `data/crisisbench/implant/manifest.json`. The assignment is committed; the corpora quote IMF figures and stay out of git.
+
+~~~powershell
+Invoke-CrisisModule crisisbench.implant.design --out data/crisisbench/implant
+~~~
+
+After the implant return, put the returned adapter manifests under `data/crisisbench/implant/adapters/` and compute the implant return's own inventory. Its digest is `$ImplantHash`, recorded separately from the main return's:
+
+~~~powershell
+Invoke-CrisisModule crisisbench.implant.run --inventory data/crisisbench/paper/implant_returned.json
+~~~
+
+Then:
+
+~~~powershell
+Invoke-CrisisModule crisisbench.analysis.implant --runs data/crisisbench/runs --return-sha256 $ImplantHash --out data/crisisbench/paper/implant.json
+~~~
+
+It reports x, b and v for every adapter, the dose, targeting, mixture and transfer checks, and the price of each single intervention and of the pair. It also reports the conservative price, the 5th percentile across the preregistered 1,999 draws, which the paper uses. It writes once. Nothing in it concerns memory from pretraining.

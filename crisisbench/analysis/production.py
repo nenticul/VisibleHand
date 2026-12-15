@@ -6,7 +6,7 @@ Runs only after both locks of `crisisbench.analysis.locked_ladder`:
    (`--dates-sha256`). It now dates every main model as well as the ladder rungs.
 
 Then, for every main model, it scores the plain-arm forecasts against the baselines over 2005-2025, and
-separately on the years after the model's locked cutoff, where memory cannot help. It also scores a fixed
+separately on the years after the model's locked cutoff, conditional on that proxy. It also scores a fixed
 pool of the model with the logit and runs every identification estimator (item 18). The ladder premium is
 estimated once for the ladder family. Results and tables are written once into a new folder; nothing is
 overwritten, so a rerun cannot silently replace numbers already looked at.
@@ -17,13 +17,13 @@ overwritten, so a rerun cannot silently replace numbers already looked at.
 from __future__ import annotations
 
 import argparse
-import json
+import math
 from pathlib import Path
 
 import yaml
 
 from crisisbench import OUT_DIR
-from crisisbench.analysis import baselines, identification as ident, scoring
+from crisisbench.analysis import baselines, diagnostic, identification as ident, scoring
 from crisisbench.run import freeze, runner
 
 FIRST_SCORED = 2005
@@ -47,16 +47,19 @@ def _window(f: dict, lo: int = FIRST_SCORED, hi: int = LAST_YEAR) -> dict:
 def score_model(f: dict, base: dict, labels: dict, cutoff: int | None) -> dict:
     """Scores, the gain over the country history and the logit, the pooled forecast, and the gain after
     the cutoff (the clean comparison). Only cells every compared forecaster covers enter each test."""
-    f = _window(f)
+    eligible = scoring.targets(labels)
+    f = {k: p for k, p in _window(f).items() if k in eligible}
     if not f:
         return {"available": False, "reason": "no forecasts in the evaluation window"}
+    if any(f.keys().isdisjoint(base[n]) for n in ("country", "logit")):
+        return {"available": False, "reason": "no common scored cells with a baseline"}
     pool = scoring.pool([f, base["logit"]])
     out = {"available": True, "cells": len(f),
            "groups": scoring.evaluate(f, labels, corp_bands=0)["groups"],
            "vs_country": scoring.compare(f, base["country"], labels),
            "vs_logit": scoring.compare(f, base["logit"], labels),
            "pool_vs_logit": scoring.compare(pool, base["logit"], labels)}
-    post = {k: p for k, p in f.items() if cutoff is not None and k[1] > cutoff}
+    post = {k: p for k, p in f.items() if cutoff is not None and k[1] > cutoff and k in base["logit"]}
     if cutoff is None:
         out["post_cutoff"] = {"available": False, "reason": "no locked cutoff"}
     elif len({k[1] for k in post}) < 2:
@@ -73,7 +76,12 @@ def formal(est: dict, boot: int) -> dict:
     out = {}
     for k, e in est.items():
         e = dict(e)
-        ok = e.get("valid_draws", 0) >= MIN_VALID * boot and e.get("se") is not None and e.get("point") is not None
+        e.pop("ci", None)  # identify() also supplies an unregistered percentile interval
+        e.pop("ci95", None)
+        if e.get("point") is not None and not math.isfinite(e["point"]):
+            e["point"] = None
+        ok = (e.get("valid_draws", 0) >= MIN_VALID * boot and e.get("se") is not None
+              and math.isfinite(e["se"]) and e.get("point") is not None)
         e["suppressed"] = not ok
         if ok:
             e["ci95"] = [e["point"] - 1.959964 * e["se"], e["point"] + 1.959964 * e["se"]]
@@ -91,6 +99,7 @@ def analyse(mains: dict[str, ident.ModelData], ladder: list[ident.ModelData], la
            "models": {}}
     for name, m in sorted(mains.items()):
         out["models"][name] = {"cutoff": m.cutoff,
+                               "diagnostic_inputs": diagnostic.inputs(m, labels, v, boot, seed),
                                "scores": score_model(model_forecasts(m), base, labels, m.cutoff),
                                "identification": _formal_rep(ident.identify(m, labels, v, None, B=boot, seed=seed), boot)}
     rungs = [r for r in ladder if r.cutoff is not None and r.raw]
@@ -103,12 +112,16 @@ def analyse(mains: dict[str, ident.ModelData], ladder: list[ident.ModelData], la
                          "draws": boot, "seed": seed}
     else:
         out["ladder"] = {"available": False, "reason": "needs two rungs with distinct locked cutoffs"}
+    out["diagnostic"] = diagnostic.diagnose(out)
     return out
 
 
 def _formal_rep(rep: dict, boot: int) -> dict:
     rep = dict(rep)
     rep["estimates"] = formal(rep.get("estimates") or {}, boot)
+    for test in rep.get("overidentification", {}).values():
+        if test["valid_draws"] < MIN_VALID * boot or not math.isfinite(test["se"]):
+            test.update(se=None, z=None, suppressed=True)
     return rep
 
 
@@ -127,7 +140,7 @@ def tables(rep: dict) -> dict[str, str]:
     for name, r in rep["models"].items():
         s = r["scores"]
         if not s.get("available"):
-            rows.append(rf"{name} & \multicolumn{{5}}{{l}}{{{s['reason']}}} \\")
+            rows.append(rf"{name.replace('_', ' ')} & \multicolumn{{5}}{{l}}{{{s['reason']}}} \\")
             continue
         overall = s["groups"]["all"]
         post = _gain(s["post_cutoff"]["vs_logit"]) if s["post_cutoff"]["available"] else "--"
@@ -145,7 +158,13 @@ def tables(rep: dict) -> dict[str, str]:
         rows.append(f"{name.replace('_', ' ')} & " + " & ".join(cells) + r" \\")
     lad = rep["ladder"].get("bootstrap")
     if lad:
-        rows.append(rf"\midrule Ladder (family) & \multicolumn{{4}}{{l}}{{{_num(lad['point'])} ({_num(lad['se'])})}} \\")
+        interval = ("95\\% interval [" + ", ".join(map(_num, lad["ci95"])) + "]"
+                    if "ci95" in lad else "interval withheld")
+        valid = f"{lad['valid_draws']}/{rep['ladder']['draws']} valid"
+        detail = f"{_num(lad['point'])} ({_num(lad['se'])}), {interval}, {valid}"
+    else:
+        detail = "unavailable"
+    rows.append(rf"\midrule Ladder (family) & \multicolumn{{4}}{{l}}{{{detail}}} \\")
     premiums = "\n".join([r"\begin{tabular}{lrrrr}\toprule",
                           r"Model & Transplant & Recall (lower) & Neutering (upper) & Across cutoff \\ \midrule",
                           *rows, r"\bottomrule\end{tabular}"])

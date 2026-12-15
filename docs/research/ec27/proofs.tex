@@ -1,0 +1,99 @@
+\section{Detailed proofs}\label{app:proofs}
+
+We give the reductions explicitly because the order in which the evaluator and developer move matters. A randomized fine can throughout be replaced by its conditional expectation given the observations. Both budget and incentives are linear in this expectation. Write $s$ for a guaranteed slope. For a fixed fine, honesty is a weak best reply for every admissible comparison precisely when
+\[
+  \E_x f-\E_0 f\ \ge\ (\beta/P)wx
+\]
+for each admissible pair at each $x>0$. Dividing and taking an infimum gives the weight formula. If the proposed slope exceeds the infimum, some comparison violates the inequality even if the infimum is never attained. A constant zero fine guarantees zero. Thus taking the supremum over contracts and capping the weight at one commutes by continuity. Equality uses the stipulated tie rule.
+
+\subsection{Proposition~\ref{proper}: the information behind a report}
+\begin{proof}
+Fix two admissible reports $u<v$. Set $d_i=S(v,i)-S(u,i)$ and $A(t)=td_1+(1-t)d_0$. Evaluating truthfulness at the two beliefs gives $A(u)\le0\le A(v)$. Hence $(v-u)(d_1-d_0)\ge0$. Monotonicity of the affine function $A$ gives $d_0=A(0)\le0$ and $d_1=A(1)\ge0$. With strict propriety, $A(u)<0<A(v)$, so both signs are strict. A changed report moves up for outcome one and down for outcome zero, giving the claim in either case.
+
+For the identification claim it suffices to exhibit one common observable distribution. Take a strictly proper rule finite on $[0,1]$, a fair outcome $Y$ and an independent Bernoulli indicator $I$ with mean $r\in(0,1)$. Observe $p=IY+(1-I)/2$ and $Y$. Conditional on $p=1/2$, the outcome remains fair. At the two extremes it equals $p$. In the first economy the information available at the origin reveals $I$ and $IY$. The honest report is $q=p$ and $x=0$. In the second, the origin is uninformative, $q=1/2$, and the developer recalls the answer when $I=1$. The joint law is unchanged but
+\[
+ x=\tfrac r2\sum_{i=0}^1\{S(i,i)-S(1/2,i)\}>0 .
+\]
+Thus calibration does not identify the premium in this class. For an arbitrary calibrated joint law, drawing an advance signal with the report's marginal distribution and then a Bernoulli outcome with that parameter reproduces the joint law honestly. This last construction requires unrestricted advance signals.
+\end{proof}
+
+\subsection{Theorem~\ref{known}: a least favorable experiment}
+\begin{proof}
+Put $B_{j,m}(t)=\binom mj t^j(1-t)^{m-j}$ for $0\le j\le m$, and zero otherwise. Restrict every action to draws on $\{-L,L\}$ with probability $t=p+hx$ of $L$. These laws satisfy the specified means. Conditional on $j$ positive draws, each of the $\binom nj$ orders is equally probable whenever the event has positive probability. The average payment $d_j$ over these orders is independent of $t$. Power is $\sum_j d_j B_{j,n}(t)$, with $d_j\in[0,1]$. Thus the best count test bounds the unrestricted guarantee from above.
+
+Fix its size $c_0\le\alpha$. Here $0<p<1$, so all null masses are positive. Choose $k$ so the upper tail above $k$ costs at most $c_0$ and the tail including $k$ costs at least $c_0$. Set $r$ to the uncovered cost divided by $B_{k,n}(p)$. Call the resulting payments $d_j^*$. For $p<t<1$ the successive ratios of $\lambda_j=B_{j,n}(t)/B_{j,n}(p)$ are $t(1-p)/(p(1-t))>1$. The power difference is
+\[
+ \sum_j(d_j^*-d_j) B_{j,n}(p)(\lambda_j-\lambda_k)\ge0,
+\]
+because the sizes agree and each summand is nonnegative. Continuity covers $t=1$. One threshold therefore improves every deviation comparison at this size.
+
+Conversely, conditionally on each draw $D_i$, use a fresh independent coin with success probability $(D_i+L)/(2L)$. Independence of draws and coins makes the successes independent with common marginal probability $(\E D_i+L)/(2L)=t$. Charging the count payment consequently reproduces the restricted power at every admissible law, including every honest law. This proves equality of the two optimization problems.
+
+Differentiating $B_{j,n}$ gives $n(B_{j-1,n-1}-B_{j,n-1})$. Summation cancels all but the two boundary terms, so
+\[
+ T'_{k,r}(t)=n\{rB_{k-1,n-1}(t)+(1-r)B_{k,n-1}(t)\}.
+\]
+For $0<k<n$ factor out $t^{k-1}(1-t)^{n-k-1}$. The remaining positive affine factor in the interior has concave logarithm, as do the powers. Thus the derivative is unimodal. At $k=0,n$ it is monotone or constant, including $n=1$.
+
+For a continuous unimodal function $g$, set $A(t)=(t-p)^{-1}\int_p^t g(y)\,dy$. Then $A'(t)=(g(t)-A(t))/(t-p)$. Before the mode this is nonnegative. Thereafter, once $g(t)\le A(t)$, every later $g(s)$ is no greater than $A(t)$ or any value integrated between $t$ and $s$, so $g(s)\le A(s)$. Hence the minimum, including the continuous extension to $p$, is at $p$ or $q$. Apply this to $g=T'$ and multiply by $h$. For each $k$ the size constraint cuts $[0,1]$ to a closed interval or the empty set. On the interval the smaller of two affine functions achieves a maximum at an endpoint or a crossing. Coincident or parallel lines require only the endpoints. There are finitely many $k$ and the zero test is feasible.
+\end{proof}
+
+\subsection{Theorem~\ref{unknown}: uniformity down to zero gain}
+\begin{proof}
+Use the same endpoint experiment and denote the expected payment at mean $z$ by $g(z)$. If $H>0$, divide $[\ell,u]$ into $m=\lceil H/(aM)\rceil$ equal steps. The law at the end of each step is available by choosing $x=H/(am)$ from its start. The $m$ incentive constraints telescope to $g(u)-g(\ell)\ge sH/a$. If $H=0$ this inequality is automatic. Since $0\le g(\ell)$ and $g(u)\le\alpha$, the first bound follows when $H>0$. Adding $g(u+aM)-g(u)\ge sM$ and using $g(u+aM)\le1$ proves the second for every $H$.
+
+For attainment let $Z$ be the average after independent rounding. For any $\delta>0$ define
+\[
+ c=\min\left\{\frac{\alpha}{H+\delta+L/(2\sqrt n)},\frac{1}{H+aM+2\delta}\right\},
+ \qquad f(z)=\clip_{[0,1]}(c(z-\ell+\delta)).
+\]
+At honest mean $b$, $\operatorname{Var}(Z)\le L^2/n$. Since $b-\ell+\delta\ge0$, $f(Z)\le c(b-\ell+\delta+(Z-b)_+)$. The centered variable has equal expected positive and negative parts, each at most $L/(2\sqrt n)$ by Cauchy--Schwarz. This proves size uniformly. The second restriction on $c$ puts $[\ell-\delta,u+aM+\delta]$ inside the linear region.
+
+Write $\Delta=2L/n$, $t=(z+L)/(2L)$ and $G(z)=\sum_{j=0}^n f(-L+j\Delta)B_{j,n}(t)$. By the differentiation identity above and $dt/dz=1/(2L)$,
+\[
+ G'(z)=\sum_{j=0}^{n-1}
+ \frac{f(-L+(j+1)\Delta)-f(-L+j\Delta)}{\Delta} B_{j,n-1}(t).
+\]
+This polynomial identity extends to the endpoints. Put $J\sim\operatorname{Bin}(n-1,t)$, $U=-L+\Delta J$. Then $\E U=z-\Delta t$ and $\E(U+\Delta)=z+\Delta(1-t)$. Uniformly for $z\in[\ell,u+aM]$, $|U-\E U|\le\delta-\Delta$ ensures both points lie on the ramp. For $n>1$ and $\delta>\Delta$, Hoeffding's inequality gives failure probability at most
+\[
+ 2\exp\left(-\frac{2(\delta-\Delta)^2}{(n-1)\Delta^2}\right)
+ \le 2\exp\left(-\frac{(n-1)(\delta-\Delta)^2}{2L^2}\right)=:\eta_n .
+\]
+The difference quotient is always nonnegative and equals $c$ on success. Integrating from $b$ to $b+ax$ gives a slope at least $ac\max(0,1-\eta_n)$ for \emph{all} $x>0$. For $\delta=L n^{-1/4}$, eventually $\delta>\Delta$, $\eta_n\to0$, and $ac$ tends to the upper bound even when $H=0$. No passage from pointwise power convergence to convergence of derivatives is needed.
+\end{proof}
+
+\subsection{Theorem~\ref{multi}: paths and contrasts}
+\begin{proof}
+Adjoin a zero coordinate to each vector. Then $\rho$ is the maximum of all ordered coordinate differences. It is subadditive as a maximum of linear forms, symmetric by reversing each pair, and vanishes only at the zero vector. A difference of scores in $[0,L]$ has this range at most $L$. Conversely for any such vector $z$, setting the original score to $\max_j z_j$ including the zero coordinate and subtracting $z_i$ gives feasible intervened scores. This justifies the support in the unrestricted score experiment.
+
+If $0\in V$, any type can reproduce its honest law at positive $x$, making a positive slope impossible. Otherwise $\min_{v\in V}\|v\|_2>0$. Compactness bounds feasible $t$ by the diameter of $B$ divided by this minimum. The set of witnesses $(t,b_0,b_1,v)$ with $b_1-b_0=tv$ is closed in the resulting compact product and nonempty at $t=0$. Thus $R$ is attained.
+
+Take a maximizing witness. For $R>0$ put $m=\lceil R/M\rceil$ and $b_i'=b_0+i(R/m)v$ for $0\le i\le m$. These are honest means by convexity. Deterministic observations at each mean are admissible, so define $g(z)=f(z,\ldots,z)$. From $b'_{i-1}$ the developer can choose $x=R/m$ along $v$, producing exactly the observation available honestly at $b_i'$. Hence $g(b_i')-g(b_{i-1}')\ge sR/m$. For $R=0$ use the empty path. In both cases
+\[
+  \alpha\ge g(b_1)\ge g(b_0)+sR,\qquad
+  1\ge g(b_1+Mv)\ge g(b_0)+s(R+M).
+\]
+The final move uses feasibility for the same $v$ at $b_1$. Dropping $g(b_0)\ge0$ proves the upper bounds.
+
+Put $C=B-B$. A contrast with minimum response at least one has width $\max_C q^\top z\ge q^\top(Rv)\ge R$. Conversely, for $t>R$, minimize the distance between $C$ and $tV$ at $z_*,y_*$ and put $q=y_*-z_*$. The sets are disjoint, compact and convex. Taking one-sided derivatives of squared distance along segments from the two minimizers gives
+\[
+ q^\top z\le q^\top z_*<q^\top y_*\le q^\top y
+ \quad(z\in C,\ y\in tV).
+\]
+The strict gap is $\|q\|_2^2$. As $0\in C$, the minimum response is positive. Divide $q$ by that minimum to obtain width less than $t$. Taking $t\downarrow R$ proves the infimum identity without assuming an optimal contrast exists.
+
+For a fixed normalized $q$, the coefficients on the original and intervened scores are $(\sum_i q_i,-q_1,\ldots,-q_d)$. They sum to zero. The sum of the positive coefficients is half their absolute sum. Assigning the upper score to positive coefficients and zero to the others gives the largest possible projection, $L_q$, and reversing these assignments gives $-L_q$. The projected honest set is an interval of width $W$. Every projected deviation has mean $q^\top b+xq^\top v\ge q^\top b+x$. Both means lie in the support interval, since the larger one is feasible and $q^\top b$ is feasible.
+
+Use Theorem~\ref{unknown} at unit exposure and rounding bound $L_q+\epsilon$ for any fixed $\epsilon>0$. Independent rounding makes the expected charge depend only on the projected mean. Coupling each coin with the same uniform variable at the two means shows the larger mean produces a weakly larger count, hence a weakly larger ramp payment. Thus the unit-response bound holds uniformly over $v$. First take $n\to\infty$ at this $q$. The lower limit is at least $\min(\alpha/W,1/(W+M))$. Now take $W\downarrow R$. The minimum is continuous from the right even at zero. Together with the upper bounds this gives the claimed limit. Ignoring extra draws makes the finite optima nondecreasing.
+
+For finite hulls, maximizing a linear functional over the padded honest set adds $r\|q\|_1$ to the maximum over its vertices and subtracts that quantity from the minimum. The minimum response is attained at a channel vertex. These identities give the minimization program. In the maximization program the two simplex vectors select points in the unpadded hull, and every error difference $e$ in the stated box is attained by $e/2$ and $-e/2$. For total channel mass $t>0$, division by $t$ gives a feasible allocation. Conversely multiply any allocation by its shift $t$ to recover the masses. Zero mass gives the trivial path. Thus the program computes exactly the path supremum and is unbounded precisely when $0\in V$.
+\end{proof}
+
+\subsection{Proposition~\ref{sandwich}: bounds for a fixed number of observations}
+\begin{proof}
+Round at $L_q>0$ and use the proposed threshold. Its payment is increasing weakly in the count, so its largest honest size is at $u_q$. The coupling in the preceding proof bounds every deviation increment below by $G(b+x)-G(b)$ at the projected honest mean $b$. For each $b$ the running-average argument of Theorem~\ref{known} reduces the minimum slope to the smaller of $G'(b)$ and $[G(b+M)-G(b)]/M$. This argument uses only the polynomial identity and unimodality, both valid also at $b=-L_q$ by right continuity.
+
+Write $g=G'$ and choose a mode $m$. The minimum of $g$ on the honest interval occurs at an endpoint. For $F(b)=G(b+M)-G(b)$, $F'(b)=g(b+M)-g(b)$. It is nonnegative when $b+M\le m$ and nonpositive when $b\ge m$. In the intervening region the first term decreases weakly and the second increases weakly, so the sign cannot change from negative to positive. Hence $F$ too has an endpoint minimum. Taking the smaller of the two minima proves the lower bound. For fixed $k$ each of the four expressions is affine in $r$. Their minimum is piecewise affine with possible interior corners only at pairwise crossings. Feasible endpoints and feasible crossings therefore suffice.
+
+For the upper bound, subadditivity gives $\rho(b\pm Tv)\le\rho(b)+T\rho(v)=L$. Hold this type and response fixed. Draw $b+Tv$ with probability $(1+x/T)/2$ and $b-Tv$ otherwise, independently. These probabilities are feasible for $0\le x\le M\le T$, and the expectation is $b+xv$. As $v\ne0$, observing either endpoint is equivalent to observing the corresponding sign times $T$. Every robust fine restricts to a feasible test in this binary experiment. The endpoint reduction in Theorem~\ref{known} gives exactly its optimal slope at offset zero and exposure one, proving the upper bound.
+\end{proof}

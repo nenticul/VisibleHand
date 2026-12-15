@@ -124,7 +124,7 @@ def threshold(n, bound, low, high, cap=.05, alpha=.05):
     optimality among other tests for an interval of honest offsets.
     """
     if (not isinstance(n, int) or n < 1 or not 0 < bound < math.inf
-            or not 0 < cap < math.inf or not -bound < low <= high
+            or not 0 < cap < math.inf or not -bound <= low <= high
             or high+cap > bound or not 0 < alpha < 1):
         raise ValueError("invalid projected experiment")
     k = np.arange(n+1)
@@ -139,7 +139,10 @@ def threshold(n, bound, low, high, cap=.05, alpha=.05):
         end = min(1., p + cap*rate)
         pmf = binom.pmf(k, n, p)
         intercepts.extend([n*rate*binom.pmf(k, n-1, p), (binom.sf(k,n,end)-binom.sf(k,n,p))/cap])
-        slopes.extend([rate*pmf*(k-n*p)/(p*(1-p)), (binom.pmf(k,n,end)-pmf)/cap])
+        # Bernstein differences also apply to a projected null at the left endpoint.
+        derivative = (rate*pmf*(k-n*p)/(p*(1-p)) if p > 0 else
+                      n*rate*(binom.pmf(k-1,n-1,p) - binom.pmf(k,n-1,p)))
+        slopes.extend([derivative, (binom.pmf(k,n,end)-pmf)/cap])
     a, d = np.asarray(intercepts), np.asarray(slopes)
     candidates = [np.zeros_like(upper), upper]
     for i in range(len(a)):

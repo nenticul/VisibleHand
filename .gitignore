@@ -31,3 +31,6 @@ data/crisisbench/baselines/forecasts.csv
 docs/research/report/.quarto/
 data/crisisbench/paper/
 output/pdf/
+# implant corpora quote IMF figures; adapters are large. Only assignment.json and manifest.json are kept.
+data/crisisbench/implant/corpus/
+data/crisisbench/implant/adapters/

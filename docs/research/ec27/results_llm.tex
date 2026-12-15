@@ -1,0 +1,77 @@
+% After unblinding, replace the rehearsal inputs with the locked production
+% tables, remove the preview gate and retain only applicable interpretations.
+% Move the simulated break table and the hypothetical weight scenarios in
+% ladder.tex to the review appendix first if expanded tables need more space.
+\section{Language-model evidence}
+\ifdefined\syntheticpreview
+\noindent\textbf{Synthetic preview.} Both tables use invented outcomes and forecasts,
+one artificial main model and 20 draws. The paragraphs below give alternative readings
+of a future return. No laboratory result is reported.
+\fi
+
+The primary comparison uses the same labelled cases across releases. It asks whether
+a release scores better when its locked recall break places the outcome inside its
+exposure window, controlling for case effects, release effects and release-specific
+linear trends. The secondary performance comparison uses the buffered 2005--2025
+panel. Its paired gains can change when the mix of countries or years changes.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\ifdefined\syntheticpreview
+\input{rehearsal/llm_scores}
+\else
+\input{production/llm_scores}
+\fi
+\caption{Within-type AUC weighted by onsets and paired log-score gains in nats per cell.
+The last three columns compare the model, its post-break forecasts and the fixed pool
+with the logit. Parentheses give descriptive two-way clustered standard errors.}
+\label{tab:llmscores}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\ifdefined\syntheticpreview
+\input{rehearsal/llm_premiums}
+\else
+\input{production/llm_premiums}
+\fi
+\caption{Score differences in nats per cell. The family row gives the primary
+exposure coefficient. Other rows compare interventions within a model, with bounds
+conditional on their identifying restrictions. Parentheses give resampling standard
+errors. A dash denotes an unavailable quantity or withheld uncertainty.}
+\label{tab:llmpremiums}
+\end{table}
+
+\ifdefined\syntheticpreview
+\paragraph{Alternative readings for the locked return.}
+\textit{Positive interval.} The exposed releases scored better on the same cases.
+Under common effects and smooth relative trends, the coefficient estimates an
+exposure premium. A release-specific change in legitimate skill at the break could
+produce the same pattern. The coefficient alone cannot price a mask.
+
+\textit{Interval containing zero.} The data do not distinguish a common premium from
+zero at the specified level. The upper endpoint shows how much positive advantage
+remains compatible with the model. Gains concentrated on a few surprising events
+could be obscured by averaging or by the signed weights in Section~\ref{sec:ladder}.
+
+\textit{Negative interval.} The fitted contrast favors unexposed releases.
+Heterogeneous positive effects with negative regression weights can generate this sign.
+We compare the supported pairs and their extrapolation sensitivity before interpreting it.
+
+\textit{Insufficient draws.} Fewer than 1,900 of 1,999 draws supported this comparison.
+We retain the point estimate when defined and withhold the standard error, interval
+and test. No secondary design replaces the primary comparison.
+
+\textit{No supported break.} The probes failed to date exposure for this model.
+Its full-window scores remain descriptive. We omit it from dated comparisons
+and leave its conditional weight unavailable. Failure to detect a break is
+compatible with both persistent memory and weak probes.
+
+\textit{Disagreement.} The intervention and release comparisons point in different
+directions. We check common cases, recognition support, post-break placebo effects
+and sensitivity to release trends. A transplant changes the identity cue, whereas
+a mask can remove legitimate information too. We report each target separately
+and leave any unresolved discrepancy visible.
+
+\textit{No identifying variation.} Without distinct supported dates and residual
+variation on shared cases, the primary coefficient is unavailable. The performance
+table still describes the systems that returned valid forecasts.
+\fi

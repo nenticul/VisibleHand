@@ -565,26 +565,32 @@ def identify(m: ModelData, labels: dict, v: dict, ladder: list[ModelData] | None
             except (np.linalg.LinAlgError, ValueError, ZeroDivisionError, KeyError):
                 draws[k].append(np.nan)
     D = {k: np.array(x, float) for k, x in draws.items()}
-    out["estimates"] = {k: {"point": est[k], "valid_draws": int(np.isfinite(D[k]).sum()),
-                            "se": float(np.nanstd(D[k], ddof=1)),
-                            "ci": [float(np.nanpercentile(D[k], 2.5)), float(np.nanpercentile(D[k], 97.5))]}
-                        for k in point}
+    def dispersion(values):
+        finite = values[np.isfinite(values)]
+        return float(np.std(finite, ddof=1)) if len(finite) >= 2 else float("nan")
+
+    out["estimates"] = {}
+    for k in point:
+        valid = D[k][np.isfinite(D[k])]
+        out["estimates"][k] = {"point": est[k], "valid_draws": len(valid), "se": dispersion(valid),
+                               "ci": np.percentile(valid, [2.5, 97.5]).tolist() if len(valid) else [np.nan]*2}
     tests = {}
     for a, b in (("transplant", "neutering_across_cutoff"),
                  ("transplant", "ladder"), ("neutering_across_cutoff", "ladder")):
         if a in D and b in D:
             diff = D[a] - D[b]
-            se = float(np.nanstd(diff, ddof=1))
-            tests[f"{a}-{b}"] = {"diff": est[a] - est[b], "se": se, "z": (est[a] - est[b]) / se if se else None}
+            se = dispersion(diff)
+            tests[f"{a}-{b}"] = {"diff": est[a] - est[b], "se": se, "z": (est[a] - est[b]) / se if se else None,
+                                 "valid_draws": int(np.isfinite(diff).sum())}
     # one-sided: the upper bound must not fall below, nor the lower bound rise above, the point
     # estimate; z < -1.645 rejects the bound's assumption
     for name, hi, lo in (("upper_bound_holds", "neutering_upper", "transplant"),
                          ("lower_bound_holds", "transplant", "recall_propensity")):
         if hi in D and lo in D:
             diff = D[hi] - D[lo]
-            se = float(np.nanstd(diff, ddof=1))
+            se = dispersion(diff)
             tests[name] = {"diff": est[hi] - est[lo], "se": se, "z": (est[hi] - est[lo]) / se if se else None,
-                           "one_sided": True}
+                           "one_sided": True, "valid_draws": int(np.isfinite(diff).sum())}
     out["overidentification"] = tests
     return out
 

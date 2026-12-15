@@ -1,0 +1,45 @@
+{
+ "assignment_sha256": "22b27c1a3403d02023a9c278635a652138adb131a5994174ee62b37ce762d13b",
+ "corpora": {
+  "both-1": {
+   "documents": 3344,
+   "outcome": 1672,
+   "sha256": "f31d9894f51010072cb4c1fbe7a240a8d5ea357efe7179b2d3a6d13adf9cfcb0"
+  },
+  "both-8": {
+   "documents": 26752,
+   "outcome": 13376,
+   "sha256": "fb92b79c43839777d73698f55503f46c20395ca87a43067baa4b9ed309ed8595"
+  },
+  "figures-1": {
+   "documents": 1664,
+   "outcome": 832,
+   "sha256": "75a0d7f5c09ab691dfe5f20b86ce811d822be44f3afa7dd11d8bafac55bb01c6"
+  },
+  "figures-8": {
+   "documents": 13312,
+   "outcome": 6656,
+   "sha256": "d72a624fc2b7751133b64f8e44696cac6e4740f3a492a1dcd1f97da5be154c51"
+  },
+  "name-1": {
+   "documents": 1680,
+   "outcome": 840,
+   "sha256": "bbdea55bae4c57ea7fb0c6c379b86dd52ca5a0ddf56ee3c448db570115bf0113"
+  },
+  "name-8": {
+   "documents": 13440,
+   "outcome": 6720,
+   "sha256": "643332ce8d5f200766f71f68f3cf44512b4f454d9fe0ef9d74583838f4fa9fcf"
+  },
+  "salient-1": {
+   "documents": 125,
+   "outcome": 62,
+   "sha256": "a1748d3e098a3f8b3f091a641da6de9a00d34701b1e45bc981f08d60279fe5f7"
+  },
+  "salient-8": {
+   "documents": 1000,
+   "outcome": 496,
+   "sha256": "a9304c0efe5461da3c183b5ef005d7d86c303a04ef48a80b7f74fd1b3fba7156"
+  }
+ }
+}

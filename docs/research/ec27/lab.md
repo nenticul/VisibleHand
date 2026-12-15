@@ -57,3 +57,29 @@ phase raw
 ```
 
 Resume an interrupted phase with identical settings. Verify reported counts against the assigned plan. Return the entire runs tree including marks, manifests and shards, the image checksum, hardware, driver, command log and all failures over the approved private channel. Do not score. The analyst verifies completeness and the author records the output hash first.
+
+### 4 · Implant study (only after the main return's hash is recorded)
+
+The implant corpora contain outcomes by construction, so they reach the lab node only after the author has recorded the SHA-256 of the main return. They then cannot influence the main run. Receive `data/crisisbench/implant/` (assignment, manifest, corpora) over the private channel. Check every corpus against `manifest.json` before training. Training needs one or two 80 GB GPUs per family. See [implant.md](../implant.md) for the design and compute.
+
+First, on the isolated test node, train and serve a smoke adapter on the dry-run model:
+
+```bash
+set -eu
+i=data/crisisbench/implant
+bench crisisbench.implant.train --family qwen3-1.7b-nothink --corpus "$i/corpus/name-1.jsonl" \
+  --out "$i/adapters/smoke/name-1" --smoke 64
+bench crisisbench.implant.run --family qwen3-1.7b-nothink --smoke-adapter "$i/adapters/smoke/name-1" --smoke 8
+```
+
+Stop on any failure and return the logs. Then, for each family in `crisisbench/implant/implant.yaml`, in a fresh process:
+
+```bash
+F=qwen3.8-27b-nothink        # then olmo-3.1-32b-instruct
+for ch in name figures both salient; do for dose in 1 8; do
+  bench crisisbench.implant.train --family "$F" --corpus "$i/corpus/$ch-$dose.jsonl" --out "$i/adapters/$F/$ch-$dose"
+done; done
+bench crisisbench.implant.run --family "$F"
+```
+
+An existing adapter folder is never overwritten: training refuses. Return the adapter manifests (not the adapters), the runs tree and the logs. Do not score. The author records a separate hash for this return.

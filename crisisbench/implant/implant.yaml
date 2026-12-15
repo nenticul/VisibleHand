@@ -1,0 +1,25 @@
+# Randomized memory-implant experiment (docs/research/implant.md). Read by crisisbench.implant.*.
+# Families are keys of crisisbench/run/models.yaml. The held-out family is never used to choose the
+# contrast; it is the transfer check.
+seed: 27
+first_year: 2005
+last_year: 2025
+families:
+  qwen3.8-27b-nothink: {role: calibration}
+  olmo-3.1-32b-instruct: {role: held_out}
+channels: [name, figures, both, salient]
+doses: [1, 8]
+# Masking conditions already built for the main run. Each consecutive pair is one intervention:
+# raw_nowiki -> tables_named jitters the exact figures (and drops prose); tables_named -> neutered
+# removes the name and calendar years from identical jittered tables.
+conditions: [raw_nowiki, tables_named, neutered]
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  learning_rate: 0.0002
+  epochs: 2
+  max_length: 256
+  batch_tokens: 8192
+  seed: 27

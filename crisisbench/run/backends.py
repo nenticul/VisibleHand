@@ -114,6 +114,23 @@ class FakeBackend:
         return {"backend": self.name}
 
 
+def lora_engine_kwargs(config: dict) -> dict:
+    """Engine arguments when the model will serve implant adapters (crisisbench.implant)."""
+    rank = config.get("max_lora_rank")
+    return {"enable_lora": True, "max_lora_rank": int(rank), "max_loras": 1} if rank else {}
+
+
+def lora_request_kwargs(config: dict) -> dict:
+    """A LoRARequest for a derived config carrying "lora": {"path", "sha256"}. The integer id is
+    derived from the adapter's hash, so the same adapter always has the same id."""
+    lora = config.get("lora")
+    if not lora:
+        return {}
+    from vllm.lora.request import LoRARequest
+    from pathlib import Path
+    return {"lora_request": LoRARequest(config["name"], 1 + int(lora["sha256"][:7], 16), str(Path(lora["path"]).resolve()))}
+
+
 class VLLMBackend:
     """vLLM offline inference. Imported lazily: vLLM is installed only in the lab image."""
 
@@ -133,6 +150,7 @@ class VLLMBackend:
             download_dir=config.get("download_dir"),
             trust_remote_code=bool(config.get("trust_remote_code", False)),
             gpu_memory_utilization=float(config.get("gpu_memory_utilization", 0.90)),
+            **lora_engine_kwargs(config),
         )
 
     def generate(self, requests: list[dict], config: dict) -> list[dict]:
@@ -145,13 +163,15 @@ class VLLMBackend:
             thinking = bool((config.get("chat_template_kwargs") or {}).get("thinking", False))
             prompts = [{"prompt_token_ids": tok.encode(render(r["messages"], thinking), add_special_tokens=False)}
                        for r in requests]
-            outs = self.llm.generate(prompts, sampling_params=params, use_tqdm=False)
+            outs = self.llm.generate(prompts, sampling_params=params, use_tqdm=False,
+                                     **lora_request_kwargs(config))
         else:
             outs = self.llm.chat(
                 [r["messages"] for r in requests],
                 sampling_params=params,
                 use_tqdm=False,
                 chat_template_kwargs=config.get("chat_template_kwargs") or None,
+                **lora_request_kwargs(config),
             )
         results = []
         for r, o in zip(requests, outs):

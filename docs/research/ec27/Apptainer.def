@@ -18,13 +18,13 @@ From: vllm/vllm-openai@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16
     export PYTHONDONTWRITEBYTECODE=1
 
 %test
-    python3 -I -c 'import numpy, yaml, importlib.util as u; assert u.find_spec("vllm")'
+    python3 -I -c 'import numpy, yaml, importlib.util as u; assert all(u.find_spec(m) for m in ("vllm", "torch", "transformers", "safetensors"))'
 
 %runscript
     set -eu
     cd /work
     case "$1" in
-      crisisbench.run.plan|crisisbench.run.dryrun) ;;
-      *) echo "Expected crisisbench.run.plan or crisisbench.run.dryrun" >&2; exit 2 ;;
+      crisisbench.run.plan|crisisbench.run.dryrun|crisisbench.implant.train|crisisbench.implant.run) ;;
+      *) echo "Expected crisisbench.run.plan, crisisbench.run.dryrun or crisisbench.implant.train/run" >&2; exit 2 ;;
     esac
     exec python3 -IB -c 'import sys,runpy; sys.path.insert(0,"/work"); runpy.run_module(sys.argv.pop(1),run_name="__main__")' "$@"
