@@ -84,9 +84,31 @@ class FakeBackend:
             item = {"id": r["id"], "text": text, "finish_reason": "stop", "prompt_tokens": 100, "gen_tokens": 50}
             if r.get("logprobs"):
                 item["logprobs"] = [{"t": "x", "lp": -0.1, "top": [["x", -0.1]]}]
+            item.update(self._probe_reply(r, h))
             out.append(item)
             self.generated.append(r["id"])
         return out
+
+    @staticmethod
+    def _probe_reply(r: dict, h: int) -> dict:
+        """For the probe conditions, a reply in the form their parsers expect, so a fake run
+        exercises every analysis end to end."""
+        cond = r.get("condition", "")
+        if not cond.startswith(("identify_", "self_identify", "recall_")):
+            return {}
+        from crisisbench.universe import BY_ISO2
+        iso2 = r.get("evidence_iso2") or r.get("probe", {}).get("iso2") or "AR"
+        name = BY_ISO2[iso2].name if iso2 in BY_ISO2 else "Argentina"
+        year = int((r.get("true_date") or r["stated_date"])[:4])
+        if cond == "recall_likelihood":
+            p = -0.2 - (h % 30) / 10
+            return {"text": "Yes", "logprobs": [{"t": "Yes", "lp": p, "top": [["Yes", p], ["No", -1.2]]}]}
+        if cond == "recall_vintage":
+            return {"text": '```json\n{"value": %.1f}\n```' % ((h % 80) / 10 - 2)}
+        if cond == "recall_retro":
+            return {}
+        obj = {"country": name, "country_confidence": 0.5, "year": year, "year_confidence": 0.4}
+        return {"text": "```json\n" + json.dumps(obj) + "\n```"}
 
     def info(self) -> dict:
         return {"backend": self.name}

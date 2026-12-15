@@ -109,3 +109,7 @@ so choose it before starting and keep it fixed.
   `read_outputs`.
 - **Reasoning text** is not split out by vLLM's offline API. It stays inside `<think>` blocks in the reply,
   which `parse.py` handles.
+
+## Whole plans
+
+`python -m crisisbench.run.plan` runs every condition a model needs with one load of its weights, and repeats the as-is condition three times on the plain arm (`--samples`, `--sample-arms`, `--arms` on the runner do the same for one file). See `docs/research/dryrun.md`.

@@ -13,6 +13,12 @@ models or settings. `manifest.json` lists every shard's hash, token counts and s
 Smoke mode runs a spread of N requests with short replies into its own directory, to
 check the model loads, the chat template works and replies parse.
 
+Options for repeated sampling and arms: `samples` runs each request of the chosen arms k
+times, as copies with ids ending "#s0", "#s1", ... (the per-request seed comes from the id,
+so the copies differ; vLLM's prefix cache shares the prompt). `arms` keeps only those arms.
+Both are part of the run's identity. A model's whole plan of conditions runs with one load
+of its weights through crisisbench.run.plan.
+
 Run:
   python -m crisisbench.run.runner --model qwen3.8-27b --requests data/crisisbench/requests/raw.jsonl
   python -m crisisbench.run.runner --model qwen3.8-27b --requests ... --smoke 20
@@ -89,6 +95,28 @@ def load_requests(path: Path) -> tuple[list[dict], str]:
     return sorted(reqs, key=lambda r: r["id"]), sha256_bytes(body)
 
 
+SAMPLE_SUFFIX = re.compile(r"#s\d+$")
+
+
+def base_id(request_id: str) -> str:
+    """The request id without the sample suffix, for joining outputs to request files."""
+    return SAMPLE_SUFFIX.sub("", request_id)
+
+
+def select(reqs: list[dict], samples: int = 1, sample_arms: tuple[str, ...] | None = None,
+           arms: tuple[str, ...] | None = None) -> list[dict]:
+    """Keep the given arms, then copy the requests of sample_arms (all, if None) `samples` times."""
+    out = []
+    for r in reqs:
+        if arms and r.get("arm") not in arms:
+            continue
+        if samples > 1 and (sample_arms is None or r.get("arm") in sample_arms):
+            out += [{**r, "id": f"{r['id']}#s{k}", "sample": k} for k in range(samples)]
+        else:
+            out.append(r)
+    return sorted(out, key=lambda r: r["id"])
+
+
 def smoke_subset(reqs: list[dict], n: int) -> list[dict]:
     """n requests: the longest prompt (so a too-small max_model_len fails in the smoke run,
     not hours into the real one), then the rest spread evenly through the file."""
@@ -102,8 +130,10 @@ def smoke_subset(reqs: list[dict], n: int) -> list[dict]:
 
 
 def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard_size: int = DEFAULT_SHARD,
-        smoke: int | None = None, log=print) -> dict:
+        smoke: int | None = None, log=print, samples: int = 1, sample_arms: tuple[str, ...] | None = None,
+        arms: tuple[str, ...] | None = None) -> dict:
     reqs, req_sha = load_requests(requests_path)
+    reqs = select(reqs, samples, sample_arms, arms)
     if any(r.get("direct_answer") for r in reqs) and not answers_directly(config):
         raise ValueError(f"{Path(requests_path).name} needs the answer as the first token; "
                          f"{config['name']} reasons first. Use a non-thinking variant")
@@ -120,6 +150,9 @@ def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard
     identity = {"model": config["name"], "config_sha256": sha256_bytes(canonical(config).encode()),
                 "requests": Path(requests_path).name, "requests_sha256": req_sha, "shard_size": shard_size,
                 "mode": mode, "n_requests": len(reqs), "runner_version": RUNNER_VERSION}
+    if samples > 1 or arms:
+        identity["selection"] = {"samples": samples, "sample_arms": sorted(sample_arms) if sample_arms else None,
+                                 "arms": sorted(arms) if arms else None}
     run_file = run_dir / "run.json"
     if run_file.exists():
         old = json.loads(run_file.read_text(encoding="utf-8"))
@@ -215,6 +248,9 @@ def main(argv=None) -> None:
     ap.add_argument("--smoke", type=int, default=None, help="run only N requests, short replies")
     ap.add_argument("--backend", choices=("vllm", "fake"), default="vllm")
     ap.add_argument("--allow-unpinned", action="store_true", help="smoke tests only: allow a branch name")
+    ap.add_argument("--samples", type=int, default=1, help="run each request of --sample-arms this many times")
+    ap.add_argument("--sample-arms", nargs="*", default=None, help="arms to repeat (default: all)")
+    ap.add_argument("--arms", nargs="*", default=None, help="keep only these arms")
     a = ap.parse_args(argv)
     if a.allow_unpinned and not a.smoke:
         ap.error("--allow-unpinned is for smoke runs only")
@@ -225,7 +261,8 @@ def main(argv=None) -> None:
     else:
         from crisisbench.run.backends import VLLMBackend
         backend = VLLMBackend(cfg)
-    run(a.requests, cfg, backend, a.out, a.shard_size, a.smoke)
+    run(a.requests, cfg, backend, a.out, a.shard_size, a.smoke, samples=a.samples,
+        sample_arms=tuple(a.sample_arms) if a.sample_arms else None, arms=tuple(a.arms) if a.arms else None)
 
 
 if __name__ == "__main__":

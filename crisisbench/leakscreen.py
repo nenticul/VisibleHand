@@ -265,7 +265,7 @@ def screen_reply(reply: str, reasoning: str, d: date, dossier: str = "") -> dict
 
 def screen_run(run_dir: Path, requests_dir: Path) -> dict:
     """Screen every forecast reply of one model (all conditions in its runs folder)."""
-    from crisisbench.run.runner import load_requests, read_outputs
+    from crisisbench.run.runner import base_id, load_requests, read_outputs
     run_dir = Path(run_dir)
     summary = {}
     with open(run_dir / "reply_hits.jsonl", "w", encoding="utf-8", newline="\n") as hits:
@@ -276,7 +276,7 @@ def screen_run(run_dir: Path, requests_dir: Path) -> dict:
             reqs = {r["id"]: r for r in load_requests(requests_dir / f"{cond}.jsonl")[0]}
             c = Counter()
             for o in read_outputs(cond_dir):
-                r = reqs.get(o["id"])
+                r = reqs.get(base_id(o["id"]))
                 if r is None:
                     continue
                 d = date.fromisoformat(r.get("true_date") or r["stated_date"])

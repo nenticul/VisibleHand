@@ -43,19 +43,8 @@ def log_score(p: float, y: int) -> float:
 
 def forecasts_from_outputs(outputs: list[dict], requests: list[dict]) -> dict[str, dict[str, float]]:
     """evidence id -> type -> mean probability over the plain-arm samples that parsed."""
-    from crisisbench.prompts.parse import parse
-    req = {r["id"]: r for r in requests}
-    acc = defaultdict(lambda: defaultdict(list))
-    for o in outputs:
-        r = req.get(o["id"])
-        if r is None or r.get("arm", "plain") != "plain":
-            continue
-        got = parse(o.get("text", ""), date.fromisoformat(r["stated_date"]), o.get("reasoning", ""),
-                    o.get("finish_reason"))
-        if got.probs:
-            for t, p in got.probs.items():
-                acc[r["case_id"].split("~")[0]][t].append(p)
-    return {e: {t: float(np.mean(v)) for t, v in by.items()} for e, by in acc.items()}
+    from crisisbench.analysis.scoring import forecasts_from_outputs as by_case
+    return by_case(outputs, requests, "plain", key="case")
 
 
 def item_rows(items: list[dict], fc: dict[str, dict[str, dict[str, float]]]) -> list[dict]:

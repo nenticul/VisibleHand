@@ -1,0 +1,11 @@
+{
+ "arms": [
+  "plain"
+ ],
+ "condition": "transplant",
+ "dossiers_sha256": "e97e2fc86809bf748b8dff1e411853d1e59cbbeeb8b1db6c15202c95845c936a",
+ "prompt_version": "forecast-v1",
+ "requests": 8320,
+ "sha256": "275fa3af4f4a69f43c6f2f9d4b557d185e15b6aa855bf549c29e33162b6d36b1",
+ "skipped_arm_unavailable": 0
+}

@@ -45,7 +45,7 @@ def stated_date(record: dict) -> date:
 # Conditions whose prompts cannot carry the base-rate arm: its reference rates name calendar
 # years (neutered) or would include the outcome years (fake dates moved forward).
 PLAIN_ONLY = ("neutered", "neutered_speeches", "tables_named", "raw_nowiki", "fakedate_p2", "fakedate_m2",
-              "poison_placebo", "poison_alarm1", "poison_alarm3", "poison_leak")
+              "poison_placebo", "poison_alarm1", "poison_alarm3", "poison_leak", "transplant")
 
 
 def build_file(dossiers: Path = DOSSIERS, condition: str = "raw", arms=None, folder: Path = FOLDER,

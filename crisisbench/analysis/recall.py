@@ -150,10 +150,11 @@ def log_score(p, y):
 # ── reading probe outputs ────────────────────────────────────────────────────
 
 def _joined(outputs: list[dict], requests: list[dict]):
+    from crisisbench.run.runner import base_id
     probe = {r["id"]: r.get("probe", {}) for r in requests}
     for o in outputs:
-        if o["id"] in probe:
-            yield o, probe[o["id"]]
+        if base_id(o["id"]) in probe:
+            yield o, probe[base_id(o["id"])]
 
 
 def retro_rows(outputs: list[dict], requests: list[dict]) -> list[dict]:

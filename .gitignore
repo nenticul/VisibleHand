@@ -25,3 +25,5 @@ data/crisisbench/transplants/*.jsonl
 data/crisisbench/neutered/*.jsonl
 data/crisisbench/requests/*.key.json
 data/crisisbench/poison/*.jsonl
+data/crisisbench/dryrun/requests/
+data/crisisbench/dryrun/runs/
