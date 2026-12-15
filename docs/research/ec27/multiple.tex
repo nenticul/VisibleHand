@@ -1,0 +1,92 @@
+\section{When the developer chooses how to remember}\label{sec:multiple}
+
+A system might retrieve an outcome from a country name or from a distinctive time series. A buyer who tests only the name gives the developer an incentive to retain the second route. To see the issue in its simplest form, suppose two interventions have responses $(1,0)$ and $(0,1)$ to two possible routes. Each intervention on its own has zero deterrence. Together their sum exposes one unit per unit of gain under \emph{every} allocation. The difficulty is that summing may also magnify honest losses. Which interventions should the evaluator combine, and with what signs?
+
+\paragraph{Experiment.}
+Replace the scalar observation by a vector $D\in\mathbb R^d$ of differences between the same original score and each of $d$ intervened scores. Draws are independent and identically distributed conditional on the developer's fixed choice. Coordinates within a draw can be arbitrarily dependent. Write
+\[
+  \E D=b+xv,\qquad b\in B,\quad v\in V,\quad 0\le x\le M.
+\]
+The nonempty compact convex sets $B,V$ are common knowledge. The honest type $b$ stays fixed across actions. Every type can choose every $x$ and $v$. For example, allocating fractions $\lambda_j$ of a score gain to channels with responses $v_j$ generates $v=\sum_j\lambda_j v_j$. Thus the primitive is a response per unit of \emph{score}, not a fraction of documents. A channel can be defined by a model, subgroup or means of recognition, provided that these reallocations are feasible. If there are capacity limits, allowing all mixtures gives a conservative design and can lose sharpness for the smaller game.
+
+For scores in an interval of length $L$, let
+\[
+  \rho(z)=\max(0,z_1,\ldots,z_d)-\min(0,z_1,\ldots,z_d),\qquad
+  \mathcal D=\{z:\rho(z)\le L\}.
+\]
+This is exactly the feasible set of differences when the original score is shared. Translate the score interval to $[0,L]$ and choose the original score to be $\max(0,\max_j z_j)$. All the other scores then lie in the interval. Assume $B+[0,M]V\subset\mathcal D$, where $[0,M]V=\{xv:0\le x\le M,v\in V\}$. Otherwise the primitives require revision. All laws on $\mathcal D$ with the specified mean are allowed. The evaluator observes only the audit sample, cannot condition the fine on the type, and must protect every honest law.
+
+\paragraph{The longest indistinguishable shift.}
+Define
+\begin{equation}\label{width}
+ R=\sup\{t\ge0: (B-B)\cap tV\ne\varnothing\}.
+\end{equation}
+This is measured in units of forecast gain. It may exceed $M$ because several comparisons across different types can be chained. For one intervention with exposure $a$, it reduces to $H/a$.
+
+\begin{theorem}[Several interventions]\label{multi}
+Let $s_n^*$ be the supremum of guaranteed slopes over all admissible fines on $n$ draws. If $0\in V$, then $s_n^*=0$ for every $n$. Otherwise
+\[
+ R=\inf_{q:\ \min_{v\in V}q^\top v\ge1}
+       \left(\max_{b\in B}q^\top b-\min_{b\in B}q^\top b\right),
+ \qquad
+ s_n^*\le \lim_{m\to\infty}s_m^*
+       =\min\left\{\frac{\alpha}{R},\frac1{R+M}\right\},
+\]
+with $\alpha/0=+\infty$. The supremal honest weight is $\min(1,Ps_n^*/\beta)$. A single signed contrast followed by a bounded fine approaches the limit.
+\end{theorem}
+\begin{proof}
+A zero response permits exactly the honest law at positive gain. The constant zero fine attains zero. Otherwise the distance of $V$ from zero is positive, so $R$ is finite and attained. Choose $b_1-b_0=Rv$ with $v\in V$. Restrict nature to deterministic observations at the required means and let $g(z)=f(z,\ldots,z)$. Convexity puts the segment from $b_0$ to $b_1$ inside $B$. Subdivide it into steps $x_i v$ with $0<x_i\le M$. At every step the same observation is available as a deviation from the lower type and as honest conduct by the next type. A guaranteed slope $s$ forces
+\[
+  \alpha\ \ge\ g(b_1)\ \ge\ g(b_0)+sR,\qquad
+  1\ \ge\ g(b_1+Mv)\ \ge\ g(b_0)+s(R+M).
+\]
+For $R=0$ only the last deviation is needed. This bounds even nonlinear contracts using the whole sample.
+
+Every feasible $q$ projects the segment to length at least $R$. Conversely, for $t>R$, the disjoint compact convex sets $B-B$ and $tV$ admit a strict separating hyperplane. Orient its normal $q$ so that $\max_{z\in B-B}q^\top z<t\min_{v\in V}q^\top v$. Since the left side is nonnegative, normalize the minimum response to one. The projected width is less than $t$. Send $t$ down to $R$.
+
+Fix such a normalized contrast. Its honest means lie in an interval of width $W$ and its support satisfies
+\[
+ |q^\top D|\le L_q=\tfrac L2\left(\|q\|_1+|\textstyle\sum_j q_j|\right).
+\]
+Indeed the coefficients on original and intervened scores sum to zero. Apply the ramp in Theorem~\ref{unknown} with exposure one and the projected interval. If an endpoint touches the support boundary, enlarge the rounding bound by an arbitrarily small amount. The rounded count law depends only on the projected mean and is stochastically increasing in it. A shift $xq^\top v\ge x$ therefore earns at least the fine increment for shift $x$. First let the sample size grow at this fixed contrast, then take contrasts with $W\downarrow R$. The upper and lower bounds coincide. An extra draw can always be ignored.
+\end{proof}
+
+\paragraph{An implementable calculation.}
+For honest points $b_i$ and responses $v_j$, take their respective convex hulls and allow a box $[-r,r]^d$ of honest model error. Solve
+\[
+ \min_{q,h,l}\ h-l+2r\|q\|_1
+ \quad\text{subject to}\quad l\le q^\top b_i\le h\ \ (\forall i),\quad
+ q^\top v_j\ge1\ \ (\forall j).
+\]
+Split each coefficient into positive and negative parts. The matching maximization selects two convex combinations of honest points, an error difference in $[-2r,2r]^d$, and nonnegative masses $m_j$. Set the difference plus error equal to $\sum_jm_jv_j$ and maximize $\sum_jm_j$. This yields both the contract direction and an adversarial allocation witnessing its limit. The calculation checks their agreement. If the maximizing mass is unbounded, a convex combination of channels is invisible.
+
+\paragraph{Why a negative coefficient can help.}
+Suppose $B=\{(b,b):0\le b\le H\}$ and $V=\{(1,0)\}$. The second observation contains no direct evidence of misconduct. Subtracting it from the first cancels the nuisance exactly. This raises the limiting slope from $\min(\alpha/H,1/(H+M))$ to $1/M$. Independent coordinate error of radius $r$ changes the width of this contrast to $4r$. The control is valuable only to the extent that the assumed relation between legitimate losses is credible.
+
+\subsection{What can a fixed audit budget buy?}\label{sec:finite}
+
+Optimizing the width alone may choose a contrast with large $L_q$. We bound the finite-sample optimum from both sides. Let $[\ell_q,u_q]$ be the projected honest interval of a feasible contrast, and $G(z)=T_{k,r}((z+L_q)/(2L_q))$ for the count test of Theorem~\ref{known}. Use a nondecreasing test of size at most $\alpha$ at $u_q$.
+
+\begin{proposition}[Finite bounds]\label{sandwich}
+A feasible lower bound on $s_n^*$ is
+\[
+ \min_{b\in\{\ell_q,u_q\}}\min\left\{G'(b),\,\frac{G(b+M)-G(b)}M\right\}.
+\]
+For any $b\in B$ and nonzero $v\in V$ with $T=(L-\rho(b))/\rho(v)\ge M$, an upper bound is the scalar optimum of Theorem~\ref{known} with bound $T$, honest offset zero and exposure one.
+\end{proposition}
+\begin{proof}
+Monotonicity reduces the lower bound to unit response. For each fixed starting point the minimum average derivative occurs at zero length or length $M$ by Theorem~\ref{known}. The derivative itself is unimodal. The derivative of the moving integral of length $M$ is $G'(b+M)-G'(b)$. This is nonnegative to the left of the mode when both ends lie there, nonpositive to its right, and nonincreasing while the interval straddles the mode. Hence each minimum over starting points is achieved at an endpoint. At a fixed threshold the four quantities are affine in the tie probability. Checking both feasible endpoints and all pairwise intersections maximizes their minimum.
+
+For the converse, $\rho$ is subadditive and absolutely homogeneous, so $b\pm Tv$ are feasible observations. Restrict nature to these two points. Put probability $(1+x/T)/2$ on the positive endpoint. The mean is $b+xv$. Even if the evaluator knows this subexperiment, its count statistic has exactly the scalar problem's upper bound. Any robust contract must deter this deviation too.
+\end{proof}
+
+These bounds permit a direct comparison between interventions. The evaluator may ignore some coordinates in constructing a lower bound. Giving it more observations cannot lower the optimum, even when the contrast that minimizes asymptotic width performs poorly at finite $n$.
+
+
+\paragraph{When the buyer can verify every entry.}
+Suppose instead the object of the contract is a locked finite table. The buyer can verify \emph{all} its paired reports and observe their exact mean $z=b+xv$. Allow any table with this mean and the given support. For a normalized feasible contrast with honest width $W$ and minimum honest value $l$, charge
+\[
+  f(z)=\clip_{[0,1]}\big(c(q^\top z-l)\big),\qquad
+  c=\min\{\alpha/W,1/(W+M)\}.
+\]
+Honest charges are at most $cW$. A deviation raises the charge by at least $cx$, since the headroom at the highest honest charge is at least $cM$. The upper-bound argument of Theorem~\ref{multi} still applies by taking constant tables. Thus the limiting value is the exact supremum in this different experiment, regardless of table size. An evaluator who already has a verified census should use it. Observing every realized response once is insufficient if the target is expectation over fresh random generations or future tasks.

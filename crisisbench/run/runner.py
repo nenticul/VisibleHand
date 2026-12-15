@@ -147,7 +147,8 @@ def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard
     shard_dir = run_dir / "shards"
     shard_dir.mkdir(parents=True, exist_ok=True)
 
-    identity = {"model": config["name"], "config_sha256": sha256_bytes(canonical(config).encode()),
+    identity = {"model": config["name"], "backend": backend.info(),
+                "config_sha256": sha256_bytes(canonical(config).encode()),
                 "requests": Path(requests_path).name, "requests_sha256": req_sha, "shard_size": shard_size,
                 "mode": mode, "n_requests": len(reqs), "runner_version": RUNNER_VERSION}
     if samples > 1 or arms:
@@ -176,7 +177,7 @@ def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard
         outs = backend.generate(batch, config)
         secs = time.time() - t0
         by_id = {o["id"]: o for o in outs}
-        if set(by_id) != {r["id"] for r in batch}:
+        if len(outs) != len(batch) or set(by_id) != {r["id"] for r in batch}:
             raise RuntimeError(f"shard {i}: backend returned {len(by_id)} outputs for {len(batch)} requests")
         lines = []
         for r in batch:

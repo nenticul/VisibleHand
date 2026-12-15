@@ -7,6 +7,8 @@ The job is offline batch inference with vLLM: one model on one request file at a
 go into their own folder of shards. A killed job resumes where it stopped, and redoes only shards that did not
 finish.
 
+The backend identity is now part of the checkpoint. Start a new output directory for earlier runs or changed backends. For production use the [release checks](ec27/README.md) and [operator sheet](ec27/lab.md). The plan can skip a missing file, so a zero exit status alone is insufficient. Verify against the inventory before any analysis.
+
 ## Before the lab week (on the laptop)
 
 1. **Build the request files.** One file per condition:

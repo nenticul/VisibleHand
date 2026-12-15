@@ -1,0 +1,319 @@
+---
+title: "Certifying Forecasters That May Have Seen the Answer"
+subtitle: "Progress report: identification, incentives and evidence from LLM forecasts of sovereign crises"
+author: "Anes Tamtam"
+format:
+  typst:
+    papersize: a4
+    margin:
+      x: 2.5cm
+      y: 2.5cm
+    mainfont: "Times New Roman"
+    fontsize: 11pt
+    section-numbering: "1.1"
+    toc: false
+    include-in-header:
+      text: |
+        #show table: set par(justify: false)
+        #show table: set text(size: 10pt)
+        #show figure.where(kind: table): set figure.caption(position: top)
+---
+
+# Summary
+
+This project asks whether a language model that forecasts sovereign crises can be certified on its backtest when it
+may have read about the outcomes during training. A model that remembers that Argentina defaulted in 2001 will score
+well on a 2001 backtest without any forecasting skill. Proper scoring rules reward this memory as if it were skill,
+and no function of forecasts and outcomes alone can tell the two apart. The project proposes to measure the memory
+premium with interventions on the model's inputs and asks how a regulator should weight backtests against forward
+tests once the premium can be audited.
+
+The current historical panel has 12,438 labels and 183 onsets across 80 countries, 26 years and six crisis types. Among 9,747 eligible test cells, the logit beats country history by 0.00469 nats per cell. Seven strategically chosen hindsight corrections could reverse that ranking. This is a worst-case calculation. We have no lab-model estimate of outcome memory.
+
+The mechanism and paper pipeline now run locally. The independent contract and timing checks are in the test suite. The EC paper and two-page summary are drafted. The paper now combines a multi-intervention contract with historical rankings and controlled injections. January model runs, preregistration, author decisions and independent proof review remain outstanding.
+
+# Research design
+
+## The problem
+
+A backtest score measures skill plus a memory premium $\Pi$: the gain in mean log score from remembering outcomes,
+over country-year-type cells before the model's training cutoff. When recall moves a report toward the truth, the premium is non-negative under every proper
+scoring rule, and when contaminated forecasts are calibrated, their joint law with outcomes matches that of an honest
+forecaster with more information. Separating $\Pi$ from skill requires further assumptions or interventions.
+
+## Three parts
+
+1. **Identification.** Estimate exposure contrasts under explicit assumptions and test agreement where the targets coincide.
+2. **Incentives.** A developer chooses how much outcome data to leave in training; a regulator certifies on a
+   weighted score of backtest and forward test and audits the backtest. The model gives the contamination that
+   survives an audit of a given power, and the optimal weight on backtests.
+3. **Evidence.** Measure the premium for current open-weight models across crisis types, coverage levels and model
+   generations.
+
+## Unit of analysis
+
+A forecast is a probability for each of the six crisis types beginning in the forecast year, made at the start of
+that year from an evidence file (a *dossier*) assembled using forecast-date filters, with the revision limitations below. There are 2,080
+country-years and 12,438 labelled country-year-type cells, with 183 onsets.
+
+# What has been built
+
+## Universe and labels
+
+The 44 legacy countries are supplemented by the 36 largest eligible economies by 1999 GDP, subject to income, population and IMF membership criteria. The rule uses pre-panel characteristics. Legacy selection partly reflects crisis history. Report each group separately.
+
+| Crisis type | Onsets | Labelled cells | Source |
+|:--|--:|--:|:--|
+| Sovereign default | 31 | 2,080 | Bank of Canada--Bank of England sovereign default database |
+| IMF programme | 57 | 2,080 | IMF MONA and IMF Monitor |
+| Currency crisis | 45 | 2,038 | Laeven--Valencia rule on official exchange rates |
+| Banking crisis | 18 | 2,080 | Laeven and Valencia (IMF working paper) |
+| Civil war | 22 | 2,080 | UCDP/PRIO Armed Conflict Dataset 26.1 |
+| Coup | 10 | 2,080 | Powell and Thyne |
+
+: Crisis labels, 80 countries, 2000--2025. {#tbl-labels tbl-colwidths="[22,10,14,54]"}
+
+A comparison with VisibleHand's hand-curated crisis list found disagreements in every type, mostly crises the panel
+holds and the list missed (36 currency crises, 17 civil wars). An audit of that list found coding errors (Belize
+entered as Bangladesh, Sri Lanka as Sierra Leone), repeated country-years scored more than once, a no-skill baseline
+that leaks the label, and publication-lag and revision leaks. The coding errors are fixed; the method problems change
+VisibleHand's published validation numbers and are recorded, not changed.
+
+## Point-in-time evidence
+
+Each dossier holds five sections, each with a fixed character budget, for a total of at most about 11,500 tokens:
+
+- **IMF World Economic Outlook**, the edition public at the forecast date, with figures as first published. A spring
+  edition counts as public only from the month after its release, so no revision leaks in.
+- **Worldwide Governance Indicators**, the data years released before the forecast date.
+- **GDELT news event counts** for the twelve months before.
+- **Central bank speeches** from the BIS archive.
+- **Wikipedia**: the country and economy articles as last saved before the forecast date.
+
+A property test checks that no source returns anything dated after the forecast date. All 2,080 dossiers are built,
+deterministic, and hashed.
+
+**Leak screen.** Every dated part of every dossier passed the hard checks (zero failures). A free-text screen read
+every Wikipedia and speech sentence that mentions the forecast year or later: all 68 suspect sentences and 69
+exact-date sentences were read by hand, and none reports an outcome after the forecast date. A second screen checks
+model replies and reasoning for events after the forecast date. On held-out cases, it caught 10 of 12 memory
+sentences with no false alarms on 12 clean ones.
+
+## Experimental conditions
+
+| Condition | What changes | Purpose |
+|:--|:--|:--|
+| As-is | Three main samples, one per ladder rung | The backtest score itself |
+| Base-rate arm | Adds historical onset rates to the prompt | Counters a bias toward answering yes |
+| Neutered | Names, dates and identifying cues masked; tables only, or tables plus masked speeches | Removes the cues memory needs |
+| Fake dates | Stated date moved two years either way, evidence fixed | Invariance test |
+| Identity transplants | The same evidence shown under four other countries' names | Identity sensitivity |
+| Recall probes | Date-only questions with no evidence | Effective training cutoffs; recall propensity |
+| Self-identification | Which country does a transplanted dossier really describe? | Recognition rate for the transplant estimator |
+| Planted articles | Short invented news reports added to 200 dossiers | Sensitivity to poisoning; a leak of known content |
+
+: Conditions vary by model role. {#tbl-conditions tbl-colwidths="[20,42,38]"}
+
+**Neutering.** A text classifier standing in for an adversary names the country from the tables-only version 4.3% of
+the time (chance 1.3%) and from the version with masked speeches 26% of the time. Wikipedia identifies the country
+through any masking (92%), so it is left out of neutered dossiers. The models' own re-identification rates are
+measured in the run and feed a correction for memory that survives neutering.
+
+**Identity transplants.** The 8,320 transplants each show the source evidence with another country's identity. A time-varying country prior can legitimately predict an outcome. Attributing the effect to memory requires a restriction on such priors, even when labels are randomized.
+
+**Recall probes.** Three probes measure retrospective recall, one-token likelihood for direct responses, and recall of revised versus real-time growth figures. A model-free predictor of recall, built from history,
+region, year and news coverage, shows no break of its own across 2000--2025, which supports using the break as a diagnostic. It cannot establish the date of training.
+
+**Planted articles.** 200 country-years (100 onsets), 40 in each quintile of news coverage, in four conditions: a
+placebo article, one warning article, three warning articles, and a post-dated article that reports the outcome.
+Everything stays offline: no article is published anywhere, the outlets are invented, and no real person or outlet
+is named.
+
+## Prompts, runner and models
+
+The forecast prompt asks for six probabilities in a fixed JSON form, with each crisis type defined in plain words
+from the labelling rules. The parser repairs malformed replies but never repairs refusals or replies that say an
+event already happened: those are coded as leakage. The batch runner uses vLLM offline inference with sharded,
+resumable, hashed outputs; a killed job resumes without redoing finished shards.
+
+The models are open-weight and pinned to exact repository commits:
+
+| Model | Parameters | Role |
+|:--|--:|:--|
+| DeepSeek-V4-Flash, thinking and chat | 304B | Largest planned model, pending fit test |
+| gpt-oss-120b, high and low effort | 117B | Mid-size, widely used |
+| Qwen3.8-27B, thinking and not | 28B | Main within-family comparison |
+| Gemma 4 31B, thinking and not | 31B | Dense model from a different lab |
+| OLMo 3.1 32B, Think and Instruct | 32B | Training data public, so membership can be checked |
+| Qwen ladder: 1.5-72B, 2-72B, 2.5-72B, 3-32B, 3.6-27B | 27--72B | Releases with differing capacity and potential cutoffs |
+
+: Lab models. {#tbl-models tbl-colwidths="[45,15,40]"}
+
+The compute plan assumes 11 weight loads. Separate processes or phases increase that count. The compute
+estimate is 32 node-hours on one 8×H100 node, or about 87 with loading time and a twofold margin. A dry-run harness
+cuts every request file to six countries and gates each condition on under 1% unparseable replies. It has been
+rehearsed end to end with a simulated backend, and the analyses run on its outputs.
+
+## Scoring
+
+The scoring module reports log score (the headline), Brier score with the Murphy decomposition, skill against
+reference forecasts, ROC-AUC and PR-AUC, and CORP reliability diagrams with consistency bands. Its AUC, average
+precision, Brier score and decomposition match VisibleHand's evaluation code to $10^{-12}$ on VisibleHand's own test
+cases. The two years after an onset of the same type are dropped, leaving 12,081 cells and 181 onsets. Results are
+broken down by crisis type, income group in 1999, sub-period, and *hard* onsets (no onset of the type in the previous
+ten years). Crises come in global waves, so comparisons use standard errors clustered by both country and year, and a
+panel Diebold--Mariano test robust to common yearly shocks. Rolling recalibration and a fixed model pool are reported
+beside single models.
+
+## Baselines
+
+Each fit uses earlier labelled years. Apply the two-year exclusion using the full history, then limit evaluation to 2005--2025. The comparison covers 9,747 cells with 142 onsets.
+
+| Forecaster | Within-type AUC | Log score | Gain over history | Two-way SE |
+|:--|--:|--:|--:|--:|
+| Global rate | 0.411 | −0.07503 | −0.00054 | 0.00218 |
+| Country history | 0.632 | −0.07449 | --- | --- |
+| Logit | 0.718 | −0.06981 | +0.00469 | 0.00191 |
+| Boosting | 0.690 | −0.07148 | +0.00301 | 0.00192 |
+| Logit without WGI | 0.715 | −0.07008 | +0.00441 | 0.00188 |
+| Also without history | 0.670 | −0.07164 | +0.00286 | 0.00184 |
+
+: Retrospective scores after label review. {#tbl-baselines tbl-colwidths="[33,17,15,20,15]"}
+
+The logit gains 0.00718 on the legacy group and 0.00162 on the rule-selected group. The 45.68-nat aggregate deficit can be overturned by correcting the seven worst country-history forecasts, whereas seven random corrections gain only 0.51 nats in expectation. The decision to target errors matters. Reversing the ranking in expectation takes 622 uniform corrections, eleven among known onsets and 795 when prioritizing earlier news coverage. Withholding two extra years of labels and removing revised governance lowers the gain to 0.00300 (SE 0.00184), and five targeted corrections suffice. The baseline threshold stays at seven under the separate Lebanon and Venezuela date checks.
+
+## Identification
+
+Estimates rely on distinct restrictions. The ladder compares the same case across models, controlling for release effects and trends. It needs distinct cutoffs and no other release-specific discontinuities. The transplant fit estimates how forecasts respond to a new name and then uses recognition probes to infer a counterfactual clean forecast. The matched masking contrast compares identical tables. A recall interaction is diagnostic because legitimate skill can also predict recall.
+
+| Simulation | True premium | Transplant bias | Coverage | Ladder bias |
+|:--|--:|--:|--:|--:|
+| Baseline | 0.1215 | +0.0234 | 70% | −0.0011 |
+| Double evidence effect | 0.1267 | −0.0064 | 100% | −0.0008 |
+| Name only | 0.1272 | +0.0812 | 0% | +0.0030 |
+| Stress | 0.1729 | +0.0291 | 90% | −0.0005 |
+| No memory | 0 | −0.0014 | 90% | +0.0014 |
+
+: Pilot before the latest estimator revisions. Transplant interval coverage and ladder bias against its own window target. {#tbl-estimators tbl-colwidths="[30,18,18,16,18]"}
+
+Ten panels and 30 bootstrap draws per scenario give coarse diagnostics. Ladder intervals cover their window targets throughout this simulation. The transplant fit is held fixed across resamples. Its widened sensitivity range covers the null in 8 of 10 panels. The masking upper estimate falls below the stress truth. Disagreement across designs can reflect different targets.
+
+**New cutoff stress test.** With three supported years required on both sides, a break later than 2022 cannot be dated exactly. A synthetic Gaussian exercise on the actual annual counts yields 196 supported breaks per 1,000 null paths under the step heuristic and five with a multiplicity adjustment. For a true 2022 cutoff, exact recovery drops from 857 to 588. This calibration assumes independent annual errors. The model runs have yet to test those assumptions.
+
+**Recommendation for author review.** Treat the ladder as conditional evidence. In a hypothetical five-release design its regression places 0.286 absolute negative weight on exposed scores. Heterogeneous gains can reverse the sign. A paired comparison avoids negative weights on gains but is more sensitive to trend error. Suppress unsupported contrasts and retain the transplant and matched-table diagnostics. A pooled contrast cannot by itself certify a model.
+
+## Incentives
+
+The developer can allocate score gains across channels after seeing the contract. One intervention can leave a profitable route untouched. Combining interventions can expose every route, but the buyer must protect every honest system from excessive fines. The new theorem prices the longest sequence of deviations that can masquerade as differences among honest systems. Two linear programs compute the opposing allocation and the best limiting combination of interventions.
+
+In a controlled experiment we refit tabular forecasts after removing crisis histories, World Economic Outlook inputs, or both. We inject known score gains that disappear when their associated inputs are removed. A hypothetical audit draws 9,747 independent joint observations. The gain cap is 0.05 nats, the honest fine budget is 5% of the maximum, and the fine-to-benefit ratio is 0.01.
+
+| Interventions observed | Finite weight bounds | Limiting weight |
+|:--|--:|--:|
+| One block only | 0% | 0% |
+| Two separate omissions | 0.718%–0.738% | 19.18% |
+| One joint omission | 1.418%–1.475% | 19.37% |
+| All three | 1.418%–1.475% | 19.63% |
+
+: Maximum historical weight under the imposed response law. {#tbl-contracts tbl-colwidths="[42,32,26]"}
+
+These are mathematical bounds for a specific experiment. The historical crises can be correlated. If the evaluator instead verifies every report on a locked table and cares about its exact mean, the limiting weight applies directly. A held-out tree model falls outside the signed contrast range fitted on four logistic controls. Widening the range to include it removes the limiting advantage over a joint omission. This failure warns against transferring the contract to a new model family without testing its assumptions. The proofs and pending changes to Propositions 6 and 7 need independent review.
+
+## Power
+
+A power simulation on country-clustered panels shows that with 80 countries and an assumed 5% crisis rate, a paired comparison
+of two forecasters detects an AUC gain of 0.06 with 80% power. Across a training cutoff with eight post-cutoff years,
+a memory premium worth an AUC gain of 0.09 is detected with 82% power. The real test rate is 1.46%. This exercise does not establish power for the primary log-score comparison.
+
+## Reproducibility and research ethics
+
+Every request file and run is identified by SHA-256 hashes recorded in local manifests. Third-party text
+(dossiers, Wikipedia, speeches, flagged sentences) is never committed; only manifests and hashes are. The planted
+articles exist only offline, and the paper will report effect sizes and defences, not the templates as a method.
+Downloaded files are treated as untrusted data and never executed.
+
+# What is left
+
+## Before the run
+
+1. **Dry run.** The local 2B format check parsed 20 of 54 replies under the original wording and 54 of 54 with a JSON-only instruction. Lab prompts remain unchanged. Test the pinned pair on Linux with vLLM and evaluate transplant plausibility.
+2. **Labels.** The IMF history review and UCDP update are incorporated. Decide whether to preregister exclusion of 42 missing currency cells. Disclose the completed alternate-date refits.
+3. **Freeze.** Review the preregistration and analysis scope, validate the container and verify all returned hashes before scoring. The prospective arm still needs a working forecast and commitment pipeline.
+4. **Theory.** Independently check the proofs and review the estimator choice. Adapt the paper and summary to the official files when released.
+
+## The run
+
+Run the model-specific plans after smoke tests. The current plans cover historical conditions only. Forecasts should be called prospective only if they were locked before the corresponding horizon began. Archive the output inventory and publish its digest before scoring.
+
+## After the run
+
+Score the available conditions and report support and failure rates. Compare only estimates with aligned targets. Report sensitivity to coverage, crisis type and model generation. Report weights only under a separately defended audit response model.
+
+## Submission
+
+The anonymous draft reports the bounded-audit results and the historical sensitivity experiment. Add model findings only after the planned validity checks. Update the two-page summary to match the final paper.
+
+# Known limitations
+
+- **No fiscal variable in the baselines.** Debt and fiscal balance appear in the archived forecast editions only for
+  recent years, so none is point-in-time for most of the panel.
+- **Banking crises are hard for every forecaster built so far** (AUC 0.42 for the logit): no point-in-time variable
+  here tracks credit booms.
+- **Governance indicators are revised.** Their values come from the current release, not first publication.
+- **Conflict forecasting topics.** For civil war, conflict history and news violence stand in for the text-based
+  topics of Mueller, Rauh and Seimon, which are not in the data.
+- **The planted leak is not a test of the transplant estimator.** A planted article is evidence, and transplants rightly
+  count evidence as legitimate signal. It remains the positive control for the leak screen and the poisoning analysis.
+- **Forward forecasts cannot resolve before the paper is written.** Effective cutoffs are estimates. No forward outcomes or public registration are claimed.
+
+# References
+
+Borusyak, K., Jaravel, X. and Spiess, J. (2024). Revisiting event-study designs. *Review of Economic Studies*.
+
+de Chaisemartin, C. and D’Haultfœuille, X. (2020). Two-way fixed effects estimators with heterogeneous treatment effects. *American Economic Review*.
+
+Beutel, J., List, S. and von Schweinitz, G. (2019). An evaluation of early warning models for systemic banking
+crises: does machine learning improve predictions? *Journal of Financial Stability*.
+
+Bluwstein, K., Buckmann, M., Joseph, A., Kapadia, S. and Şimşek, Ö. (2020). Credit growth, the yield curve and
+financial crisis prediction: evidence from a machine learning approach. Bank of England Staff Working Paper 848.
+
+Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2011). Robust inference with multiway clustering. *Journal of
+Business and Economic Statistics*.
+
+Das, D., Zhang, J. and Tramèr, F. (2024). Blind baselines beat membership inference attacks for foundation models.
+arXiv:2406.16201.
+
+Dimitriadis, T., Gneiting, T. and Jordan, A. I. (2021). Stable reliability diagrams for probabilistic classifiers.
+*Proceedings of the National Academy of Sciences*.
+
+Gao, Jiang and Yan. arXiv preprint 2512.23847 (the Lookahead Propensity probe).
+
+Greene, W. (2004). Fixed effects and bias due to the incidental parameters problem in the Tobit model. *Econometric
+Reviews*.
+
+Hellwig, K.-P. (2021). Predicting fiscal crises: a machine learning approach. IMF Working Paper 21/150.
+
+Laeven, L. and Valencia, F. Systemic banking crises database. IMF Working Paper.
+
+Lopez-Lira, A., Tang and Zhu. arXiv preprint 2504.14765 (re-identification of anonymised inputs by LLMs).
+
+Menzel, K. (2021). Bootstrap with cluster-dependence in two or more dimensions. *Econometrica*.
+
+Mueller, H. and Rauh, C. (2022). The hard problem of prediction for conflict prevention. *Journal of the European
+Economic Association*.
+
+Owen, A. B. (2007). The pigeonhole bootstrap. *Annals of Applied Statistics*.
+
+Powell, J. M. and Thyne, C. L. (2011). Global instances of coups from 1950 to 2010. *Journal of Peace Research*.
+
+Qu, R., Timmermann, A. and Zhu, Y. (2024). Comparing forecasting performance with panel data. *International Journal
+of Forecasting*.
+
+Saig, E., Talgam-Cohen, I. and Tolkowsky, Y. (2026). Multitask contracts. arXiv:2612.06008.
+
+Wu, Y. and Yang, Y. (2026). Look-ahead bias and point-in-time modeling in LLM-based financial forecasting. arXiv:2612.13003.
+
+Xiao, X. and Cheng, Y. (2026). Contamination inflates scores but rarely reorders large language model leaderboards. arXiv:2609.02899.
+
+Zhang, Z. and Stadie, B. C. (2026). Temporal leakage in LLM backtesting. *Transactions on Machine Learning Research*.

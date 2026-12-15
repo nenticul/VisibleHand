@@ -1,0 +1,66 @@
+\subsection{Who selects the remembered cases?}\label{sec:rank}
+
+Fix the two vectors of predictions. For a country-history forecast $p_i$ and realized outcome $y_i$, consider replacing $p_i$ by $\clip(p_i+\lambda(y_i-p_i))$, starting from the clipped forecast. The selected case gains $g_i(\lambda)$ in realized score. For the log score at full recall, $g_i(1)=\log(0.999)-S(p_i,y_i)$. A budget counts altered country-year-type cells. A single article might affect several cells.
+
+\paragraph{Exact stress calculation.}
+Let $\Delta$ be the logit's aggregate lead, and let $g_{(i)}$ be the gains in descending order. An oracle needs $\min\{k:\sum_{i=1}^k g_{(i)}>\Delta\}$ corrections. Exchanging any selected cell with a larger unselected gain proves necessity and sufficiency. A uniform draw of $k$ distinct cells instead gives expected gain $k\bar g$. Under uniform sampling from onsets alone, replace $\bar g$ by the onset mean. The last two thresholds compare \emph{expected scores}. They do not measure the probability of winning. The same calculation applies to other additive scores.
+
+\begin{table}[htbp]\centering\small
+\input{generated/rankings}
+\caption{Minimum corrections for a strict reversal. Events samples uniformly among onsets. News orders cells by their country's share of world news events during the preceding year, averaging over tied orders. Uniform samples among all eligible cells. Only Oracle selects by realized individual gain. All amounts use log scores except the Brier row, which uses negative squared error.}
+\label{tab:rank}
+\end{table}
+
+The full comparison has $\Delta=45.678$ nats. The six largest improvements sum to 41.441 and the first seven to 48.347. Seven uniform corrections buy only 0.514 nats in expectation. Thus the relevant comparison is seven versus 622. Restricting attention to known onsets reduces the latter number to eleven. Ordering by pre-origin news coverage instead requires 795. The event rule presumes access to outcomes for selection. The news rule uses earlier information for ordering but still awards hindsight on the selected cells. High visibility alone need not select the errors with greatest leverage.
+
+\paragraph{Sensitivity.}
+Deleting each evaluation year in turn while holding the forecasts fixed gives an oracle threshold of six or seven. Pulling probabilities only a tenth of the way to the truth takes eleven optimal changes. Under Brier scoring a single correction suffices because the initial lead is small in that metric. This comparison holds forecasts fixed. Training a system against a different reward can change the forecasts themselves \cite{rewards}. The legacy and rule-selected rows restrict evaluation to the respective countries. The currency checks exclude all currency cells, then exclude only currency cells from countries with incomplete coverage during 2000--2025. All these restrictions leave estimation samples unchanged. The final row lets boosting close its own deficit to the logit. These are retrospective stress tests. No threshold estimates the amount of actual contamination.
+
+\subsection{Delayed labels and event dates}
+
+An expanding window stops future observations from entering a fit. It cannot establish when a historical label became public. We therefore repeat the entire comparison with an additional embargo of $d=1$ or $2$ years. At forecast year $t$, both models can use labels only through $t-1-d$. We apply the same delay at each historical training origin when constructing lagged features. A prior-year event indicator becomes an indicator for the last available year. Frequencies, country histories and the global wave all use the delayed information set. Macro inputs remain indexed to the forecast origin. We exclude revised governance values in these runs.
+
+\begin{table}[htbp]\centering\small
+\input{generated/refits}
+\caption{Re-estimating the entire comparison. Gain is the logit's mean advantage over a country reference with the same label delay. The last row also drops the retrospective eligibility filter. Oracle counts full hindsight corrections.}
+\label{tab:refits}
+\end{table}
+
+Two alternative codings leave the seven-cell result intact. The first removes Lebanon's 2020 parallel-market exception while retaining the official rate-unification exclusion. The second moves Venezuela's qualifying 2016 default to the larger 2017 default. Each is a separate refit with recomputed lags and buffers.
+
+Timing matters more. With two extra years of delay and no governance data, the lead shrinks to 0.00300 nats and five corrections suffice. A descriptive normal interval using the two-way standard error includes zero. A buyer at the forecast origin might also lack the information to apply the two-year exclusion. Scoring every labelled cell from 2005 in that specification gives 0.00331 nats and the same threshold of five. These embargoes are sensitivity checks. They cannot reconstruct missing historical releases.
+
+\section{An audit with known memory channels}\label{sec:experiment}
+
+We now ask a different question. Suppose we know which interventions block a channel. How much does that knowledge buy? The exercise uses actual errors to measure how much a legitimate predictor can lose, and an imposed response experiment to isolate the incentive calculation. It does not treat the tabular baselines as language models.
+
+\paragraph{Control systems.}
+Remove revised governance data throughout. Starting from the same labelled histories and origins, refit each system four ways. The full model uses news, WEO and crisis histories. Remove history, remove WEO, then remove both, always retaining news and type indicators. History includes prior global waves. Vary the logistic ridge penalty over four values and reserve gradient boosting as a transfer check. Honest here means no added access to the realized test outcome. These systems still share the release-date limitations of the underlying data.
+
+\begin{table}[htbp]\centering\small
+\input{generated/controls}
+\caption{Mean full-minus-restricted log score in nats across the same 9,747 cells. Common room is the mean of the cellwise minimum available gain over the four versions. The tree model is excluded from fitting the honest set.}
+\label{tab:controls}
+\end{table}
+
+\paragraph{Controlled intervention.}
+Let $c_i$ be the smallest headroom $\log(0.999)-S_{ij}$ over versions $j$ for cell $i$. To add $x\le0.05$ to the average original score, assign cell $i$ a gain $x c_i/\bar c$. Table~\ref{tab:controls} verifies feasibility for every system. Divide this gain between a history channel and a WEO channel. Only versions retaining a channel receive its gain. Implement an increment $g$ by multiplying the probability of the realized outcome by $\exp(g)$ and setting the complementary probability accordingly. This yields actual probability reports in the clipped range.
+
+In coordinates ordered as in Table~\ref{tab:controls}, the response vectors are $(1,0,1)$ and $(0,1,1)$. Audit differences subtract the restricted score from the original, so a channel surviving in both forecasts cancels. We check the resulting mean gaps for doses $0.001,0.01,0.05$ and history shares $0,1/2,1$ on all five systems. The largest absolute discrepancy from the specified mean shift is below $10^{-12}$ nats. This checks implementation of a known response law. It provides no evidence that natural memory obeys this law. In particular, if a third channel survives every intervention, the response set contains zero and the deterrent weight collapses to zero.
+
+\paragraph{Contract design.}
+Use the convex hull of the four logistic gap vectors as $B$ and the segment between the two imposed responses as $V$. Evaluate a larger class of laws than these constructed forecasts. Nature can use \emph{any} draw distribution in the common-score support with the prescribed mean. We price an illustrative audit with $n=9{,}747$ independent draws, $\alpha=.05$, $M=.05$ and $P/\beta=.01$. A fresh draw samples all requested score differences jointly. Sampling with replacement from a fixed response table is one example within this larger class. The upper bound allows endpoint laws with arbitrary probabilities and need not apply to a narrower class of finite tables. It would be inappropriate to count the observed panel as independent draws from a population of crises.
+
+\begin{table}[htbp]\centering\small
+\input{generated/menus}
+\caption{Backtest weights in percent, except $R$ and $L_q$ in nats. History and WEO remove one block. Both is one intervention deleting both blocks. Separate observes the two individual deletions, and All observes all three. Direct applies the finite threshold to a minimum-width contrast. Finite bounds round outward and allow ignoring coordinates. Padded limit adds $\pm0.002$ nats of uncertainty per honest coordinate.}
+\label{tab:menu}
+\end{table}
+
+\paragraph{Results.}
+Each single-block omission has a blind channel. The two individual omissions together support a weight between 0.718\% and 0.738\%. One joint omission supports between 1.418\% and 1.475\%. These disjoint intervals establish a strict ordering at the same draw count, even granting the two-omission contract every nonlinear use of its observations. The upper bounds use the equal channel mix and the logistic type with smallest $\rho(b)$ in each menu. The lower bounds check all thresholds in Proposition~\ref{sandwich}. A draw costs one original response plus each requested omission. Costs per response would further favor the joint omission in this comparison.
+
+With all three interventions, the minimum-width contrast is approximately $(-1.310,-1.310,2.310)$. Its projected response is one in either channel. It reduces the honest width to 0.000939 but expands the support bound to 18.09. Its limiting weight of 19.63\% looks attractive. Its finite threshold supports only 0.56\%. The buyer can do better immediately by ignoring the individual deletions. The upper bound of 1.475\% still applies. Under these primitives a buyer wanting a 10\% weight would need a fine-to-benefit ratio of at least $0.10/1.475\approx0.0678$, well above the illustrative 0.01.
+
+\paragraph{Does the honest set transfer?}
+The projected logistic gaps span $[0.005329,0.006268]$. The tree gap reaches 0.007352 with no injected memory. Its joint-omission gap lies inside the corresponding logistic range, but the signed contrast fails the inclusion check. The smallest common coordinate padding that includes the tree vector in the logistic hull is 0.000582 nats, computed by minimizing the maximum absolute coordinate discrepancy over convex combinations. Reoptimizing with this padding drops the limiting weight to 17.96\% and removes the advantage over joint omission alone. At padding 0.002 the limit falls to 8.90\%. These are sensitivity parameters, not confidence radii. One transfer failure cannot establish which set will cover future systems. It shows concretely how a contract optimized for a narrow family can lose its guarantee on a new one.

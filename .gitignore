@@ -28,3 +28,6 @@ data/crisisbench/poison/*.jsonl
 data/crisisbench/dryrun/requests/
 data/crisisbench/dryrun/runs/
 data/crisisbench/baselines/forecasts.csv
+docs/research/report/.quarto/
+data/crisisbench/paper/
+output/pdf/

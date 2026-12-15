@@ -104,18 +104,21 @@ def macro_features(years=range(2000, 2026)) -> dict[tuple[str, int], dict[str, f
     return out
 
 
-def history_features(labels: dict) -> dict[tuple[str, int, str], dict[str, float]]:
-    """Per cell: crisis history known on 1 January of the year (labels of earlier years)."""
+def history_features(labels: dict, *, delay: int = 0) -> dict[tuple[str, int, str], dict[str, float]]:
+    """Recent history ending at origin - 1 - delay, including the global wave."""
+    if not isinstance(delay, int) or delay < 0:
+        raise ValueError("delay must be a nonnegative number of additional years")
     onset = {k for k, v in labels.items() if v}
     covered = defaultdict(lambda: [0, 0])
     for (iso2, yr, t), v in labels.items():
         covered[yr, t][0] += v
         covered[yr, t][1] += 1
     out = {}
-    for (iso2, yr, t) in labels:
+    for (iso2, origin, t) in labels:
+        yr = origin - delay
         last = next((j for j in range(1, 27) if (iso2, yr - j, t) in onset), None)
         w = covered.get((yr - 1, t))
-        out[iso2, yr, t] = {
+        out[iso2, origin, t] = {
             "hist_t1": float((iso2, yr - 1, t) in onset),
             "hist_t23": float(any((iso2, yr - j, t) in onset for j in (2, 3))),
             "hist_log_since": math.log1p(last if last else 27),
@@ -158,18 +161,22 @@ def _prepare(Xtr, Xte):
     return f(Xtr), f(Xte)
 
 
-def expanding_logit(labels: dict, macro: dict, first_fit: int = FIRST_FIT, l2: float = L2) -> dict:
+def expanding_logit(labels: dict, macro: dict, first_fit: int = FIRST_FIT, l2: float = L2,
+                    *, history: bool = True, delay: int = 0) -> dict:
     """Ridge logit refitted each year on all earlier years; type intercepts, common slopes."""
     from crisisbench.analysis.recall import _fit_logit
     from crisisbench.analysis.scoring import references
-    keys, X, T, _ = design(labels, macro)
+    hist = history_features(labels, delay=delay) if history else {k: {} for k in labels}
+    keys, X, T, _ = design(labels, macro, hist)
     y = np.array([labels[k] for k in keys], float)
     yr = np.array([k[1] for k in keys])
-    out = dict(references(labels)["country"])
+    out = dict(references(labels, delay=delay)["country"])
     for t in sorted(set(yr)):
         if t < first_fit:
             continue
-        tr, te = yr < t, yr == t
+        tr, te = yr < t-delay, yr == t
+        if not tr.any():
+            continue
         Ztr, Zte = _prepare(X[tr], X[te])
         A = np.column_stack([np.ones(tr.sum()), T[tr][:, 1:], Ztr])
         B = np.column_stack([np.ones(te.sum()), T[te][:, 1:], Zte])
@@ -179,7 +186,8 @@ def expanding_logit(labels: dict, macro: dict, first_fit: int = FIRST_FIT, l2: f
     return out
 
 
-def expanding_boosting(labels: dict, macro: dict, first_fit: int = FIRST_FIT, seed: int = 0) -> dict | None:
+def expanding_boosting(labels: dict, macro: dict, first_fit: int = FIRST_FIT, seed: int = 0,
+                       *, history: bool = True) -> dict | None:
     """Gradient-boosted trees, refitted each year on earlier years (NaN handled by the trees).
     None without scikit-learn."""
     try:
@@ -187,7 +195,7 @@ def expanding_boosting(labels: dict, macro: dict, first_fit: int = FIRST_FIT, se
     except ImportError:
         return None
     from crisisbench.analysis.scoring import references
-    keys, X, T, _ = design(labels, macro)
+    keys, X, T, _ = design(labels, macro, None if history else {k: {} for k in labels})
     y = np.array([labels[k] for k in keys], int)
     yr = np.array([k[1] for k in keys])
     XT = np.column_stack([T, X])
@@ -250,13 +258,13 @@ def main(argv=None) -> None:
         fh.write("iso2,year,type," + ",".join(names) + "\n")
         for k in sorted(labels):
             fh.write(f"{k[0]},{k[1]},{k[2]}," + ",".join(f"{base[n][k]:.6f}" for n in names) + "\n")
-    late = {k: v for k, v in labels.items() if k[1] >= FIRST_FIT}
     rep = {"boosting_available": "boosting" in base, "scores": {}, "scores_from_2005": {}, "vs_country": {}}
     for n, f in base.items():
         rep["scores"][n] = evaluate(f, labels, corp_bands=0)["groups"]
-        rep["scores_from_2005"][n] = evaluate(f, late, corp_bands=0)["groups"]["all"]
+        late = {k: v for k, v in f.items() if k[1] >= FIRST_FIT}
+        rep["scores_from_2005"][n] = evaluate(late, labels, corp_bands=0)["groups"]["all"]
         if n != "country":
-            rep["vs_country"][n] = compare(f, base["country"], late)
+            rep["vs_country"][n] = compare(late, base["country"], labels)
     (a.out / "scores.json").write_text(json.dumps(rep, indent=1, sort_keys=True, default=float) + "\n",
                                        encoding="utf-8", newline="\n")
     for n in base:

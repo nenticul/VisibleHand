@@ -62,14 +62,17 @@ class PowerCurve:
 
     @classmethod
     def normal(cls, se: float, alpha: float = ALPHA) -> "PowerCurve":
-        if not se > 0:
-            raise ValueError("se must be positive")
+        if not 0 < se < math.inf or not 0 < alpha < 1:
+            raise ValueError("need finite se > 0 and alpha in (0,1)")
         return cls("normal", se=float(se), alpha=alpha)
 
     @classmethod
     def empirical(cls, points) -> "PowerCurve":
         """Measured (premium, power) pairs. Sorted, made non-decreasing, held flat beyond the last knot."""
         pts = sorted((float(a), float(b)) for a, b in points)
+        if (len(pts) < 2 or not np.isfinite(pts).all() or pts[0][0] < 0
+                or len({p[0] for p in pts}) != len(pts)):
+            raise ValueError("need distinct nonnegative premiums and finite powers")
         xs = np.array([p[0] for p in pts])
         ys = np.clip(np.maximum.accumulate([p[1] for p in pts]), 0.0, 1.0)
         if xs[0] > 0:
@@ -143,8 +146,8 @@ def deterrence_penalty(w: float, curve: PowerCurve, beta: float = 1.0) -> float:
 
 def fine_cap(penalty: float, beta: float = 1.0, pi_max: float = PI_MAX, alpha: float = ALPHA) -> float:
     """The weight above which full contamination pays under a strong audit: staying clean earns
-    -P * alpha (false alarms), contaminating fully earns beta * w * pi_max - P. As the audit grows, w*
-    tends to min(naive weight, this cap): the fine, not the audit size, then limits the weight."""
+    -P * alpha (false alarms), contaminating fully earns beta * w * pi_max - P. The cap applies
+    to clean implementation. Unconstrained MSE minimisation may prefer full contamination."""
     return penalty * (1 - alpha) / (beta * pi_max)
 
 
@@ -247,11 +250,15 @@ def eprocess(d_by_year, delta: float = 0.0, bound: float = 1.0, lambdas=LAMBDAS)
     """E-values against H0: E[d_t | past] <= delta, for yearly mean score gains d_t with d_t >= -bound.
     Each bettor stakes a fixed fraction l / (bound + delta) of its wealth on d_t - delta; the mixture
     over fractions is again an e-process. Returns the e-value after each year."""
-    lam = np.asarray(lambdas, dtype=float) / (bound + delta)
+    bets = np.asarray(lambdas, dtype=float)
+    if (bets.ndim != 1 or not bets.size or not np.all((0 <= bets) & (bets <= 1))
+            or not 0 < bound < math.inf or not -bound < delta < math.inf):
+        raise ValueError("invalid betting fractions, bound or null")
+    lam = bets / (bound + delta)
     wealth = np.ones_like(lam)
     path = []
     for d in d_by_year:
-        if d < -bound - 1e-12:
+        if not math.isfinite(d) or d < -bound - 1e-12:
             raise ValueError(f"d = {d} is below -bound = {-bound}")
         wealth = wealth * (1 + lam * (d - delta))
         path.append(float(wealth.mean()))
@@ -268,9 +275,11 @@ def recertify(d_by_year, certified_gain: float, bound: float, alpha: float = ALP
     - confirm: rejects 'no better than the reference' (H0: E d <= 0) when its e-value reaches 1/alpha;
     - revoke: rejects 'at least the certified gain' (H0: E d >= certified_gain) the same way.
     The revoke test bets on certified_gain - d, which is at least certified_gain - bound."""
+    if not (0 < alpha < 1 and 0 <= certified_gain < bound):
+        raise ValueError("need 0 <= certified_gain < bound and alpha in (0,1)")
     d = [float(x) for x in d_by_year]
     conf = eprocess(d, 0.0, bound)
-    rev = eprocess([-x for x in d], -certified_gain, bound + certified_gain) if certified_gain < bound else []
+    rev = eprocess([-x for x in d], -certified_gain, bound)
     return {"years": len(d), "threshold": 1 / alpha,
             "confirm": {"e": conf, "rejected": bool(conf and max(conf) >= 1 / alpha)},
             "revoke": {"e": rev, "rejected": bool(rev and max(rev) >= 1 / alpha)}}

@@ -228,27 +228,50 @@ def by_year(rows: list[dict]) -> dict[int, dict]:
 
 
 def step_fit(years: list[int], values: list[float], weights: list[float], min_segment: int = 3) -> dict:
-    """Best one-break step (level a up to and including year c, level b after), and whether
-    it beats a flat line by BIC. Returns c = None when it does not."""
+    """Fit the break before checking support. Do not shift a late break into the panel."""
+    if not isinstance(min_segment, int) or min_segment < 1:
+        raise ValueError("invalid minimum segment")
     x, v, w = np.array(years), np.array(values, float), np.array(weights, float)
+    if x.ndim != 1 or x.shape != v.shape or x.shape != w.shape or np.any(np.diff(x) <= 0):
+        raise ValueError("expected aligned series with increasing years")
+    if not np.isfinite(w).all() or np.any(w < 0) or not np.isfinite(v[w > 0]).all():
+        raise ValueError("invalid step inputs")
     keep = w > 0
     x, v, w = x[keep], v[keep], w[keep]
     n = len(x)
+    if not n:
+        return {"cutoff": None, "level": None}
     flat = float(np.sum(w * (v - np.average(v, weights=w)) ** 2))
-    best = None
-    for i in range(min_segment, n - min_segment + 1):
-        a, b = np.average(v[:i], weights=w[:i]), np.average(v[i:], weights=w[i:])
-        sse = float(np.sum(w[:i] * (v[:i] - a) ** 2) + np.sum(w[i:] * (v[i:] - b) ** 2))
-        if best is None or sse < best["sse"]:
-            best = {"cutoff": int(x[i - 1]), "before": float(a), "after": float(b), "sse": sse}
-    if best is None:
-        return {"cutoff": None, "level": float(np.average(v, weights=w)) if n else None}
+    null = {"cutoff": None, "level": float(np.average(v, weights=w))}
+    if n < 2 or np.ptp(v) == 0:
+        return null
+    left = np.cumsum(w)[:-1]
+    right = np.cumsum(w[::-1])[-2::-1]
+    a = np.cumsum(w*v)[:-1]/left
+    b = np.cumsum((w*v)[::-1])[-2::-1]/right
+    j = int(np.argmax((a-b)**2 * left*right/(left+right)))
+    i = j+1
+    sse = float(np.sum(w[:i]*(v[:i]-a[j])**2)+np.sum(w[i:]*(v[i:]-b[j])**2))
+    best = {"cutoff": int(x[j]), "before": float(a[j]), "after": float(b[j]), "sse": sse}
     tiny = 1e-12
     bic_step = n * math.log(best["sse"] / n + tiny) + 2 * math.log(n)
     bic_flat = n * math.log(flat / n + tiny) + math.log(n)
     if not (bic_step < bic_flat and best["after"] < best["before"]):
-        return {"cutoff": None, "level": float(np.average(v, weights=w))}
-    return best
+        return null
+    support = {"before_years": i, "after_years": n-i}
+    if min(i, n-i) < min_segment:
+        return {**null, **support, "unsupported_break": best["cutoff"]}
+    # A separate sensitivity screen. For each fixed split the weighted
+    # two-group t statistic is exact under independent Gaussian annual
+    # errors with variance proportional to 1/w. Adjust over all eligible
+    # splits before any further adjustment for multiple model releases.
+    from scipy.special import stdtr
+    scan_p = None
+    if n > 2:
+        variance = sse/(n-2) * (1/left[j] + 1/right[j])
+        p = float(stdtr(n-2, -(a[j]-b[j])/math.sqrt(variance))) if variance > 0 else 0.
+        scan_p = min(1., (n-2*min_segment+1)*p)
+    return {**best, **support, "scan_p_gaussian": scan_p}
 
 
 def cutoff(rows: list[dict], boot: int = BOOT, seed: int = 0, field: str | None = None) -> dict:

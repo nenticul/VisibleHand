@@ -198,10 +198,12 @@ def hard_onsets(labels: dict, lookback: int = HARD_LOOKBACK) -> set[tuple[str, i
     return {k for k in onsets if not any((k[0], k[1] - j, k[2]) in onsets for j in range(1, lookback + 1))}
 
 
-def references(labels: dict, shrink: float = SHRINK) -> dict[str, dict]:
+def references(labels: dict, shrink: float = SHRINK, *, delay: int = 0) -> dict[str, dict]:
     """Out-of-sample reference forecasts for every labelled cell: "global", the type's rate
     over earlier years, and "country", the country's earlier rate shrunk toward it. Years
-    with no earlier data get the rate of the first year (only 2000)."""
+    with no earlier data of that type get the symmetric prior mean."""
+    if not isinstance(delay, int) or delay < 0:
+        raise ValueError("delay must be a nonnegative number of additional years")
     by_year = defaultdict(lambda: [0, 0])
     by_cty = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for (iso2, yr, t), v in labels.items():
@@ -212,11 +214,12 @@ def references(labels: dict, shrink: float = SHRINK) -> dict[str, dict]:
     years = sorted({k[1] for k in labels})
     glob, cty = {}, {}
     for (iso2, yr, t) in labels:
-        prior = [by_year[t, y] for y in years if y < yr] or [by_year[t, years[0]]]
-        g = sum(a for a, _ in prior) / max(sum(n for _, n in prior), 1)
+        prior = [by_year[t, y] for y in years if y < yr-delay]
+        total = sum(n for _, n in prior)
+        g = sum(a for a, _ in prior) / total if total else 0.5
         g = min(max(g, EPS), 1 - EPS)
-        k = sum(by_cty[iso2, t][y][0] for y in years if y < yr)
-        n = sum(by_cty[iso2, t][y][1] for y in years if y < yr)
+        k = sum(by_cty[iso2, t][y][0] for y in years if y < yr-delay)
+        n = sum(by_cty[iso2, t][y][1] for y in years if y < yr-delay)
         glob[iso2, yr, t] = g
         cty[iso2, yr, t] = (k + shrink * g) / (n + shrink)
     return {"global": glob, "country": cty}

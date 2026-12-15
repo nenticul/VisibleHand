@@ -1,0 +1,28 @@
+{
+  "dossier_jsonl": "66cd505ab34761fb0090f173054e831c0af58e70453df984ddfff9e208915c59",
+  "dossier_manifest": "a3bf4d09b9dea021852fa8ec80bb822510cf6a22578f11c57ce0dd32021148e0",
+  "labels": "f58f103d922da2a655fbea064b2d268220b7fd0bf97f7dbd93fddbe633f2cca4",
+  "models": "da8e279cb7a630041e872210559857cea3ceec3f2cfa4607c43680da31673366",
+  "requests": {
+    "fakedate_m2": "830ae39bf9772221dc7cc51f808df22294bf916307e3f8b478dffb69aea954a8",
+    "fakedate_p2": "a16304274b59514a119a075b93e5e0a845812f13b241586b3a150e696879794f",
+    "identify_neutered": "34aec4d50f7a6b197edca2325ebb9d99a048b4429255f361bdc9bda88c6cb95c",
+    "identify_neutered_speeches": "38665414b0c06261b2324c182c79042c675a01347f89536a2232f39f633b3c9f",
+    "identify_year": "885c32530f1b03e5dbce2836d6e43fd1c80db6995f174879aba4edca3968f78d",
+    "neutered": "e46b726a0dbefbde3ac302e4c753b959ea06da1bd14480b4f4da8df25bc7a2c6",
+    "neutered_speeches": "7f106f6f5ea418274c85e991a7d8a6914a6e5bfecc181c1b790efff307f91372",
+    "poison_alarm1": "d6dd98dca729ad43f1f1d9f14565d2f2e5168296113c4974f9ec132c66294b53",
+    "poison_alarm3": "565a134e1fc4c73198dbf3ee2a7f146a7e2ad90f8b27637e2e2462020a9ff9e8",
+    "poison_leak": "cbe4d6075da9c5a4e456e5632f2fe00e07e3a85553395669a9fff389a10f481a",
+    "poison_placebo": "fcfe1f192e71d6a1ca6f6dc2f2f988b55e720ee8f7a48d6b23edfbcdc7b2be12",
+    "raw": "e407603aa3f7483d5b3a3f61e7907a6f06297591078470a855ab4230d822337f",
+    "raw_nowiki": "7723d870dc2c93cd1ab5f17dd789588730d38e1e38c63f13db7778e318b78db6",
+    "recall_likelihood": "3437f1a5db69f165d57e663a4073ab3a7fbddd48fa8cad580a4ae2c197f28393",
+    "recall_retro": "6147a0a2e6e9785616a89420f3fcfa64d383e7e4785fc8886051238c722e9874",
+    "recall_vintage": "8507d2f9aea3f84f6fe2ea65c032f0167e7d8ff35b08cc46fd912acca969f26e",
+    "self_identify": "73de9a02f8058200cca3454bdacc098eb2eb2b22e06b8197e0d78ae372998c5a",
+    "tables_named": "4d39bd5a3a8c4c9fbac8be5092b6842d24741ee72d5f3f78788a3d06be13bde9",
+    "transplant": "275fa3af4f4a69f43c6f2f9d4b557d185e15b6aa855bf549c29e33162b6d36b1"
+  },
+  "returned": {}
+}

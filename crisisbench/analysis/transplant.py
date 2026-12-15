@@ -9,9 +9,8 @@ that survives anonymising.
 The method. Show the same evidence under several identities. Evidence from country A
 in year t is presented, with its names swapped, as if it were about country B, for
 several randomly drawn B (matched so the swap is plausible). Within one piece of
-evidence, everything the forecaster could legitimately use is fixed; only the label
-changes. So any systematic link between the forecast and the label country's actual
-outcome in that year, y(B, t), can only come from memory. A two-way fixed-effects
+evidence, the displayed identity changes. A country name may convey legitimate
+time-varying information, including exposure to a regional shock. A two-way fixed-effects
 regression (evidence, label country) of the forecast logit on
 
     x = (1 - rho_e) * (2 y(B,t) - 1) * [1, v_B, log v_B]
@@ -22,8 +21,8 @@ how well covered that crisis was (v, e.g. news volume). rho_e is the forecaster'
 probability of recognising the true country from the evidence, measured by asking it
 (self-identification probe); when it recognises A it does not believe the label.
 
-This part is design-based: the labels are randomised, so no assumption about the
-forecaster is needed beyond the forecast being a function of what it is shown.
+Attribution to memory requires that the residualised regressor be orthogonal
+to all legitimate forecast components. Random assignment alone cannot ensure this.
 
 Removing the memory. The evidence fixed effect g_e plus the label effect of the true
 country h_A is the forecast with the label channel taken out. Memory can still enter
@@ -34,10 +33,8 @@ gamma is identified from the raw forecasts (estimate_gamma): the raw forecast is
 same evidence under its true name, so raw minus the transplant-based clean forecast
 holds no legitimate skill at all, only (1 - gamma rho_e) times the memory. As a
 robustness check the clean forecast is also reported as a bound over
-gamma in [0, gamma_max]. The bound's width is gamma_max * mean(rho * lambda), so it
-shrinks as anonymising lowers rho, which the self-identification probe measures.
-For certification only the lower end matters, and anonymising that also destroys
-legitimate signal only lowers clean skill further, so the lower bound stays valid.
+gamma in [0, gamma_max]. This is a sensitivity analysis conditional on the fitted
+model. It does not account for misspecification or first-stage uncertainty.
 
 Placebo built in: for years after the model's training cutoff, lambda must be zero.
 """

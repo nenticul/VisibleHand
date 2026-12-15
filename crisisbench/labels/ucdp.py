@@ -1,6 +1,6 @@
 """Civil war onsets: UCDP/PRIO Armed Conflict Dataset.
 
-Source: https://ucdp.uu.se/downloads/ (version 25.1 covers 1946-2024).
+Source: https://ucdp.uu.se/downloads/ (version 26.1 covers 1946-2025).
 
 Rule, fixed before the labels were built: a civil war onset is a country-year in
 which an intrastate conflict (type 3, or type 4 internationalised) with that state
@@ -9,8 +9,7 @@ in the year), after two calendar years with no war-intensity intrastate conflict
 there. Interstate wars do not count: Russia's 2022 invasion of Ukraine is not a
 civil war onset, while the 2014 war in the Donbas is.
 
-Years after the dataset's last year (2025 for v25.1) are not covered here and are
-coded by hand in data/crisisbench/hand_coded.csv.
+Coverage ends at the last year in the downloaded release.
 """
 
 from __future__ import annotations
@@ -26,7 +25,7 @@ from crisisbench.labels.schema import Onset
 from crisisbench.universe import BY_GW
 
 SOURCE_DIR = RAW_DIR / "ucdp"
-URL = "https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-251-csv.zip"
+URL = "https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-261-csv.zip"
 INTRASTATE = {"3", "4"}
 WAR = "2"
 QUIET_YEARS = 2

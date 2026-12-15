@@ -1,0 +1,65 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries Certifying Forecasters That May Have Seen the Answer\par}
+{\large When can an evaluator reward historical accuracy without paying for hindsight?}
+
+\section*{Two individually useless audits can work together}
+
+A buyer evaluates systems that forecast sovereign crises. Waiting for new crises is costly. A historical score is available today, but developers can raise it by retaining information about outcomes. Proper scoring rewards accurate reports regardless of when the forecaster learned the answer.
+
+Suppose a buyer tests for memory by removing country names. A developer can instead retain answers keyed to distinctive economic histories. Removing only the histories creates the opposite incentive. Removing both also harms honest systems. How much historical performance can the buyer reward while protecting honest developers and deterring \emph{every} allocation of memory?
+
+\section*{A price for ambiguity}
+
+A contract gives weight $w$ to a backtest and $1-w$ to a locked forward test. A developer can gain $x\in[0,M]$ in backtest score, worth $\beta wx$, and chooses how to divide that gain across memory channels. A fine is capped at $P$. Every honest developer must face an expected fine of at most $\alpha P$. The evaluator commits first.
+
+Each audit records how much a forecaster's score falls when information is removed. An honest system loses $b$, some point in a convex set $B$ of honest losses; a developer with memory loses $b+xv$, where the direction $v$ comes from the convex hull $V$ of channel effects. Apart from bounded scores, the mean restriction and independent draws, the law is unrestricted. Our central quantity is
+\[
+ R=\sup\{t\ge0:\ b_1-b_0=tv,\quad b_0,b_1\in B,\quad v\in V\}.
+\]
+It is the longest step a developer can take that some pair of honest systems could also show. A completely invisible channel gives zero credit. Otherwise, as the audit budget grows, the maximum weight approaches
+\[
+ \boxed{\quad\min\left\{1,\ \frac{P}{\beta}\frac{\alpha}{R},\
+                         \frac{P}{\beta}\frac{1}{R+M}\right\}.\quad}
+\]
+The middle constraint drops out when $R=0$.
+
+\textbf{Why the limit binds.} An honest high-loss developer and a low-loss developer who retained answers can generate identical observations. Deterring the second requires a higher expected fine at the first developer's observation. Chaining such comparisons along the longest segment spends the entire honest-fine budget. The third term applies the same argument to the largest possible gain $M$ against the fine cap.
+
+\textbf{Why the limit is attainable.} A separating hyperplane gives a signed combination of interventions that moves at least one unit per unit of gain while the honest losses span as little of it as possible. A bounded linear fine on this contrast approaches the limit. Two linear programs compute the contrast and the opposing allocation. At a fixed sample size we solve the known-offset scalar contract exactly and bound every admissible multi-intervention contract.
+
+\newpage
+{\LARGE\bfseries Which audit would a buyer purchase?\par}
+
+\section*{What is at stake in a sovereign crisis backtest?}
+
+Our panel covers 80 countries, six kinds of crisis and 2000--2025. Of 12,480 potential outcomes, 42 currency observations remain missing. Evaluating from 2005 and dropping two years after a same-type onset gives 9,747 forecasts and 142 onsets. An expanding-window logit beats country history by 0.00469 nats per cell, with two-way clustered standard error 0.00191.
+
+\begin{center}
+\input{generated/reversal}
+\end{center}
+
+With probabilities clipped to $[.001,.999]$, a realized log score $s$ can gain at most $\log(.999)-s$ from hindsight. Summing the largest gains gives an attainable bound. The ranking reverses with seven targeted changes. Changes at random take 622 in expectation; eleven if drawn only from known onsets, and 795 if drawn by prior news coverage. Withholding two additional years of labels and removing revised governance data lowers the oracle threshold to five. These are stress tests of fixed rankings. Actual language-model memory remains unmeasured.
+
+\section*{One joint omission beats two separate ones}
+
+We refit four logistic systems after removing crisis histories, World Economic Outlook (WEO) inputs, or both. We add controlled score gains that disappear when their associated inputs are removed. A developer can direct all gains to either channel.
+
+We set $M=.05$, $\alpha=.05$, $P/\beta=.01$ and allow 9,747 independent draws from any compatible law. This is a hypothetical audit budget. The historical crises can be correlated.
+
+\begin{center}
+\small\input{generated/comparison}
+
+\footnotesize Teal shows achievable weight. Dark gray extends to the upper bound for any fine schedule.
+\end{center}
+
+\textbf{Why the order changes.} Each separate omission misses one channel. Combining both separate audits covers both channels but carries the noise of two measurements. A single joint omission blocks both at once. With all three observations, the limiting weight is 19.63\%, yet the best finite contract supports less than 1.48\%.
+
+\textbf{A failed transfer check.} Without injected memory, a held-out tree model falls outside the predicted range of the signed contrast. Widening the range enough to include it removes the advantage over joint omission alone. Before rewarding backtests, a buyer needs evidence on honest systems as well as evasion routes.
+
+\end{document}

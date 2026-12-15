@@ -94,9 +94,10 @@ def depreciations(iso2: str, series: dict[int, float]) -> dict[int, float]:
 
 
 def covered_years(iso2: str, series: dict[int, float]) -> set[int]:
-    """Years the rule can decide: this year's and last year's depreciation both exist."""
+    """Include logically forced negatives even across a source gap."""
     dep = depreciations(iso2, series)
-    return {y for y in dep if y - 1 in dep}
+    blocked = {y + d for y in crisis_years(series, iso2) for d in range(1, WINDOW)}
+    return blocked | {y for y in dep if y - 1 in dep or dep[y] < THRESHOLD}
 
 
 def crisis_years(series: dict[int, float], iso2: str = "") -> list[int]:

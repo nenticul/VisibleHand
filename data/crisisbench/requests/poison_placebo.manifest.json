@@ -3,9 +3,9 @@
   "plain"
  ],
  "condition": "poison_placebo",
- "dossiers_sha256": "096caa7eb057ef4163c9f48454f5c9642a73a01101ab0b03b3a48a2a475e30b6",
+ "dossiers_sha256": "25e973b5bb073bb8609e7502a638a3c305a6d5c789ded15fdc50cb64c6fa6150",
  "prompt_version": "forecast-v1",
  "requests": 200,
- "sha256": "8870ca82e3024a0d26236ff2b7a6928f51b62f98d83b0268cbe287de55650fe5",
+ "sha256": "fcfe1f192e71d6a1ca6f6dc2f2f988b55e720ee8f7a48d6b23edfbcdc7b2be12",
  "skipped_arm_unavailable": 0
 }

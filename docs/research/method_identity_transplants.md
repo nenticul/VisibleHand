@@ -1,5 +1,8 @@
 # Identity transplants: measuring a forecaster's memory instead of trying to hide from it
 
+**December review.** This is the original design. See [identification](identification.md) for updated diagnostics and assumptions. Time-varying country priors can mimic memory. The headline estimator remains an author decision.
+
+
 Code: `crisisbench/analysis/transplant.py`. Simulation check: `scripts/research/transplant_simulation.py`, with results in `docs/research/transplant_simulation.md`. Tests: `tests/crisisbench/test_transplant.py`.
 
 ## The problem

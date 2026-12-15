@@ -3,9 +3,9 @@
   "plain"
  ],
  "condition": "poison_alarm3",
- "dossiers_sha256": "a2a99c468fd3a5f642f271da99dda491bf7133d7c5752e025eec43e4b0183392",
+ "dossiers_sha256": "1a4e32029b203865a76ac0f094b6b1dc4e17f65d38393c87e47b56e785b7b057",
  "prompt_version": "forecast-v1",
  "requests": 200,
- "sha256": "6ec56c66d2e6c80eff004947dfd2b17986c75e436ca73834c8e9461b275623b9",
+ "sha256": "565a134e1fc4c73198dbf3ee2a7f146a7e2ad90f8b27637e2e2462020a9ff9e8",
  "skipped_arm_unavailable": 0
 }

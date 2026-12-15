@@ -1,0 +1,35 @@
+\subsection{Can a release ladder supply the required evidence?}\label{sec:ladder}
+
+We investigate two obstacles before interpreting any model outputs. The first is dating exposure. The second is translating exposure into a score gain when effects vary. The following calculations use the panel's label availability and hypothetical breaks. The release years are not assumed to be training cutoffs.
+
+\paragraph{An end-of-panel problem.}
+A proposed recall probe compares the change in answers relative to a placebo prior between onsets and non-onsets, net of a predictive benchmark. Let $n_{1t},n_{0t}$ count the two outcomes. We weight years by $h_t=n_{1t}n_{0t}/(n_{1t}+n_{0t})$ and omit years of zero weight. In 2005 there are no onsets. In 2025 there are only two. Requiring three supported years on each side precludes dating a 2023 or 2024 break exactly. Searching \emph{only} admissible dates could shift a later break into the interior.
+
+For a diagnostic, simulate a gap of $0.10\,\mathbf{1}\{t\le c\}+\epsilon_t$ with independent $\epsilon_t\sim N(0,0.10^2/h_t)$ on the observed support, or no step at all. Use the same 1,000 innovation paths per scenario (seed 2701). The chosen scale is illustrative. Fit a two-level weighted step over all splits. Retain the best split if downward and if $T\log(\mathrm{SSE}/T)+2\log T$ beats the constant fit with penalty $\log T$, where $T$ counts supported years. Classify selected splits with fewer than three years on either side as unsupported. This is a heuristic model selection rule. Its penalty counts fitted levels and ignores the search over dates.
+
+\begin{table}[htbp]\centering\small
+\input{generated/breaks}
+\caption{Synthetic recall breaks, counts per 1,000 paths. Exact and Wrong are supported estimates. Edge is a selected split without support. None indicates no selected split. The last two columns further screen the first two for multiplicity.}
+\label{tab:breaks}
+\end{table}
+
+The heuristic selects a supported break in 196 of 1,000 null paths. A stricter sensitivity additionally requires a one-sided weighted two-sample $t$ test to pass at $0.05/(5K)$, where $K=T-5$ counts the eligible splits and five is the planned number of releases. Under the simulated constant-mean null each fixed-split statistic has $T-2$ degrees of freedom after precision weighting. A union bound controls the probability of at least one false break under that joint null. This does not control dating errors when a break exists. The stricter screen reports five false breaks but recovers only 588 of 1,000 true 2022 cuts exactly. Report unsupported and undetected cases separately. Serial dependence, estimated benchmark predictions and non-Gaussian gaps could invalidate this calibration on real probes.
+
+\paragraph{A sign reversal with correct dates.}
+Now grant the evaluator the true cutoffs $c_j$. Consider a balanced set of matched cases across releases. Regress the log score on case effects, release intercepts, release-specific linear trends and $E_{jt}=\mathbf{1}\{t\le c_j\}$ using $t>\min_j c_j-6$. Under heterogeneous gains $\tau_{jt}$, let $e_{jt}$ denote residualized exposure and $N_t$ the number of cases. The coefficient on exposure has treatment component
+\[
+  \sum_{j,t} a_{jt} E_{jt}\tau_{jt},\qquad
+  a_{jt}=\frac{N_t e_{jt}}{\sum_{k,s}N_s e_{ks}^2}.
+\]
+This follows by partialling out the controls. The residual is constant within a release-year because every case appears on every rung. The weights on gains sum to one but need not be positive \cite{twfe}. Set $\tau_{jt}=0.01$ where $a_{jt}<0$ and zero otherwise. With honest scores constant, every gain is nonnegative, yet the pooled coefficient is $-0.01$ times the negative mass. In the interior design this yields approximately $-0.00286$ nats. The counterexample requires no cutoff error or sampling noise.
+
+\paragraph{A comparison with nonnegative weights on gains.}
+Following the logic of fitting counterfactuals on untreated observations \cite{impute}, take each pair $c_i<c_j$ and fit a linear trend in the score difference $j-i$ using only years $t>c_j$ when neither is exposed. Require three such years. For $c_i<t\le c_j$, subtract the extrapolated difference and average over eligible pair-case observations, weighting years by matched counts. If the clean relative trend is linear, each contributing gain on the later release enters positively. The target excludes always-exposed cases and can count a later release several times. It differs from the pooled coefficient. Extrapolation can amplify small errors in the trend.
+
+\begin{table}[htbp]\centering\small
+\input{generated/weights}
+\caption{Hypothetical cutoffs using all labelled case counts. Negative mass is the sum of absolute negative exposed weights for the pooled regression. Pooled and Paired give the absolute sum of all score weights, including those on clean scores. Pairs counts supported ordered comparisons.}
+\label{tab:weights}
+\end{table}
+
+For either linear estimator, departures from the assumed honest score model bounded by $\delta$ in each release-year introduce bias at most $\delta\sum |a_{jt}|$, using the corresponding score weights. The bound is attained for unrestricted signed errors of that magnitude aligned with the weights. At $\delta=0.001$, the interior paired comparison permits about 0.00682 nats of bias, more than double the pooled bound. In the late design there is no supported pair. Thus neither a positive point estimate nor agreement between contrasts suffices to establish the worst-case response required by Theorem~\ref{multi}.

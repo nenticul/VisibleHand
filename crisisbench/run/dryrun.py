@@ -84,34 +84,63 @@ def status_of(condition: str, out: dict, req: dict) -> str:
 
 
 def check_run(run_dir: Path, requests_dir: Path) -> dict:
-    from crisisbench.run.runner import base_id, load_requests, read_outputs
+    from crisisbench.run.runner import base_id, load_requests, read_outputs, select, canonical, sha256_bytes
     cond = run_dir.name
-    reqs = {r["id"]: r for r in load_requests(Path(requests_dir) / f"{cond}.jsonl")[0]}
+    rows, digest = load_requests(Path(requests_dir) / f"{cond}.jsonl")
+    reqs = {r["id"]: r for r in rows}
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     outs = read_outputs(run_dir)
-    statuses = Counter(status_of(cond, o, reqs[base_id(o["id"])]) for o in outs)
+    identity = manifest["identity"]
+    expected = select(rows, **identity.get("selection", {}))
+    hashes = {p.stem: sha256_bytes(p.read_bytes()) for p in (run_dir / "shards").glob("*.jsonl")}
+    complete = (manifest["complete"] and identity["requests_sha256"] == digest
+                and len(expected) == identity["n_requests"] and hashes == manifest["shards"]
+                and sha256_bytes(canonical(hashes).encode()) == manifest["sha256_shards"]
+                and [o["id"] for o in outs] == [r["id"] for r in expected])
+    statuses = Counter(status_of(cond, o, reqs[base_id(o["id"])]) for o in outs if base_id(o["id"]) in reqs)
     n = len(outs)
     fail = statuses["unparseable"] + statuses["truncated"]
     gen = np.array([o.get("gen_tokens", 0) for o in outs]) if outs else np.zeros(1)
     prompt = np.array([o.get("prompt_tokens", 0) for o in outs]) if outs else np.zeros(1)
-    return {"replies": n, "expected": manifest["identity"]["n_requests"], "complete": manifest["complete"],
+    return {"replies": n, "expected": len(expected), "complete": complete,
             "statuses": dict(statuses), "failure_share": fail / n if n else None,
             "hit_length_limit": sum(o.get("finish_reason") == "length" for o in outs) / n if n else None,
             "prompt_tokens_mean": float(prompt.mean()), "gen_tokens_mean": float(gen.mean()),
             "gen_tokens_p95": float(np.percentile(gen, 95)),
             "gen_tokens_per_second": manifest.get("gen_tokens_per_second"),
-            "passes": bool(manifest["complete"] and n and fail / n < MAX_FAILURE)}
+            "passes": bool(complete and n and fail / n < MAX_FAILURE)}
 
 
-def check(runs_root: Path = FOLDER / "runs", requests_dir: Path = FOLDER / "requests") -> dict:
+def check(runs_root: Path = FOLDER / "runs", requests_dir: Path = FOLDER / "requests",
+          *, require_plan: bool = False) -> dict:
     report = defaultdict(dict)
     for model_dir in sorted(p for p in Path(runs_root).iterdir() if p.is_dir()):
-        for run_dir in sorted(p for p in model_dir.iterdir() if (p / "manifest.json").exists()):
+        for run_dir in sorted(p for p in model_dir.iterdir() if (p / "manifest.json").exists() and "-smoke" not in p.name):
             report[model_dir.name][run_dir.name] = check_run(run_dir, requests_dir)
     report = dict(report)
+    missing = []
+    if require_plan:
+        from crisisbench.run.plan import steps_for
+        from crisisbench.run.runner import load_config, canonical, sha256_bytes
+        for name in ("qwen3-1.7b-think", "qwen3-1.7b-nothink"):
+            cfg = load_config(name)
+            for step in steps_for(cfg):
+                path = Path(runs_root) / name / step.condition / "manifest.json"
+                if step.condition not in report.get(name, {}):
+                    missing.append(f"{name}/{step.condition}")
+                    continue
+                m = json.loads(path.read_text(encoding="utf-8"))
+                ident = m["identity"]
+                sel = ident.get("selection", {})
+                if (m["backend"].get("backend") != "vllm" or ident.get("backend") != m["backend"]
+                        or ident["config_sha256"] != sha256_bytes(canonical(cfg).encode())
+                        or sel.get("samples", 1) != step.samples
+                        or (sel.get("sample_arms") or []) != sorted(step.sample_arms or [])
+                        or (sel.get("arms") or []) != sorted(step.arms or [])):
+                    report[name][step.condition]["passes"] = False
     summary = {"models": report,
-               "failing": sorted(f"{m}/{c}" for m, cs in report.items() for c, s in cs.items() if not s["passes"]),
-               "passes": all(s["passes"] for cs in report.values() for s in cs.values()) and bool(report)}
+               "failing": sorted(missing + [f"{m}/{c}" for m, cs in report.items() for c, s in cs.items() if not s["passes"]]),
+               "passes": not missing and all(s["passes"] for cs in report.values() for s in cs.values()) and bool(report)}
     (Path(runs_root) / "dryrun_report.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n",
                                                         encoding="utf-8", newline="\n")
     return summary
@@ -122,8 +151,8 @@ def table(summary: dict) -> str:
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
     for m, cs in summary["models"].items():
         for c, s in cs.items():
-            lines.append(f"| {m} | {c} | {s['replies']}/{s['expected']} | {s['failure_share']:.1%} | "
-                         f"{s['hit_length_limit']:.1%} | {s['prompt_tokens_mean']:,.0f} | "
+            lines.append(f"| {m} | {c} | {s['replies']}/{s['expected']} | {s['failure_share'] or 0:.1%} | "
+                         f"{s['hit_length_limit'] or 0:.1%} | {s['prompt_tokens_mean']:,.0f} | "
                          f"{s['gen_tokens_mean']:,.0f}, {s['gen_tokens_p95']:,.0f} | "
                          f"{s['gen_tokens_per_second'] or 0:,.0f} | {'yes' if s['passes'] else 'NO'} |")
     return "\n".join(lines)
@@ -140,6 +169,7 @@ if __name__ == "__main__":
         for k, v in m["files"].items():
             print(f"{k}: {v['requests']}")
     else:
-        s = check(a.runs)
+        s = check(a.runs, require_plan=True)
         print(table(s))
         print("PASS" if s["passes"] else f"FAIL: {', '.join(s['failing'])}")
+        raise SystemExit(0 if s["passes"] else 1)

@@ -1,0 +1,6 @@
+# Preserve byte hashes across Windows and Linux checkouts.
+data/crisisbench/labels.csv text eol=crlf
+data/crisisbench/dossiers/manifest.json text eol=lf
+crisisbench/run/models.yaml text eol=lf
+docs/research/ec27/inputs.json text eol=lf
+docs/research/ec27/Apptainer.def text eol=lf

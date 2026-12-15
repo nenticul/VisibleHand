@@ -26,7 +26,7 @@ python -m crisisbench.leakscreen --runs data/crisisbench/dryrun/runs/qwen3-1.7b-
 ## What it covers
 
 Six countries, one per region, each with several onsets: Argentina, Ukraine, Ghana, Sri Lanka, Egypt, Greece. Every
-request file is cut to their requests: 156 dossiers per forecast condition, 27 planted-article items, 41 vintage cases,
+request file is cut to their requests: 156 dossiers per forecast condition, 32 planted-article items, 41 vintage cases,
 1,560 self-identification samples, 1,008 likelihood probes. The thinking model runs the full plan (18 conditions), the
 non-thinking one the twin plan (10).
 
@@ -65,3 +65,10 @@ With the fake backend (which answers every probe in its expected form) both plan
 runs, every one complete and parsed, one weight load for the pair. Then the recall report (cutoffs, ρ for 156
 dossiers), the planted-article scoring (27 items) and the reply leak screen all ran on those outputs. The fake replies
 carry no memory, so no cutoff was found, as it should be.
+
+
+## December follow-up
+
+The CLI gate now requires both pinned dry-run configurations, all expected steps, vLLM provenance, request hashes, selections, reply IDs and shard integrity. A failure exits nonzero. Older outputs predate backend identity and require a fresh output directory. Simulation is an integration check only.
+
+A local Qwen3.5-2B pilot used the same six countries in 2005, 2015 and 2025, no reasoning mode, temperature zero, 320 output tokens. Of 18 per arm, 17 named tables, 3 masked tables and 0 identification answers parsed. Changing only the instruction to JSON-only yielded 18/18 for each. This is a prompt-format diagnostic on another model, with no scores. Reproduce using scripts/research/local_smoke.py with and without --json-only. Lab prompts are unchanged. Test any revision separately on the pinned pair before freezing.

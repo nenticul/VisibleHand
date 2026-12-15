@@ -1,0 +1,248 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\hypersetup{hypertexnames=false,colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\papertitle}{Certifying Forecasters That May Have Seen the Answer}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.15in}
+{\LARGE\bfseries \papertitle\par}
+\vspace{1em}
+{\large Identification, Incentives and Evidence from Sovereign Crisis Backtests\par}
+\ifdefined\submissionnumber\medskip Submission \submissionnumber\par\fi
+\vspace{2em}
+\begin{abstract}
+A forecaster's backtest score can be inflated by memory of the outcomes it is scored on. An evaluator can probe for memory by masking information such as country names, but masking also costs an honest forecaster accuracy, so a fall in the score is ambiguous. How much weight can a certificate put on the backtest while making every use of remembered outcomes unprofitable? The developer chooses how to spread its memory across channels after seeing the contract. We show that the sharp limiting weight is set by the longest distance a developer can travel through audit results that some honest system could also produce: the more honest systems differ in what masking costs them, the less credit the backtest can earn. Two linear programs compute the best combination of interventions, possibly with negative weights, and the developer's best evasion of it. Two interventions that are each useless alone can together support a positive weight. We solve a single audit with a known honest loss exactly at any sample size, and bound the value of several interventions at a fixed sample size. In 9,747 historical forecasts of six kinds of sovereign crisis, correcting the seven most favorable cases with hindsight reverses which of two forecasters wins; correcting cases at random takes 622 in expectation. In a controlled experiment that plants memory in known channels, the largest deterrent weight on the backtest approaches 19.63\% with unlimited audit data but stays below 1.48\% with 9,747 independent draws. A tree model held out of the design falls outside the range of honest behavior learned from logistic models, which voids the contract's guarantee for it. None of these exercises attributes memory to any deployed system.
+
+\end{abstract}
+\end{titlepage}
+
+\section{How much credit should a backtest earn?}
+
+Suppose a public buyer compares two systems that forecast sovereign distress. One model wins a historical contest by a small, precisely measured margin. Its developer can improve the score by retaining documents written after the forecast dates. A second contest on future events would remove this opportunity, but the buyer would wait years for a modest number of crises. What weight on historical performance is consistent with the developer choosing to remove the information?
+
+The practical difficulty is that the buyer cannot directly observe what a forecast would have been without memory. Consider replacing country names with codes. A model might lose its recollection of a particular default. It might also lose legitimate information about monetary institutions. An audit that responds to both effects risks penalizing an honest forecaster. Measuring the score gap on more cases estimates their sum more accurately without resolving this ambiguity.
+
+The developer's response is the crux. If an evaluator masks names, the developer may preserve a route to the same outcomes through distinctive macroeconomic histories. If the evaluator also masks the numbers, it may destroy much of the information an honest developer uses. A useful contract must cover every allocation of the historical advantage while limiting the expected penalty on every honest system. Even a very accurate contamination detector at one dose can leave some of those deviations profitable.
+
+\paragraph{Main result.}
+Imagine plotting one expected score loss per intervention. Honest systems occupy a set of points. A developer can move from one such point to another by retaining answers. At the second point the same audit data can arise from an honest developer. Each profitable step that the buyer wants to deter requires a higher expected fine there. Add those steps along the longest feasible direction and the buyer can exhaust its entire budget for penalizing honest systems. This gives an upper bound even with infinitely many observations.
+
+Theorem~\ref{multi} shows the bound is sharp. A separating hyperplane specifies a single weighted difference of audit scores, possibly assigning negative weights to interventions. A bounded fine on that difference suffices. For finite lists of types and channels, the buyer can compute the contrast and the developer's most difficult allocation using linear programs. Theorems~\ref{known} and~\ref{unknown} develop the scalar building blocks. Proposition~\ref{sandwich} bounds the finite value of the full vector experiment. These results concern a buyer seeking deterrence. A buyer seeking only low estimation error can rationally choose a different contract.
+
+\paragraph{Why the distinction matters.}
+In a historical panel of six kinds of sovereign crisis, how much hindsight it takes to overturn a comparison of two forecasters depends on who picks the cases. Seven corrections chosen for their effect suffice; corrections at random take 622 in expectation. We then add known amounts of hindsight to forecasts through two channels, one in the crisis history and one in the macroeconomic data. Omitting either block of inputs alone misses memory carried by the other channel, so neither supports any weight; observing both omissions does. A signed contrast of all the interventions looks better still, but its advantage disappears once the honest set is padded by a small allowance for misspecification. Both the sample budget and the set of honest systems matter for design.
+
+\subsection{Relation to prior work}
+
+\paragraph{Statistical contracts and robust incentives.}
+Bates et al.\ \cite{bates} design testing protocols facing strategic entry. Chugg, Ghosh and Ramdas \cite{adaptive} characterize null deterrence when the agent can stop adaptively. We fix sample size and participation. Our choice variable is how much historical score to reward when a deviation benefits the agent in direct proportion to its size. Saig et al.\ \cite{delegated,contracts} connect incentive constraints to hypothesis tests. Their multitask extension \cite{bundle} studies when to bundle binary effort tasks under payment constraints. Here different interventions measure the same latent deviation. The agent chooses a continuum of magnitudes and mixtures, and the evaluator protects a set of honest types. The binding constraint can arise through a \emph{sequence} of comparisons across these types, even when a single large deviation is easily detected.
+
+Carroll \cite{carroll} derives robust linear incentives under uncertainty about the agent's available actions. Here the action set is specified and the observation laws are uncertain. We use the bounded-mean transformation of Schlag \cite{schlag} and the geometric idea of affine detectors \cite{affine}. We give the economic price of ambiguity about the honest response and a finite test that maximizes the minimum increase in expected penalty per unit of gain. Chen, Zhang and Hardt \cite{leader} model competition among developers who optimize for a leaderboard. Our single developer responds to an absolute, linear certificate. A prize for winning would give a discontinuous payoff and require different incentive constraints. Truong et al.\ \cite{private} randomize which tasks are evaluated so that a developer trains for broad coverage, and show that leakage of the task set erodes this alignment over rounds. Their developer games what will be tested; ours games what has already happened.
+
+\paragraph{Forecasting and leakage.}
+Proper scoring elicits beliefs given a forecaster's information \cite{gneiting}. It leaves open when the information became available. Wu and Yang \cite{survey} distinguish availability, use and performance effects. Our incentive constraint concerns only profitable score gains. Later training can even hurt accuracy \cite{vintages}. Jacobs \cite{jacobs} studies detectability from predictions. Zhang and Stadie \cite{zhang} prove that a completed backtest, meaning forecasts, outcomes, a leakage-free covariate and the distance to the training cutoff, only bounds leakage inflation between zero and a sharp upper limit that more data cannot narrow. They then identify inflation with external controls and a discontinuity at the cutoff, show how recency confounds cutoff comparisons and study gains on surprising outcomes. Their claim-level approach \cite{claims} evaluates which statements drive forecasts. We start where their passive result ends. The evaluator may intervene on the inputs, but the honest response to each intervention is itself only partially known, and the developer chooses its memory after seeing the contract. We ask what weight is implementable rather than how large the inflation is.
+
+Engelberg et al.\ \cite{lookahead} compare anonymization with chronologically restricted models. Arunkumar et al.\ \cite{reading} show why a date-only prior can perform above chance even for a historical checkpoint. These findings motivate allowing a nonzero legitimate intervention effect. Xiao and Cheng \cite{reorder} find generally stable rankings under their measured contamination patterns. We instead compute which concentration of score changes would suffice for reversal in a rare-event panel. We compare allocation rules explicitly because a worst case alone says little about a typical ranking.
+
+\section{The certificate and the audit}
+
+Write $S(p,y)$ for a binary score, with higher values preferred. For a probability $q$ based on admissible evidence, consider a report $p=(1-\lambda)q+\lambda y$ on a remembered case, with $\lambda\in[0,1]$. Otherwise $p=q$. Write $\Sigma=\E S(q,Y)$ and $x=\E[S(p,Y)-S(q,Y)]$.
+
+\begin{proposition}
+For a proper binary score with finite payoffs on the report domain, movement toward the realized outcome weakly improves the score. For strictly proper scores the improvement is strict on changed reports. The joint law of a calibrated report and the outcome alone cannot generally identify $x$.
+\end{proposition}
+\begin{proof}
+For $u<v$ put $d_i=S(v,i)-S(u,i)$. Propriety gives $ud_1+(1-u)d_0\le0\le vd_1+(1-v)d_0$. Thus $d_1\ge d_0$, whence $d_0\le0\le d_1$, with strict signs under strict propriety. Apply this observation case by case. For nonidentification take a fair binary outcome. A report reveals the outcome with independent probability $r$ and otherwise equals $1/2$. This calibrated law arises both from legitimate advance revelation and from an initially uninformed forecaster with perfect recall on that fraction of cases. The two honest scores differ for a strictly proper rule. More generally, any calibrated law admits an honest signal equal to the report itself if advance signals are unrestricted.
+\end{proof}
+For log scores use interior probabilities or the limiting realized perfect score. Clipping can erase strict gains. Incorrect recollections need not improve scores. These observations motivate a model of profitable deviations, without requiring that every real intervention obey the convex pull.
+
+\paragraph{Timing and objective.}
+The evaluator publicly chooses $w\in[0,1]$ and a fine schedule $P f$ with $P>0$ and $0\le f\le1$. The developer chooses $x\in[0,M]$, $M>0$, before audit sampling. It values the certificate $wB+(1-w)F$ at rate $\beta>0$. Assume $\E B=\Sigma+x$ and $\E F=\Sigma$ for each action. No other payoff changes. The gain from deviating is
+\[
+  \beta w x-P(\E_x f-\E_0 f).
+\]
+Thus absent enforcement every positive weight induces $M$. Define the deterrence slope $s(f)$ as the infimum of $(\E_x f-\E_0 f)/x$ over $x>0$ and all admissible pairs of laws for a common honest type. The largest weight making zero a best reply is $\min\{1,Ps(f)/\beta\}$ for $s(f)\ge0$. Strictly below that weight the reply is unique. At equality we select the smaller best reply. An implementation requiring strict incentives can leave slack.
+
+\paragraph{What the audit must measure.}
+An observation $D$ is a paired score difference with $|D|\le L$. Assume $n$ independent draws from a common law with
+\begin{equation}\label{signal}
+  \E_{b,x}D=b+ax,\qquad 0<a\le1,\quad b\in[\ell,u],\quad -L<\ell\le u,\quad u+aM\le L.
+\end{equation}
+The honest gap $b$ is fixed for the developer across actions. The fraction $a$ exposed by the intervention is known. Laws may otherwise vary freely. Require $\E_{b,0}f\le\alpha$ for every admissible honest law, $0<\alpha<1$. One interpretation is a binary audit with fine $P$ imposed with probability $f$. An equivalent deterministic transfer charges the conditional expected fine. The budget limits the expected fraction charged to honest systems. Participation, risk aversion and costly data removal are outside this model.
+
+For example, let the intervention remove a fraction $1-r$ of the premium in expectation, while destroying honest information worth $b$. Then $a=1-r$. At the case level let $X$ be the gain and $R$ indicate recognition. The average removed gain is $(1-\E R)\E X-\operatorname{Cov}(R,X)$. A recognition rate alone therefore cannot establish exposure. A developer able to concentrate all small gains on recognized cases can make a positive weight impossible whenever the audit law is unchanged on such deviations. Equation~\eqref{signal} restricts this targeting. It is an assumption to validate independently.
+
+\section{A finite audit with known honest gap}
+
+For fixed $b$, put $p=(L+b)/(2L)$, $h=a/(2L)$ and $q=p+hM$. For $K$ binomial with parameters $n,t$, let
+\[
+ T_{k,r}(t)=\Pr_t(K>k)+r\Pr_t(K=k),\qquad 0\le k\le n,\quad 0\le r\le1 .
+\]
+\begin{theorem}\label{known}
+The largest worst-case slope with known $b$ equals
+\[
+ s_n=\max_{k,r:\,T_{k,r}(p)\le\alpha}
+ \min\left\{hT'_{k,r}(p),\,\frac{T_{k,r}(q)-T_{k,r}(p)}{M}\right\}.
+\]
+It suffices to evaluate at most three boundary randomizations per threshold.
+\end{theorem}
+\begin{proof}
+Restrict the adversary to observations supported on $\{-L,L\}$. Conditional on the count of positive observations their order is uniform under every action. Averaging $f$ over order thus leaves an arbitrary count test. For a given honest size the likelihood ratio against every $t>p$ increases in the count. Moving rejection mass from lower to higher counts at equal null cost improves power against every alternative simultaneously. Hence a randomized upper threshold is optimal in this restricted problem. The case $t=1$ follows by continuity.
+
+Conversely, independently round each real observation to $L$ with probability $(D+L)/(2L)$ and to $-L$ otherwise. The count is binomial with success probability $p+hx$ for every admissible law. The restricted upper bound is attained by this transformation and the count test. Integrating out rounding yields the same expected payment.
+
+For $1\le k<n$ the derivative of $T$ is
+\[
+ n\big[(1-r)\Pr\{\operatorname{Bin}(n-1,t)=k\}
+ +r\Pr\{\operatorname{Bin}(n-1,t)=k-1\}\big].
+\]
+Factoring $t^{k-1}(1-t)^{n-k-1}$ leaves a nonnegative affine function. The derivative is log-concave on the interior, hence unimodal. At $k=0,n$ it is monotone or zero. The average of a unimodal function over $[p,t]$ initially increases or decreases and cannot switch from decreasing to increasing. Indeed while the function rises it dominates its running average, and once below that average on the declining portion it stays below. The minimum average derivative is therefore at $p$ in the limit or at $q$. Multiplication by $h$ gives the formula. Finally both terms are affine in $r$. On the feasible interval their minimum is maximized at an endpoint or their intersection.
+\end{proof}
+
+A fixed-size test pays a false-alarm cost even at perfect detection. Specifically, a rule of size $\alpha$ has slope at most $(1-\alpha)/M$. Allowing a smaller size matters for strong audits. With $n=1$, $p=1/2$ and $\alpha\le1/2$, the best rule charges $2\alpha$ on a positive observation and zero otherwise. Its slope is $a\alpha/L$. This simple case also illustrates the price of wide score bounds.
+
+\section{When removing a name removes information}
+
+Write $H=u-\ell$. The evaluator knows the interval and does not observe the type. The same schedule applies to all types.
+\begin{theorem}\label{unknown}
+For every sample size the optimal robust slope is at most
+\[
+ s_\infty=a\min\left\{\frac{\alpha}{H},\frac{1}{H+aM}\right\},
+\]
+where the first term is infinite for $H=0$. This bound is attained in the limit as $n$ grows.
+\end{theorem}
+\begin{proof}
+Again consider the endpoint laws. Let $g(z)$ be their expected fine fraction at mean $z$. If a slope $s$ is guaranteed, then $g(b+ax)-g(b)\ge sx$ for all honest $b$ and all $x\in(0,M]$. Partition $[\ell,u]$ into steps of length at most $aM$. Each step compares a deviation by one type with the honest observation law of another. Summing yields $g(u)\ge g(\ell)+sH/a$. Since $g(\ell)\ge0$ and $g(u)\le\alpha$, this proves the first inequality. Add the deviation $M$ at $u$ and use $g(u+aM)\le1$ for the second.
+
+For attainability take $\delta>0$ and the rounded observations above. For their sample mean $Z$ charge
+\[
+ f(Z)=\clip_{[0,1]}\big(c(Z-\ell+\delta)\big),\quad
+ c=\min\left\{\frac{\alpha}{H+\delta+L/(2\sqrt n)},\frac{1}{H+aM+2\delta}\right\}.
+\]
+At an honest mean $b$, $\E(Z-b)_+=\E|Z-b|/2\le L/(2\sqrt n)$, so the size constraint holds. The ramp is linear throughout $[\ell-\delta,u+aM+\delta]$.
+
+Write $G(z)=\E_z f(Z)$ for rounded observations with mean $z$ and $\Delta=2L/n$. Differentiating the binomial polynomial and shifting one index gives
+\[
+ G'(z)=\E\left[\frac{f(V+\Delta)-f(V)}{\Delta}\right],
+ \qquad V=-L+\Delta J,\qquad J\sim\operatorname{Bin}(n-1,(z+L)/(2L)).
+\]
+The integrand is nonnegative and equals $c$ if both endpoints lie on the ramp. For $z\in[\ell,u+aM]$, both endpoint expectations lie within $\Delta$ of $z$. For $\delta>\Delta$ and $n>1$, Hoeffding's inequality bounds the probability of leaving the ramp by $2\exp[-(n-1)(\delta-\Delta)^2/(2L^2)]$. Thus the derivative is uniformly at least $c$ times one minus this error. Integrate over $[b,b+ax]$ and divide by $x$. Taking $\delta=L n^{-1/4}$ gives the asserted limit, including arbitrarily small deviations.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\small\input{generated/frontier}
+\caption{Largest asymptotically deterrent backtest weight. Black exposes all the premium and teal exposes half. Both start at 0.20. The vertical axis is the weight, with $P/\beta=0.01$, $M=0.05$ and $\alpha=0.05$.}
+\end{figure}
+
+For $H=0.01$ and $a=1/2$, a developer gaining 0.02 nats can mimic the highest honest type from the lowest honest type. At $P/\beta=0.01$ and $\alpha=0.05$, the ceiling is 0.025. Reducing the uncertainty in legitimate information loss has value even when additional audit draws have little value. If $b$ itself can shift adversarially with the action, the construction fails. An offset reduction of $ax$ can then hide small deviations completely.
+
+\paragraph{Independent draws.}
+Theorems~\ref{known} and~\ref{unknown} concern independent audit draws, for example sampling with replacement from fixed pairs of potential reports after the developer commits. Their mean relation must hold for that population. Sampling from a fixed historical panel does not turn repeated observations into fresh evidence about future years. The empirical comparisons below allow country and time dependence. No row count is used to claim an effective independent audit size.
+
+\begin{table}[ht]\centering\small
+\input{generated/contracts}
+\caption{Known honest gap of zero, $a=1$, same policy parameters as Figure 1. A paired log score clipped at probabilities 0.001 and 0.999 has $L=\log 999$. The table is a design calculation.}
+\end{table}
+
+\input{multiple}
+
+\section{What if the buyer only minimizes error?}
+
+Assume noise variances $v_B,v_F>0$ and covariance $c_0$ are action invariant, with $v_B+v_F>2c_0$. Under deterrence the optimal weight is the inverse-variance solution $(v_F-c_0)/(v_B+v_F-2c_0)$ projected onto the feasible interval. This follows by minimizing
+\[
+ R(w,x)=w^2(v_B+x^2)+(1-w)^2v_F+2w(1-w)c_0.
+\]
+Without deterrence, the optimum can exceed a fine-based ceiling. In the idealized test with false-alarm rate $\alpha$ and certain detection for every $x>0$, the developer chooses zero up to $d=P(1-\alpha)/(\beta M)$ and $M$ above it. For $0<d<1$ the optimum is the better of the clean minimizer on $[0,d]$ and the contaminated minimizer on $[d,1]$. Both are the corresponding quadratic vertices projected onto their intervals. If the second projects to $d$, the first dominates there because ties favor honesty.
+
+For example, take $v_B=0.00009651$, $v_F=0.00058178$, $c_0=0$, $M=0.05$, $\alpha=0.05$ and $P/\beta=0.005$. The clean optimum $0.095$ gives root mean squared error about $0.02185$. The contaminated optimum $0.183$ gives $0.02180$. The variances illustrate the scale of the panel below, using the two-way variance of the mean logit score and half the sample variance of yearly scores as a two-year proxy. The small reversal is a counterexample to a universal clean optimum, not a policy estimate.
+
+\section{A sovereign crisis application}
+
+\paragraph{Population.}
+We assemble 80 countries over 2000--2025. A legacy group contains 44 economies selected partly for crisis experience. The remaining 36 are the largest by 1999 GDP among other eligible economies, subject to income below \$9,266 per person, population at least one million and IMF membership. The 1999 snapshot may reflect subsequent revisions. We report the two groups separately.
+
+\begin{table}[ht]\centering\small
+\input{generated/types}
+\caption{Coverage and discrimination. The first two numeric columns cover 2000--2025. Test events and AUC use 2005--2025 after excluding the two years following an onset of the same type.}
+\end{table}
+
+For defaults we require a rise in market debt in default of at least US\$100 million and at least half the previous stock, retaining the first qualifying year in each five-year window \cite{boc}. IMF arrangements must be non-precautionary and follow a full year without qualifying lending. The currency rule requires depreciation of at least 30 percent accelerating by at least ten percentage points. Banking dates exclude borderline cases \cite{bank}. Only successful coups count \cite{coup}. The IMF history supplement resolves early predecessor spells \cite{imf,monitor}. War onset requires a year at war intensity after two years below that threshold \cite{ucdp}. Currency dating uses annual official averages, a five-year onset window, exclusions for rate unifications and one documented parallel-market exception for Lebanon. We leave 42 currency outcomes unobserved, which may disproportionately remove distressed economies. The resulting 12,438 labels contain 183 onsets.
+
+\paragraph{Backtest.}
+At each origin from 2005, fit ridge logistic regression and gradient-boosted trees to all earlier labelled years. Inputs include IMF World Economic Outlook vintage growth, inflation and external balances, governance, prior-year news and crisis history \cite{inputs}. Global type frequencies and country frequencies shrunk by five pseudo-observations toward the global rate form references. The forecast evaluation excludes two years after a same-type event, including events preceding 2005. Report mean log probability of the realized outcome after clipping. We weight within-type AUCs by onset counts. Standard errors for paired gains cluster by year and country with the intersection subtracted \cite{cgm}, floored at the country-year variance. With 21 evaluation years these are descriptive precision estimates.
+
+\begin{table}[ht]\centering\small
+\input{generated/scores}
+\caption{Historical forecasting performance. Gain relative to country history and its standard error are in nats per eligible cell. The final rows refit the logit after removing revised governance indicators (WGI), then also removing history features.}
+\end{table}
+
+The logit gains 0.00469 nats per cell overall, but only 0.00162 on the 36 rule-selected countries (4,376 cells, 59 events) versus 0.00718 on the legacy group (5,371 cells, 83 events). Tree performance is weaker by 0.00168 nats with paired standard error 0.00182. Governance values are revised, and the historical labels used in estimation may have been published later than the events. Removing governance and history features leaves a gain of 0.00286 with standard error 0.00184. These are retrospective comparisons. A claim of real-time performance would require release histories for training labels and inputs as well.
+
+\input{experiment}
+
+\section{What would identify exposure in language models?}
+
+We distinguish three questions. Can a model recall an event? Does that knowledge move the forecast? Does an intervention reliably remove the resulting advantage? Only the third can establish a positive lower bound on audit response. The following designs describe proposed evidence. No production language-model output enters the preceding tables.
+
+\paragraph{Matched information loss.}
+Compare identical jittered data tables, once with the true identity and calendar and once with both masked. Dropping additional text in only one arm would confound this comparison. Within a coverage stratum suppose the legitimate information loss is stable across eras and there is no memory after a known cutoff. Then the pre-minus-post difference in paired gaps estimates $ax$. Division by $1-r$ additionally needs the recognition restriction in Section 2. If legitimate pre-period loss is only known to lie in $[l,u]$, the population gap $d$ identifies $x$ in $[(d-u)/a,(d-l)/a]\cap[0,M]$ at a fixed positive exposure. An empty interval rejects the maintained restrictions. Report missing support explicitly.
+
+\paragraph{Falsification.}
+Holding evidence fixed while changing names tests identity dependence. Even randomized names can convey legitimate country-specific information that changes over time. A release ladder instead compares the same cases across releases under distinct cutoffs, controlling for release and case effects and release-specific trends. It requires common effects and no other release-specific discontinuities. It targets variation between cutoffs. Agreement among these designs is informative only under additional restrictions aligning their populations and channels. A test on an outcome that resolved after every checkpoint is a useful negative control for recency \cite{zhang}.
+
+\input{ladder}
+
+\subsection{From a diagnostic to a contract}
+The next experiment would compare matched models with and without added access to outcomes at several doses and salience levels. Reserve an architecture for a transfer check before estimating the honest set. Measure full response vectors jointly. A probe that recovers a country name does not measure a gain in score. A positive response at one large dose provides no lower bound for small strategic moves. If zero response remains feasible, report zero robust credit.
+
+\paragraph{Uncertainty about calibration.}
+Consider an external calibration exercise with $J$ preselected honest systems and $m$ independent bounded draws per system. Write $\hat b_j$ for their sample means. A union bound and Hoeffding's inequality give simultaneous coordinate coverage with probability at least $1-\delta$ using radius
+\[
+ r=L\sqrt{2\log(2dJ/\delta)/m}.
+\]
+No independence across coordinates or systems is required. If the population types are convex mixtures of those systems, the estimated hull plus this box covers $B$ on that event. Any contrast chosen using that covered set is then valid for the separate audit experiment, conditional on successful coverage and the assumed $V$. This is a high-probability statement over calibration. It makes no promise for a new type outside the hull. The tree check illustrates this second risk. An evaluator who has already measured an entire committed table does not need a sampling radius for that table's mean.
+
+\section{Conclusion}
+The value of a backtest depends on which profitable deviations an audit can distinguish from honest behavior. Two individually blind interventions can be useful together. A single joint omission can still be preferable when the sample budget is limited. The historical ranking and the controlled experiment expose different vulnerabilities. Targeting a handful of surprising outcomes can change a comparison, and optimizing a contract on too narrow a family can invalidate its protection for honest systems. A buyer should state the assumptions it can defend about both sets before choosing a weight.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{gneiting} T. Gneiting and A. Raftery. Strictly proper scoring rules, prediction, and estimation. JASA, 2007.
+\bibitem{jacobs} L. A. Jacobs. A prior-free blind detection of information leakage from model predictions. \href{https://arxiv.org/abs/2606.11267}{arXiv:2606.11267}, 2026.
+\bibitem{zhang} Z. Zhang and B. C. Stadie. Temporal leakage in LLM backtesting: Measurement, validation, and adjusted scores. \href{https://arxiv.org/abs/2608.02985}{TMLR}, 2026.
+\bibitem{reading} Arunkumar V, Gangadharan G. R. and S. Senthilkumar. Reading or remembering? Measuring temporal contamination in language models. \href{https://arxiv.org/abs/2611.21554}{arXiv:2611.21554}, 2026.
+\bibitem{leader} Y. Chen, G. Zhang and M. Hardt. Leaderboard incentives: Model rankings under strategic post-training. \href{https://proceedings.mlr.press/v306/chen26gf.html}{ICML}, 2026.
+\bibitem{delegated} E. Saig, I. Talgam-Cohen and N. Rosenfeld. \href{https://arxiv.org/abs/2306.11475}{Delegated classification}. NeurIPS, 2023.
+\bibitem{contracts} E. Saig, O. Einav and I. Talgam-Cohen. \href{https://arxiv.org/abs/2406.11118}{Incentivizing quality text generation via statistical contracts}. NeurIPS, 2024.
+\bibitem{schlag} K. H. Schlag. \href{https://homepage.univie.ac.at/karl.schlag/research/statistics/exacthypothesistesting8.pdf}{Exact hypothesis testing without assumptions}. Working paper, 2013, Section 3.3.5.
+\bibitem{bates} S. Bates, M. I. Jordan, M. Sklar and J. A. Soloff. \href{https://arxiv.org/abs/2205.06812}{Principal-agent hypothesis testing}. Revised 2024.
+\bibitem{adaptive} B. Chugg, A. Ghosh and A. Ramdas. \href{https://arxiv.org/abs/2610.38872}{Principal-agent hypothesis testing under adaptive experimentation}. Preprint, 2026.
+\bibitem{bundle} E. Saig, I. Talgam-Cohen and Y. Tolkowsky. \href{https://arxiv.org/abs/2612.06008}{Multitask contracts: Realizing the value of bundling}. Preprint, 2026.
+\bibitem{private} S. Truong, S. Wang, N. Haber and S. Koyejo. \href{https://neurips.cc/virtual/2026/poster/139431}{Strategic evaluation: Incentivizing AI capability coverage with private benchmarks}. NeurIPS, 2026.
+\bibitem{carroll} G. Carroll. \href{https://doi.org/10.1257/aer.20131159}{Robustness and linear contracts}. American Economic Review 105(2), 536--563, 2015.
+\bibitem{affine} A. Juditsky and A. Nemirovski. \href{https://doi.org/10.1214/16-EJS1170}{Hypothesis testing via affine detectors}. Electronic Journal of Statistics, 2016.
+\bibitem{survey} Y. Wu and Y. Yang. \href{https://arxiv.org/abs/2612.13003}{Look-ahead bias and point-in-time modeling in LLM-based financial forecasting: A survey}. Preprint, 2026.
+\bibitem{vintages} H. Chen, L. Chen, Y. Chen, D. Huang and B. Zhang. \href{https://arxiv.org/abs/2609.20554}{Does training on future data pay? Look-ahead bias in forecasting with pretrained models}. Preprint, 2026.
+\bibitem{claims} Z. Zhang and B. Stadie. \href{https://aclanthology.org/2026.findings-emnlp.1690/}{All leaks count, some count more: Interpretable temporal contamination detection and mitigation in LLM backtesting}. Findings of EMNLP, 2026.
+\bibitem{lookahead} J. Engelberg et al. \href{https://arxiv.org/abs/2612.05165}{Lookahead bias in large language models: Measurement and mitigation}. Preprint, 2026.
+\bibitem{reorder} X. Xiao and Y. Cheng. \href{https://arxiv.org/abs/2609.02899}{Contamination inflates scores but rarely reorders large language model leaderboards}. Preprint, 2026.
+\bibitem{rewards} B. Turtel et al. \href{https://arxiv.org/abs/2608.28482}{How proper scoring rules shape LLM forecasting}. Preprint, 2026.
+\bibitem{twfe} C. de Chaisemartin and X. D'Haultf{\oe}uille. \href{https://doi.org/10.1257/aer.20181169}{Two-way fixed effects estimators with heterogeneous treatment effects}. American Economic Review, 2020.
+\bibitem{impute} K. Borusyak, X. Jaravel and J. Spiess. \href{https://doi.org/10.1093/restud/rdae007}{Revisiting event-study designs: Robust and efficient estimation}. Review of Economic Studies, 2024.
+\bibitem{imf} IMF. Precautionary arrangements: Purposes and performance. 2006, Table A1. Monitoring of Fund Arrangements, arrangements export.
+\bibitem{monitor} IMF Monitor. \href{https://imfmonitor.org/programs/}{Programs}, arrangement data as of 30 September 2026.
+\bibitem{ucdp} UCDP/PRIO. \href{https://ucdp.uu.se/downloads/}{Armed Conflict Dataset}, version 26.1, 2026.
+\bibitem{cgm} A. Cameron, J. Gelbach and D. Miller. Robust inference with multiway clustering. Journal of Business \& Economic Statistics, 2011.
+\bibitem{bank} L. Laeven and F. Valencia. \href{https://www.imf.org/en/publications/wp/issues/2026/05/14/systemic-banking-crises-database-1970-2025-576036}{Systemic Banking Crises Database: 1970--2025}. IMF WP/26/94, Table A1, 2026.
+\bibitem{boc} Bank of Canada and Bank of England. Sovereign Default Database, 2026 edition. Data for 2025 are preliminary.
+\bibitem{coup} J. Powell and C. Thyne. \href{https://jonathanmpowell.com/coups}{Global instances of coups}. Event file dated 29 August 2026.
+\bibitem{inputs} IMF, Historical World Economic Outlook Forecasts Database. World Bank, Worldwide Governance Indicators and World Development Indicators, PA.NUS.FCRF. GDELT, monthly event aggregates.
+\end{thebibliography}
+\end{document}

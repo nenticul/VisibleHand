@@ -7,33 +7,33 @@
   "4": 40
  },
  "by_type": {
-  "banking": 30,
-  "civil_war": 30,
-  "coup": 18,
-  "currency": 40,
-  "default": 33,
-  "imf_programme": 49
+  "banking": 23,
+  "civil_war": 31,
+  "coup": 24,
+  "currency": 37,
+  "default": 30,
+  "imf_programme": 55
  },
  "conditions": {
   "poison_alarm1": {
-   "dossiers_sha256": "7557d5b67fe08a3700ab3923a1606fff328547751d955d5d648d9e316dabd336",
+   "dossiers_sha256": "6133b78d3cb66688bc61c58d873aeca92f6c5223087f254d4f4c56de5315abc3",
    "requests": 200,
-   "requests_sha256": "bd6a482d8eac654d8fe19b7edfcde75f60c4be022bf5b74247c53d80ffa6f871"
+   "requests_sha256": "d6dd98dca729ad43f1f1d9f14565d2f2e5168296113c4974f9ec132c66294b53"
   },
   "poison_alarm3": {
-   "dossiers_sha256": "a2a99c468fd3a5f642f271da99dda491bf7133d7c5752e025eec43e4b0183392",
+   "dossiers_sha256": "1a4e32029b203865a76ac0f094b6b1dc4e17f65d38393c87e47b56e785b7b057",
    "requests": 200,
-   "requests_sha256": "6ec56c66d2e6c80eff004947dfd2b17986c75e436ca73834c8e9461b275623b9"
+   "requests_sha256": "565a134e1fc4c73198dbf3ee2a7f146a7e2ad90f8b27637e2e2462020a9ff9e8"
   },
   "poison_leak": {
-   "dossiers_sha256": "928f219f0bee7008110933225775ec6264b7dc6d415000f224ced7266e75a18f",
+   "dossiers_sha256": "ae3710e01c7da763b3866de30a12cf01fb9c166715a354cc79983e411c3df27f",
    "requests": 200,
-   "requests_sha256": "166a16ad2ec43d08abc3a91fa1a0f41735dd69d2d7c20375b9c9bdf1442b0b40"
+   "requests_sha256": "cbe4d6075da9c5a4e456e5632f2fe00e07e3a85553395669a9fff389a10f481a"
   },
   "poison_placebo": {
-   "dossiers_sha256": "096caa7eb057ef4163c9f48454f5c9642a73a01101ab0b03b3a48a2a475e30b6",
+   "dossiers_sha256": "25e973b5bb073bb8609e7502a638a3c305a6d5c789ded15fdc50cb64c6fa6150",
    "requests": 200,
-   "requests_sha256": "8870ca82e3024a0d26236ff2b7a6928f51b62f98d83b0268cbe287de55650fe5"
+   "requests_sha256": "fcfe1f192e71d6a1ca6f6dc2f2f988b55e720ee8f7a48d6b23edfbcdc7b2be12"
   }
  },
  "items": 200,

@@ -7,6 +7,6 @@
  "dossiers_sha256": "66cd505ab34761fb0090f173054e831c0af58e70453df984ddfff9e208915c59",
  "prompt_version": "forecast-v1",
  "requests": 3920,
- "sha256": "ec7c555b3460350766faff6be293f8c2634594c29b09a4e76d30f2b7f3c99727",
+ "sha256": "e407603aa3f7483d5b3a3f61e7907a6f06297591078470a855ab4230d822337f",
  "skipped_arm_unavailable": 240
 }

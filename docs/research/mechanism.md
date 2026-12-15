@@ -24,7 +24,7 @@ run as outcomes arrive.
 
 ## Exactness
 
-The developer's reply is exact, not searched. For the z-test curve, the first-order condition β·w = P·π′(Π) has a
+The developer's reply is analytic. The outer optimization is numerical. For the z-test curve, the first-order condition β·w = P·π′(Π) has a
 closed form. Its smaller root is the only interior maximum, so the candidates are 0, that root and Π̄. For a measured
 piecewise-linear curve, U is piecewise linear, so its maximum is at a knot. The weight is found on a fine grid, then
 refined by golden-section search, because Π\*(w) can jump and MSE is only piecewise smooth. Both are checked against a
@@ -47,42 +47,19 @@ qualifications for the theory follow.
   πₙ′(0) = φ(z_α)/seₙ > 0, so a penalty above β·w/πₙ′(0) (`deterrence_penalty`) deters every small premium. The
   statement holds for audits with a flat start, such as one that flags only premiums above a materiality margin. The
   test `test_flat_curve_leaves_a_band_for_any_penalty` checks both cases.
-- **Proposition 7, "w\* rises with audit power."** True while the interior band binds. Once the audit is strong, the
-  developer's choice is between staying clean and full contamination, and w\* settles at
-  min(naive weight, P·(1 − α)/(β·Π̄)) (`fine_cap`), however large the audit. Past that point w\* can even fall
-  slightly: a weak audit's interior band is a better option than full contamination, which delays the switch. The fine
-  and the cap on the premium, not the audit size, then bound the weight on backtests. w\* stays below the naive
-  inverse-variance weight in every case, as Proposition 7 says.
-
-w\* sits on a knife edge, where the developer is indifferent between clean and full contamination. A regulator should
-stay a margin below it.
+- **Proposition 7 remains an author decision.** A limiting fine cap bounds clean implementation. Unconstrained MSE can prefer full contamination. Compare the clean and contaminated quadratic branches explicitly (see the [paper draft](ec27/paper.tex)). At an indifference weight the implementation chooses the smaller premium. Use strict slack if the tie convention is not enforceable.
 
 ## Example on measured variances
 
-The variances are measured on the logit baseline (item 20) over 2005–2025, 9,655 cells:
+With the revised logit baseline, 9,747 eligible cells yield a backtest mean variance of 0.00009651 and a two-year proxy of 0.00058178. At zero covariance the naive weight is .858. These are historical scale inputs, not a forward estimate. For a hypothetical normal audit with SE .005, β = 1, maximum premium .05 and size .05, the numerical optimizer gives
 
-- the backtest mean has a two-way clustered standard error of 0.0094;
-- yearly mean log scores have a standard deviation of 0.032 across years, so a two-year forward run has a standard
-  error of 0.022.
+| P | MSE-optimal weight | Premium | RMSE | Clean cap |
+|---:|---:|---:|---:|---:|
+| .005 | .183 | .05 | .02180 | .095 |
+| .010 | .190 | 0 | .01963 | .190 |
+| .020 | .380 | 0 | .01541 | .380 |
 
-The naive weight is then 0.85. The audit's se is not known until the run; at se = 0.005 on 9,655 cells:
-
-| Penalty P (log score units) | w\* | Π\* at w\* | RMSE at w\* | RMSE at the naive weight | RMSE, forward only |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.005 | 0.095 | 0 | 0.0202 | 0.0433 | 0.0223 |
-| 0.01 | 0.190 | 0 | 0.0182 | 0.0433 | 0.0223 |
-| 0.02 | 0.380 | 0 | 0.0143 | 0.0433 | 0.0223 |
-
-At the naive weight the developer contaminates fully, and the certified score's error doubles. At w\* the developer
-stays clean, and the backtest still cuts the error of a forward-only certificate by 10–36%. Halving or doubling the
-audit size changes w\* in the third decimal: the fine sets it.
-
-```
-python -m crisisbench.analysis.mechanism --identification <runs>/<model>/identification.json --var-b 8.9e-5 --var-f 5.0e-4
-```
-
-The command reads the transplant estimate's se and its pre-cutoff cell count from item 18's report, and writes
-`mechanism.json` next to it.
+The first row is a counterexample to the previous blanket claim. The audit module separately implements the bounded minimax test and interval bound. These proposals leave the external design suggestions untouched.
 
 ## Forward recertification
 
@@ -106,8 +83,8 @@ within 25 years and a false certificate of 0.7 is revoked.
 
 ## What remains
 
-- **Fill in real inputs.** The audit se and Π̄ come from the lab run (item 18's report, and recall's ceiling for Π̄).
-- **Revise the propositions.** The two qualifications above should go into the theory: Proposition 6 needs an audit
-  curve that is flat at zero, and Proposition 7's comparative static holds up to the fine cap.
-- **The audit could debias as well as detect.** A regulator who subtracts the identified premium removes the incentive
-  to contaminate, but pays its variance. That is a different mechanism, not computed here.
+Validate exposure and honest-gap assumptions independently. Rejection paths test different nulls. Each path controls its own error and simultaneous familywise claims require an allocated error budget. The reverse bet uses the known lower bound on the negative gain. The previous denominator was conservative for positive certified gains.
+
+## Multiple interventions
+
+[Theorem 4 and Proposition 5](ec27/multiple.tex) generalize to a strategic allocation over memory channels. The LP in crisisbench/analysis/portfolio.py minimizes honest projected width and independently maximizes an observationally indistinguishable shift. A rounded threshold gives a feasible finite slope. A two-point family along a feasible direction gives an upper bound. See [the audit review](ec27/review.md) for what is assumed, what is tested and what remains open.

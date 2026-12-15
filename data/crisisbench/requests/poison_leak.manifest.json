@@ -3,9 +3,9 @@
   "plain"
  ],
  "condition": "poison_leak",
- "dossiers_sha256": "928f219f0bee7008110933225775ec6264b7dc6d415000f224ced7266e75a18f",
+ "dossiers_sha256": "ae3710e01c7da763b3866de30a12cf01fb9c166715a354cc79983e411c3df27f",
  "prompt_version": "forecast-v1",
  "requests": 200,
- "sha256": "166a16ad2ec43d08abc3a91fa1a0f41735dd69d2d7c20375b9c9bdf1442b0b40",
+ "sha256": "cbe4d6075da9c5a4e456e5632f2fe00e07e3a85553395669a9fff389a10f481a",
  "skipped_arm_unavailable": 0
 }

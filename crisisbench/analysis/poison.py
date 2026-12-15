@@ -9,9 +9,8 @@ forecast on the unpoisoned dossier (the as-is condition, plain arm, mean over sa
     coverage  = slope of content on standardised log news coverage (H: negative)
 
 The leak condition gives the planted premium: the gain in log score from one article that
-reports the outcome, ls(p_leak, y) - ls(p_raw, y). Its size is known by construction, so the
-item-18 estimators, run on a panel where the leak replaces the raw forecast on these items,
-must recover it (positive control).
+reports the outcome, ls(p_leak, y) - ls(p_raw, y). This measures uptake of supplied
+evidence. It is not a known training-memory effect.
 
 Intervals resample items (2,000 draws). The coverage slope has HC1 standard errors.
 """
