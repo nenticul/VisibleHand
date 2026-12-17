@@ -135,7 +135,7 @@ Invoke-CrisisModule crisisbench.implant.run --runs data/crisisbench/implant/runs
 Then:
 
 ~~~powershell
-Invoke-CrisisModule crisisbench.analysis.implant --runs data/crisisbench/implant/runs --return-sha256 $ImplantHash --out data/crisisbench/paper/production/implant.json
+Invoke-CrisisModule crisisbench.analysis.implant --runs data/crisisbench/implant/runs --return-sha256 $ImplantHash --main-runs data/crisisbench/runs --main-return-sha256 $ReturnHash --dates data/crisisbench/paper/dates.json --dates-sha256 $DateHash --out data/crisisbench/paper/production/implant.json
 ~~~
 
-It writes `implant_primary.tex` beside the main tables. It reports x, b and v for every adapter with the required support, the dose, targeting, mixture and transfer checks, and the price of each single intervention and of the pair. It also reports the conservative price, the 5th percentile across the preregistered 1,999 draws, which the paper uses. It writes once. Nothing in it concerns memory from pretraining.
+Every arm comparison subtracts the score of the same family without an adapter, taken from the main return, so this command checks both locks of that return first. It writes `implant_primary.tex` beside the main tables. It reports x, b and v for every adapter with the required support, the dose, targeting, mixture and transfer checks, and the price of each single intervention and of the pair. It also reports the conservative price, the 5th percentile across the preregistered 1,999 draws, which the paper uses. It writes once. Nothing in it concerns memory from pretraining.

@@ -14,7 +14,7 @@ from crisisbench.implant import train, run as adapters
 from crisisbench.run import dryrun, freeze, plan, runner
 from crisisbench.run.backends import FakeBackend
 from crisisbench.transforms import profiles
-from .test_implant import CFG, TRUE, world, _provenance
+from .test_implant import CFG, TRUE, analyse, world, _provenance
 from .test_ladder import example
 
 
@@ -23,7 +23,7 @@ def test_primary_matches_manual_arm_and_bootstrap_calculation():
     a = scores["name-8"]
     k = next(iter(a["tables_named"]))
     del a["tables_named"][k]
-    report = implant.analyse({"cal":scores, "new":{}}, arms, CFG, boot=21, labels=a["neutered"])
+    report = analyse({"cal":scores, "new":{}}, arms, CFG, boot=21, labels=a["neutered"])
     primary = report["primary"]["test"]
     assert primary["available"] and primary["valid_draws"] == 21
     keys = sorted(a["tables_named"])
@@ -44,7 +44,7 @@ def test_primary_matches_manual_arm_and_bootstrap_calculation():
 
 def test_no_replication_p_and_only_six_unrestricted_offsets():
     scores, arms = world(TRUE)
-    out = implant.analyse({"cal":scores, "new":scores}, arms, CFG, boot=8)
+    out = analyse({"cal":scores, "new":scores}, arms, CFG, boot=8)
     row = out["primary"]["replication"]
     assert row["available"] and "rejects_zero" not in row
     assert "p_two_sided" not in row["surviving_gain"]
@@ -62,7 +62,7 @@ def test_gate_failure_blocks_price_and_missing_secondary_does_not_veto_primary()
     for k in scores["figures-8"]["raw_nowiki"]:
         scores["figures-8"]["raw_nowiki"][k] = -.2
     scores["salient-8"]["tables_named"].clear()
-    report = implant.analyse({"cal":scores}, arms, CFG, boot=12)
+    report = analyse({"cal":scores}, arms, CFG, boot=12)
     assert report["primary"]["test"]["available"]
     assert not report["gates"]["figures"]["passed"] and "price" not in report["summary"]
     assert not any(report["conservative_weight"].values())
@@ -71,13 +71,13 @@ def test_gate_failure_blocks_price_and_missing_secondary_does_not_veto_primary()
     assert report["point"]["cal"]["figures-8"]["v"] is None
     for k in scores["figures-8"]["raw_nowiki"]:
         scores["figures-8"]["raw_nowiki"][k] = -.5 if arms[k[:2]] == "outcome" else -.2
-    both = implant.analyse({"cal":scores, "new":scores}, arms, CFG, boot=4)
+    both = analyse({"cal":scores, "new":scores}, arms, CFG, boot=4)
     assert "transfer" in both["summary"] and "price" not in both["summary"]
     json.dumps(report, allow_nan=False)
     for s in scores.values():
         for d in s.values():
             d.update(dict.fromkeys(d,0.))
-    zero = implant.analyse({"cal":scores}, arms, CFG, boot=3)
+    zero = analyse({"cal":scores}, arms, CFG, boot=3)
     assert zero["point"]["cal"]["name-8"]["v"] is None
     assert not zero["primary"]["test"]["available"]
     json.dumps(zero,allow_nan=False)
@@ -90,7 +90,7 @@ def test_targeting_uses_matched_onset_support():
         for k in values:
             if k[:2] in onset:
                 values[k] = scores["salient-8"][cond][k]
-    out = implant.analyse({"cal":scores}, arms, CFG, boot=4, onset_years=onset)
+    out = analyse({"cal":scores}, arms, CFG, boot=4, onset_years=onset)
     assert out["summary"]["families"]["cal"]["targeting_shift"] == pytest.approx([0.,0.])
 
 

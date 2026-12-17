@@ -2,7 +2,7 @@
 
 **Why.** The paper's theory prices an audit with three objects: the honest offsets B (what masking costs a forecaster with no memory), the channel responses V (how much of a memory gain each intervention removes) and the gain x. Its audit model is that the mean audit gap is b + x v. The tabular controlled experiment imposes these by construction. The language-model designs (twins, masked dossiers, transplants, the ladder) estimate premiums, but they never observe a known dose of memory through a known channel. So they cannot check the audit model, and the channel-response sets they suggest rest on recognition assumptions (proof check, question 7). The randomized assignment supplies arm contrasts with which to assess these assumptions.
 
-**Primary test.** The preregistration's single primary comparison comes from this experiment: in the calibration family, the name channel at dose 8, the outcome-minus-placebo score in `neutered`. The training documents contain no figures. A surviving gap is consistent with exact recognition, broader patterns learned across cases or chance imbalance. Two-sided test of zero at 5%, gated on the implant's own gain (`crisisbench.analysis.implant.primary`). The held-out family is a replication.
+**Primary test.** The preregistration's single primary comparison comes from this experiment: in the calibration family, the name channel at dose 8, the outcome-minus-placebo difference in `neutered`, after subtracting the original model's score on each cell. The training documents contain no figures. A surviving gap is consistent with exact recognition, broader patterns learned across cases or chance imbalance. Two-sided test of zero at 5%, gated on the implant's own gain (`crisisbench.analysis.implant.primary`). The held-out family is a replication.
 
 **Design.** Code: `crisisbench/implant/` and `crisisbench/analysis/implant.py`. Configuration: `crisisbench/implant/implant.yaml`.
 
@@ -25,12 +25,14 @@
 
 By design, intervention 1 misses the name channel and intervention 2 misses the figures channel. Whether the models behave this way is measured, not assumed.
 
-**Estimands.** For adapter a and intervention j, with audit gap d_j(k) = s_before(k) − s_after(k) in clipped log score:
-- x = mean outcome − mean placebo score in `raw_nowiki`;
-- b_j = mean placebo d_j;
-- v_j = (mean outcome d_j − mean placebo d_j) / x.
+**Estimands.** For adapter a and intervention j, let s_c(k) be the adapter's clipped log score on cell k in condition c, r_c(k) the score of the same family without an adapter, and d_j(k) = s_before(k) − s_after(k). Write D_c = mean outcome (s_c − r_c) − mean placebo (s_c − r_c). Then:
+- x = D in `raw_nowiki`, and the surviving gain is D in `neutered`;
+- b_j = mean placebo d_j, the adapter's own offset;
+- v_j = (D_before − D_after) / x.
 
-Each contrast uses labelled cells on the intersection of valid plain forecasts across all three formats. Assignment balances pretraining exposure in expectation. Each adapter is trained on both arms, so spillovers and differences in baseline difficulty can affect the realized comparison. The placebo offset is a proxy for honest information loss. Resampling countries and years holds training fixed. The resulting intervals are approximate.
+The subtraction removes the difficulty both models share, which otherwise dominates the noise. The original model never saw the assignment, so the target is unchanged. It helps while the adapter's forecasts still resemble the original's. If training made them unrelated, the simulation shows little gain and a small loss ([audit](ec27/sonic_audit.md#revision-of-the-primary-17-december)). The contrast without the subtraction is reported beside it.
+
+Each contrast uses labelled cells with valid plain forecasts from both models across all three formats. Assignment balances pretraining exposure in expectation. Each adapter is trained on both arms, so spillovers and differences in baseline difficulty can affect the realized comparison. The placebo offset is a proxy for honest information loss. Resampling countries and years holds training fixed. The resulting intervals are approximate.
 
 **Checks.** Each is reported with the preregistered resampling: 1,999 country-and-year draws, seed 18, with every quantity recomputed on the same draws.
 - **Dose:** v at dose 8 minus v at dose 1. The audit model requires v to be independent of x.
@@ -48,6 +50,6 @@ Each contrast uses labelled cells on the intersection of valid plain forecasts a
 - the held-out family needs large padding: calibration does not transfer;
 - the gain x at dose 8 is not positive: the implant failed, and nothing is priced.
 
-**Compute.** About 10 million training tokens per family, and about 72 million prompt tokens of evaluation per family (8 adapters × 3 conditions × 2,080 prompts of 1,200–2,000 tokens). Roughly 8–12 GPU-hours on H100-class hardware for both families. The base models' runs on the same conditions already come from the main run.
+**Compute.** About 10 million training tokens per family, and about 72 million prompt tokens of evaluation per family (8 adapters × 3 conditions × 2,080 prompts of 1,200–2,000 tokens). Roughly 8–12 GPU-hours on H100-class hardware for both families. The original models' runs on the same conditions, which every contrast subtracts, already come from the main run.
 
 **Safety.** Offline only. The documents are true historical statements built from our own labels and public IMF figures. Corpora quote IMF figures and stay out of git (`data/crisisbench/implant/corpus/`), as do the adapters. Only the assignment and manifests are committed. Nothing trained here is published.

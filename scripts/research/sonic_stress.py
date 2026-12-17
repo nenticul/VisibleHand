@@ -10,7 +10,8 @@ from crisisbench.implant import design
 
 
 def primary(labels, trials=500, draws=1999):
-    """Fixed potential log scores under randomly permuted within-year assignment.
+    """The unadjusted contrast, as registered until 17 December (see `adjusted`).
+    Fixed potential log scores under randomly permuted within-year assignment.
     Use the country reference to retain the observed rare-event tail. Compare
     the registered interval with the actual randomization dispersion.
     """
@@ -75,6 +76,76 @@ def primary(labels, trials=500, draws=1999):
     return result
 
 
+def adjusted(labels, trials=500, draws=1999, seed=20261218):
+    """The registered primary, which subtracts the original model's score, beside the unadjusted
+    contrast it replaced and a regression-adjusted one. Both models start from the country reference.
+    On the logit scale every cell has a skill common to both models (SD 0.7), every reply its own
+    noise, and training moves country-years unevenly. "own" forecasts keep 30% of the reference and
+    add an independent component, so the original model says little about the adapter.
+    Outcome cells move `fraction` of the way to log(.999), and `survives` of that under masking."""
+    refs = scoring.references(labels)["country"]
+    cells = design.frame(labels, 2005, 2025)
+    index = {k:i for i,k in enumerate(cells)}
+    keys = sorted(k for k in labels if k[:2] in index)
+    unit = np.array([index[k[:2]] for k in keys])
+    event = np.array([labels[k] for k in keys]) == 1
+    p = np.clip([refs[k] for k in keys], .001, .999)
+    logit = np.log(p/(1-p))
+    n, m = len(cells), len(keys)
+    cs, ys = zip(*cells)
+    year = np.array(ys)
+    weights = np.vstack([np.ones(n), [[f(k) for k in cells] for f in
+                                      identification.pigeonhole(cs, ys, draws, 18)]])
+
+    def score(x):
+        q = np.clip(1/(1+np.exp(-x)), .001, .999)
+        return np.log(np.where(event, q, 1-q))
+
+    def contrast(sums, method):
+        fit = []
+        centre = (sums[0][2]+sums[1][2])/(sums[0][0]+sums[1][0])
+        for total, a, b, bb, ab in sums:
+            a, b, bb, ab = a/total, b/total, bb/total, ab/total
+            slope = {"unadjusted":0., "subtracted":1.}.get(method)
+            if slope is None:
+                slope = (ab-a*b)/(bb-b*b)
+            fit.append(a - slope*(b-centre))
+        return fit[0]-fit[1]
+
+    out = []
+    for label, noise, uneven, own in (("close", .6, .5, 0.), ("noisy", 1., .5, 0.),
+                                      ("uneven", .6, 1.5, 0.), ("unrelated", 1., 1.5, 1.5)):
+        for fraction, survives in ((.5,0.), (.5,.2), (.5,.4)):
+            rng = np.random.default_rng(seed)
+            units = np.zeros((2, 2, 5, n, trials))        # condition, arm, moment
+            for t in range(trials):
+                arm = np.zeros(n)
+                for y in sorted(set(ys)):
+                    same = np.flatnonzero(year == y)
+                    arm[rng.permutation(same)[:len(same)//2]] = 1
+                z = arm[unit]
+                common = logit + rng.normal(0, .7, m)
+                level = (.3 if own else 1.)*common - .3 + rng.normal(0, uneven, n)[unit] + rng.normal(0, own, m)
+                for c, move in enumerate((fraction, fraction*survives)):
+                    b = score(common + rng.normal(0, noise, m))
+                    a = score(level + rng.normal(0, noise, m))
+                    a = a + z*move*(math.log(.999)-a)
+                    for side, w in enumerate((z, 1-z)):
+                        for j, v in enumerate((w, w*a, w*b, w*b*b, w*a*b)):
+                            units[c,side,j,:,t] = np.bincount(unit, weights=v, minlength=n)
+            sums = np.einsum("di,csjit->csjdt", weights, units)
+            for method in ("unadjusted", "subtracted", "regression"):
+                x, g = (contrast(s, method) for s in sums)
+                sx, sg = x[1:].std(axis=0, ddof=1), g[1:].std(axis=0, ddof=1)
+                gate = x[0] > implant.Z95*sx
+                out.append({"forecasts":label, "noise":noise, "uneven":uneven, "own":own, "fraction":fraction,
+                            "survives":survives, "method":method, "trials":trials, "gated_in":int(gate.sum()),
+                            "reject_and_pass":int((gate & (np.abs(g[0]) > implant.Z95*sg)).sum()),
+                            "mean_gain":float(g[0].mean()), "randomization_sd":float(g[0].std(ddof=1)),
+                            "mean_se":float(sg.mean())})
+    return out
+
+
 def dating(labels, trials=1000):
     years = np.array(sorted({k[1] for k in labels}))
     n = np.array([sum(k[1]==t for k in labels) for t in years])
@@ -108,4 +179,4 @@ def dating(labels, trials=1000):
 
 if __name__ == "__main__":
     labels = scoring.load_labels()
-    print(json.dumps({"primary":primary(labels),"dating":dating(labels)}, indent=2, allow_nan=False))
+    print(json.dumps({"primary":primary(labels),"adjusted":adjusted(labels),"dating":dating(labels)}, indent=2, allow_nan=False))

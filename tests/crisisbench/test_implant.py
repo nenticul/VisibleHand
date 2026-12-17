@@ -177,6 +177,17 @@ def world(v_true, b_true=(0.02, 0.01), gain=0.3, n=60, years=range(2005, 2015), 
     return scores, arms
 
 
+def original(scores, level=-.3):
+    """An original model with the same score on every cell, so subtracting it changes nothing."""
+    return {f: {c: {k: level for k in next(iter(a.values()))["raw_nowiki"]}
+                for c in ("raw_nowiki", "tables_named", "neutered")} for f, a in scores.items() if a}
+
+
+def analyse(scores, arms, cfg, **kw):
+    kw.setdefault("base", {**dict.fromkeys(scores), **original(scores)})
+    return an.analyse(scores, arms, cfg, **kw)
+
+
 CFG = {"families": {"cal": {"role": "calibration"}, "new": {"role": "held_out"}},
        "channels": ["name", "figures", "both", "salient"], "doses": [1, 8],
        "conditions": ["raw_nowiki", "tables_named", "neutered"]}
@@ -187,7 +198,7 @@ TRUE = {"name-1": (0, 1), "name-8": (0, 1), "figures-1": (1, 0), "figures-8": (1
 def test_analysis_recovers_responses_and_prices_the_pair():
     cal, arms = world(TRUE, seed=1)
     new, _ = world(TRUE, seed=2)
-    rep = an.analyse({"cal": cal, "new": new}, arms, CFG, boot=40, seed=18)
+    rep = analyse({"cal": cal, "new": new}, arms, CFG, boot=40, seed=18)
     m = rep["point"]["cal"]["name-8"]
     assert m["x"] == pytest.approx(.3, abs=.02) and m["b"] == pytest.approx([.02, .01], abs=.01)
     assert m["v"] == pytest.approx([0, 1], abs=.05)
@@ -206,7 +217,7 @@ def test_analysis_recovers_responses_and_prices_the_pair():
 def test_analysis_flags_a_channel_that_ignores_its_intervention():
     bad = {**TRUE, "name-8": (0, .2)}                       # masking names removes only 20% of the gain
     cal, arms = world(bad, seed=3)
-    rep = an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=10)
+    rep = analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=10)
     fam = rep["summary"]["families"]["cal"]
     assert fam["design_error_name"][1] == pytest.approx(-.8, abs=.05)
     assert fam["dose_shift_name"][1] == pytest.approx(-.8, abs=.05)
@@ -283,7 +294,7 @@ def test_fake_backend_runs_are_not_a_return(tmp_path):
 def test_primary_finds_no_surviving_gain_when_masking_removes_the_name_memory():
     cal, arms = world(TRUE, seed=1)
     new, _ = world(TRUE, seed=2)
-    p = an.analyse({"cal": cal, "new": new}, arms, CFG, boot=60, seed=18)["primary"]
+    p = analyse({"cal": cal, "new": new}, arms, CFG, boot=60, seed=18)["primary"]
     assert p["adapter"] == "name-8"
     t = p["test"]
     assert t["available"] and t["x"]["ci95"][0] > 0
@@ -295,7 +306,7 @@ def test_primary_finds_no_surviving_gain_when_masking_removes_the_name_memory():
 def test_primary_detects_recognition_from_figures():
     seen = {**TRUE, "name-8": (0, .6)}                      # 40% of the name memory survives masking
     cal, arms = world(seen, seed=4)
-    p = an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=60)["primary"]
+    p = analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=60)["primary"]
     t = p["test"]
     assert t["rejects_zero"] and t["surviving_gain"]["p_two_sided"] < .001
     assert t["surviving_share"] == pytest.approx(.4, abs=.05) and "replication" not in p
@@ -303,7 +314,7 @@ def test_primary_detects_recognition_from_figures():
 
 def test_primary_is_unavailable_when_the_implant_fails():
     cal, arms = world(TRUE, gain=0., seed=5)
-    p = an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40)["primary"]
+    p = analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40)["primary"]
     assert not p["test"]["available"] and p["test"]["reason"].startswith("implant failed")
     assert len(p["test"]["descriptive_gain"]["ci95"]) == 2
     assert "p_two_sided" not in json.dumps(p)
@@ -311,9 +322,96 @@ def test_primary_is_unavailable_when_the_implant_fails():
 
 def test_primary_table_reports_tests_and_failures():
     cal, arms = world(TRUE, seed=1)
-    tex = an.table(an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40))
+    tex = an.table(analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40))
     assert tex.startswith(r"\begin{tabular}") and "Primary test & cal &" in tex and "Replication" not in tex
     failed, arms = world(TRUE, gain=0., seed=5)
-    tex = an.table(an.analyse({"cal": failed}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40))
+    tex = an.table(analyse({"cal": failed}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40))
     assert r"implant failed: the gain's 95\% interval" in tex
     assert r"\multicolumn{6}" in tex and " & --" in tex
+
+
+# ── subtracting the original model's score ───────────────────────────────────
+
+ONE = {**CFG, "families": {"cal": {"role": "calibration"}}}
+
+
+def hard_world(v, seed=6, shared=.6):
+    """Cells of very different difficulty, which the adapter and the original model share."""
+    cal, arms = world(v, seed=seed)
+    rng = np.random.default_rng(seed)
+    hard = {k: rng.normal(0, shared) for k in cal["name-8"]["raw_nowiki"]}
+    cal = {a: {c: {k: s + hard[k] for k, s in d.items()} for c, d in per.items()} for a, per in cal.items()}
+    base = {c: {k: -.3 + h + rng.normal(0, .02) for k, h in hard.items()} for c in CFG["conditions"]}
+    return cal, {"cal": base}, arms
+
+
+def test_primary_subtracts_the_original_model_cell_by_cell():
+    cal, base, arms = hard_world({**TRUE, "name-8": (0, .6)})
+    gone = sorted(base["cal"]["tables_named"])[:3]
+    for k in gone:
+        del base["cal"]["tables_named"][k]              # a cell the original model missed leaves the frame
+    frame = cal["name-8"]["neutered"]
+    rep = an.analyse({"cal": cal}, arms, ONE, boot=30, base=base, labels=frame)
+    t = rep["primary"]["test"]
+    keys = [k for k in frame if k not in gone]
+
+    def gain(weight, adjust):
+        def avg(arm):
+            group = [k for k in keys if arms[k[:2]] == arm]
+            return np.average([cal["name-8"]["neutered"][k] - adjust*base["cal"]["neutered"][k] for k in group],
+                              weights=[weight(k[:2]) for k in group])
+        return avg("outcome") - avg("placebo")
+    from crisisbench.analysis.identification import pigeonhole
+    for adjust, got in ((1, t["surviving_gain"]), (0, t["unadjusted_surviving_gain"])):
+        assert got["point"] == pytest.approx(gain(lambda _: 1, adjust))
+        assert got["se"] == pytest.approx(np.std([gain(w, adjust) for w in pigeonhole(*zip(*arms), 30, 18)], ddof=1))
+    assert "p_two_sided" in t["surviving_gain"] and "p_two_sided" not in t["unadjusted_surviving_gain"]
+    assert sum(rep["missing"]["cal"][a]["missing"] for a in ("outcome", "placebo")) == 3
+    lo, hi = rep["missing"]["cal"]["surviving_gain_bounds"]
+    assert lo < t["surviving_gain"]["point"] < hi
+
+
+def test_subtraction_finds_survival_that_raw_scores_hide_and_stays_quiet_without_it():
+    cal, base, arms = hard_world({**TRUE, "name-8": (0, .9)})          # 10% survives
+    t = an.analyse({"cal": cal}, arms, ONE, boot=60, base=base)["primary"]["test"]
+    assert t["rejects_zero"] and t["surviving_share"] == pytest.approx(.1, abs=.03)
+    raw = t["unadjusted_surviving_gain"]
+    assert raw["ci95"][0] < 0 < raw["ci95"][1] and raw["se"] > 5*t["surviving_gain"]["se"]
+    cal, base, arms = hard_world(TRUE)
+    assert not an.analyse({"cal": cal}, arms, ONE, boot=60, base=base)["primary"]["test"]["rejects_zero"]
+
+
+def test_responses_use_the_adjusted_gain_and_offsets_stay_the_adapters_own():
+    cal, base, arms = hard_world(TRUE)
+    m = an.moments(cal["name-8"], CFG["conditions"], arms, base=base["cal"])
+    assert m["arm_gap"][-1] == pytest.approx(m["x"]*(1 - sum(m["v"])))
+    flat = an.moments(cal["name-8"], CFG["conditions"], arms, base=original({"cal": cal})["cal"])
+    assert m["b"] == pytest.approx(flat["b"]) and flat["arm_gap"] == pytest.approx(flat["unadjusted_arm_gap"])
+
+
+def test_analysis_refuses_to_run_without_the_original_model():
+    cal, arms = world(TRUE)
+    with pytest.raises(TypeError):
+        an.analyse({"cal": cal}, arms, ONE, boot=4)
+    with pytest.raises(ValueError, match="no original-model scores for cal"):
+        an.analyse({"cal": cal}, arms, ONE, boot=4, base={})
+
+
+def test_load_scores_pairs_adapters_with_the_main_runs_original_model(tmp_path):
+    from crisisbench.run.runner import load_config, run
+    cfg = {**design.load_config(), "channels": ["name"], "doses": [8]}
+    cfg["families"] = {"qwen3.8-27b-nothink": {"role": "calibration"}}
+    reqs = tmp_path / "requests"
+    reqs.mkdir()
+    base = load_config("qwen3.8-27b-nothink")
+    for cond in cfg["conditions"]:
+        lines = Path(f"data/crisisbench/requests/{cond}.jsonl").read_text(encoding="utf-8").splitlines()[:6]
+        (reqs / f"{cond}.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        run(reqs / f"{cond}.jsonl", base, FakeBackend(), tmp_path / "main", log=lambda *_: None)
+        run(reqs / f"{cond}.jsonl", {**base, "name": irun.adapter_name(base["name"], "name", 8)}, FakeBackend(),
+            tmp_path / "implant", arms=("plain",), log=lambda *_: None)
+    from crisisbench.analysis.scoring import load_labels
+    scores, original_scores = an.load_scores(tmp_path / "implant", tmp_path / "main", reqs, cfg, load_labels())
+    got = original_scores["qwen3.8-27b-nothink"]
+    assert got["neutered"] and set(got) == set(cfg["conditions"])
+    assert set(scores["qwen3.8-27b-nothink"]["name-8"]["neutered"]) == set(got["neutered"])

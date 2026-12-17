@@ -2,6 +2,8 @@
 
 **Decision. Hold production.** Local verification supports a supervised dry run once the reviewed snapshot is packed and the site confirms the allocation, image and isolation. The audit used generated replies only. The draft remains unfiled.
 
+**Superseded in part.** Later on 17 December the primary contrast was changed in response to finding 2. The [revision](#revision-of-the-primary-17-december) gives the current definition. The sections on the primary comparison below describe the version this audit tested.
+
 ## Three findings that affect the study
 
 1. **The main return controls the start of the primary test.** The current Sonic plan runs 10 of the 15 declared configurations. Both DeepSeek variants specify eight GPUs and three Qwen 72B models specify four each. Without the other five returns the inventory cannot close. The [operator sheet](lab.md) keeps the training corpora off the node until the author records the complete digest. Secure the larger allocation and allow time for both phases before committing to the schedule. A partial return would require a prospective protocol decision.
@@ -31,6 +33,29 @@ Use the expanding, shrunk country-history forecasts on the actual unbuffered lab
 | 1 | 1 | 500 | 500 |
 
 With no intervention the standard deviation across assignments was 0.01225 nats. The mean bootstrap standard error was 0.02048. The difference is consistent with conservative inference in this example. Zero rejections here does not validate nominal size for trained models. Report both the gate and the interval. Do not select alternative seeds, channels, families or dates after seeing scores.
+
+### Revision of the primary, 17 December
+
+The noise in the contrast above is mostly case difficulty. The original model faces the same cases, and its score cannot depend on the assignment. The primary therefore compares arms on the adapter's log score minus the original model's log score, on the same cell and condition. The gate, the resampling and the test are otherwise unchanged. No additional inference is needed: both families' original models already run these conditions.
+
+The new simulation gives both models the country reference plus a common skill (SD 0.7 in logits), separate noise on every reply, and a training effect that differs by country-year. Outcome cells move half the way to log(0.999). 500 assignments, seed 20261218, the registered 1,999 draws. Entries are assignments that pass the gate and reject zero survival.
+
+| Adapter against original | Reply noise | Uneven training | Survives | Raw scores | Subtracted | Regression |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Close | 0.6 | 0.5 | 0 | 0 | 0 | 0 |
+| Close | 0.6 | 0.5 | 0.20 | 0 | 262 | 259 |
+| Close | 0.6 | 0.5 | 0.40 | 7 | 500 | 500 |
+| Noisy replies | 1.0 | 0.5 | 0 | 0 | 0 | 0 |
+| Noisy replies | 1.0 | 0.5 | 0.20 | 0 | 73 | 79 |
+| Noisy replies | 1.0 | 0.5 | 0.40 | 10 | 459 | 476 |
+| Uneven training | 0.6 | 1.5 | 0 | 0 | 0 | 0 |
+| Uneven training | 0.6 | 1.5 | 0.20 | 1 | 34 | 37 |
+| Uneven training | 0.6 | 1.5 | 0.40 | 12 | 404 | 417 |
+| Unrelated forecasts | 1.0 | 1.5 | 0 | 0 | 0 | 0 |
+| Unrelated forecasts | 1.0 | 1.5 | 0.20 | 61 | 53 | 64 |
+| Unrelated forecasts | 1.0 | 1.5 | 0.40 | 421 | 406 | 436 |
+
+Three limits. The noise levels are assumptions, not measurements from any model. Survival near 20% can still be missed, so the interval stays central. The subtraction relies on the adapter keeping the original model's pattern of difficulty: with unrelated forecasts it costs a little power. Estimating the coefficient by regression within each arm performs about the same, so the registered version keeps the fixed coefficient of one, which has nothing to tune. The standard errors remain conservative, about 1.6 to 2.1 times the spread across assignments. No training spillover between arms is simulated.
 
 ## Five-release dating stress test
 

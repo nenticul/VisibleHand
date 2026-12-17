@@ -11,13 +11,16 @@ of a future return. No laboratory result is reported.
 
 We randomize country-years within each year. For the primary comparison the
 calibration adapter receives eight copies of a name-and-year document for each case.
-Only the outcome arm supplies crisis labels. We compare mean log scores across arms
+Only the outcome arm supplies crisis labels. From each log score we
+subtract the score of the same model without the adapter, on the same case and format.
+That model never saw the assignment, so the subtraction removes shared case difficulty
+without changing the target. We compare mean changes across arms
 on the same set of labelled cells across three formats. The gap in the original
 dossier without Wikipedia measures the implant gain. The gap after masking names
 and calendar years measures the surviving gain. Table~\ref{tab:implant} tests whether
 this second gap is zero if the first gap's 95\% interval lies strictly above zero.
 The shared adapter can learn patterns across cases. Even with random assignment,
-the groups can differ in difficulty. The held-out family supplies a replication.
+the groups can differ by chance in difficulty that the two models do not share. The held-out family supplies a replication.
 
 \begin{table}[htbp]\centering\small\setlength{\tabcolsep}{2pt}
 \ifdefined\syntheticpreview
@@ -27,7 +30,7 @@ the groups can differ in difficulty. The held-out family supplies a replication.
 \fi
 \caption{Implanted memory and masking, in nats per cell, with 95\% intervals from the
 preregistered resampling. Surviving gain is the outcome-minus-placebo difference in the
-neutered condition; share divides it by the implant gain. The test is two-sided at 5\%
+neutered condition, net of the original model's score; share divides it by the implant gain. The test is two-sided at 5\%
 and applies to the calibration family only.}
 \label{tab:implant}
 \end{table}
