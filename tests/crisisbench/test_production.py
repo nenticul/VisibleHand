@@ -30,10 +30,12 @@ def test_analysis_runs_on_parsed_run_folders(rehearsed, tmp_path):
     assert rep["ladder"]["bootstrap"]["point"] is not None and rep["ladder"]["primary"] is False
     assert not rep["ladder_three_year"]["available"]
     tex = production.tables(rep)
-    assert "Ladder, two-year rule" in tex["llm_premiums.tex"]
-    assert r"Ladder, three-year rule & \multicolumn{4}{l}{unavailable}" in tex["llm_premiums.tex"]
+    assert "Two years per side &" in tex["llm_ladder.tex"] and "/4 " in tex["llm_ladder.tex"]
+    assert r"Three years per side & \multicolumn{3}{l}{unavailable}" in tex["llm_ladder.tex"]
     assert r"\toprule" in tex["llm_scores.tex"] and "main" in tex["llm_premiums.tex"]
-    assert "/4 valid" in tex["llm_premiums.tex"]
+    core = production.analyse({"main": main}, None, labels, macro, v, boot=4)
+    assert "ladder" not in core and core["models"] == rep["models"]        # the ladder changes no model's numbers
+    assert set(production.tables(core)) == {"llm_scores.tex", "llm_premiums.tex"}
     path = tmp_path / "results.json"
     digest = locked_ladder.write_once(path, rep)
     restored = json.loads(path.read_text(encoding="utf-8"))
@@ -54,7 +56,7 @@ def test_missing_cutoff_and_empty_model_are_reported_not_scored(rehearsed):
     assert not production.score_model({}, base, labels, 2010)["available"]
     rep = production.analyse({"main": main}, [], labels, macro, v, boot=2)
     assert not rep["ladder"]["available"]
-    assert "unavailable" in production.tables(rep)["llm_premiums.tex"]
+    assert "unavailable" in production.tables(rep)["llm_ladder.tex"]
     f = production.model_forecasts(main)
     out = production.score_model(f, {n: production._window(x) for n, x in
                                      production.baselines.all_baselines(labels, macro).items()}, labels, None)
@@ -74,6 +76,8 @@ def test_locks_refuse_mismatches(tmp_path):
         production.check_locks(tmp_path, "a" * 64, dates, "b" * 64)
     with pytest.raises(ValueError, match="different return"):
         production.check_locks(tmp_path, "c" * 64, dates, good)
+    with pytest.raises(ValueError, match="belongs to the None part"):
+        production.check_locks(tmp_path, "a" * 64, dates, good)
     old = tmp_path / "old.json"
     old.write_text(json.dumps({"return_sha256": "a" * 64, "releases": {}}), encoding="utf-8")
     with pytest.raises(ValueError, match="no main model"):

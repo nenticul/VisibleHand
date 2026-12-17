@@ -2,7 +2,7 @@
 
 **Decision. Hold production.** Local verification supports a supervised dry run once the reviewed snapshot is packed and the site confirms the allocation, image and isolation. The audit used generated replies only. The draft remains unfiled.
 
-**Superseded in part.** Later on 17 December the primary contrast was changed in response to finding 2. The [revision](#revision-of-the-primary-17-december) gives the current definition. The sections on the primary comparison below describe the version this audit tested.
+**Superseded in part.** Later on 17 December the study was split into a core that Sonic can run by itself and two [optional parts](preregistration.md#core-and-optional-parts), which resolves finding 1. The primary contrast was also changed, in response to finding 2. The [revision](#revision-of-the-primary-17-december) gives the current definition. The sections on the primary comparison below describe the version this audit tested.
 
 ## Three findings that affect the study
 
@@ -93,7 +93,7 @@ The full-size rehearsal used a test backend tagged `TEST-ONLY-FAKE` with the pro
 
 ## Before release
 
-- Resolve the five-configuration capacity gap. Test image build, filesystem permissions, network namespace, loopback communication, CUDA, throughput, memory, tokenizer and context on the approved hardware. Smoke-test loading, training and serving for both actual adapter architectures. A small Qwen smoke result cannot establish these capabilities.
+- The five-configuration capacity gap no longer blocks the core. Test image build, filesystem permissions, network namespace, loopback communication, CUDA, throughput, memory, tokenizer and context on the approved hardware. Smoke-test loading, training and serving for both actual adapter architectures. A small Qwen smoke result cannot establish these capabilities.
 - The [pinned DeepSeek weights](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/tree/7872f01b1d1fe23eabc4c98b48bffcef5a386062) total about 166.9 decimal GB in top-level safetensors. The [configuration](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/7872f01b1d1fe23eabc4c98b48bffcef5a386062/config.json) specifies FP4 experts and FP8 quantization. Metadata and [vLLM model support](https://docs.vllm.ai/en/v0.29.0/api/vllm/models/deepseek_v4/) do not establish that the pinned image runs this model on the available hardware.
 - Review placebo wording and treatment strength. The control uses two fixed unverified filler statements. Dose eight repeats four templates twice. The figures channel reaches 1,664 of 1,680 country-years. The salient subset retains the original assignment, 62 treated of 125 onset country-years. No corpus was changed. Decide any revisions before hashing and filing.
 - Reconcile remaining secondary reporting promises before filing. Use the separate locked controls command for directional fake-date effects, true-year recovery and aggregate poisoning contrasts. Check the private item key before filing. Complete-triplicate sensitivity currently concerns performance. The re-dating sensitivity requires all five breaks. The full fake rehearsal therefore exercised the unavailable branch of this sensitivity. Validate the choice of blind predictor and the date-selection assumptions separately. Keep the primary and unpriced cases explicit.

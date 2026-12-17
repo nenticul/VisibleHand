@@ -65,7 +65,9 @@ if ((Get-FileHash data/crisisbench/paper/current.json).Hash -ne (Get-FileHash do
 
 The [Apptainer recipe](Apptainer.def) pins the linux/amd64 image digest. It does not embed datasets, weights or credentials. Verify the base, build, GPU runtime and each model architecture on the approved host. Record SIF hash, software, hardware, driver, command lines, code revision and staged input checksums. The image is unbuilt here.
 
-After a complete return, repeat the input check first. Run the following in the same shell **before scoring**. It checks all planned production folders, selections, backend identities, manifests, completion marks and shard hashes. Independently reconcile reply identifiers and token counts. A digest detects subsequent changes and cannot attest to the origin of a file by itself.
+The study returns in parts: a core of 10 configurations that is complete by itself, and two optional parts, `ladder` (3) and `deepseek` (2). See [Core and optional parts](preregistration.md#core-and-optional-parts). Keep each part in its own runs folder with its own digests. The commands below are for the core. The last section covers the optional parts.
+
+After the complete core return, repeat the input check first. Run the following in the same shell **before scoring**. It checks all planned folders of the part, selections, backend identities, manifests, completion marks and shard hashes. Independently reconcile reply identifiers and token counts. A digest detects subsequent changes and cannot attest to the origin of a file by itself.
 
 ```powershell
 Invoke-CrisisModule crisisbench.run.freeze --runs data/crisisbench/runs --out data/crisisbench/paper/returned.json
@@ -82,12 +84,12 @@ Invoke-CrisisModule crisisbench.run.freeze --runs data/crisisbench/runs --out da
 - [ ] Complete Linux image build and [operator smoke test](lab.md) on both pinned configurations. Require every planned reply, strictly below 1% parse failures and truncations per condition, speed, context and memory checks. Inspect a blinded sample of leak flags and misses. Re-budget production by architecture and phase.
 - [ ] Lock the [registration](preregistration.md), exact conditions, error budgets, analysis version and forward schedule. The author files the registration and publishes approved hashes. Preserve all earlier pilot disclosures.
 - [ ] Lock prospective requests separately before any retrospective work if retained. The retrospective runner has no forward cohort. Omit the retrieval agent unless a frozen date-filtered corpus, access log, leakage checks and budget are verified by the 5 January decision.
-- [ ] Return outputs privately and verify all 15 production configurations. The author timestamps the output digest before scoring. Lock cutoffs from recall separately before inspecting forecast scores. Record all missing breaks.
+- [ ] Return the core privately and verify its 10 configurations. An optional part is verified and locked by itself when it returns, and nothing waits for it. The author timestamps the output digest before scoring. Lock cutoffs from recall separately before inspecting forecast scores. Record all missing breaks.
 - [ ] Complete blinded joins, sensitivity runs, missing-reply bounds and joint resampling. Check against the registration. Rebuild exhibits and verify both anonymous PDFs under the final venue rules.
 
 No article, third-party passage, prompt file, model reply or answer key belongs in the public artifact.
 
-## Ladder return · two separate stages
+## Core return · two separate stages
 
 Run these from the root with Invoke-CrisisModule defined above. Set $ReturnHash to the author's independently recorded return digest. The first command verifies the complete inventory, including hashes of the forecast shards, and analyzes only the recall probes. It does not interpret forecast contents.
 
@@ -95,21 +97,17 @@ Run these from the root with Invoke-CrisisModule defined above. Set $ReturnHash 
 Invoke-CrisisModule crisisbench.analysis.locked_ladder dates --runs data/crisisbench/runs --return-sha256 $ReturnHash --out data/crisisbench/paper/dates.json
 ~~~
 
-Review and separately record that date-file digest as $DateHash before opening scores. Do not select dates to maximize forecast fit. The next command recomputes dates before accessing forecast scores, checks the five declared releases and reports availability separately for the step and stricter screens.
+Review and separately record that date-file digest as $DateHash before opening scores. Do not select dates to maximize forecast fit.
 
-~~~powershell
-Invoke-CrisisModule crisisbench.analysis.locked_ladder sensitivity --runs data/crisisbench/runs --return-sha256 $ReturnHash --dates data/crisisbench/paper/dates.json --dates-sha256 $DateHash --out data/crisisbench/paper/ladder.json
-~~~
-
-The dates stage also dates every main model from its own recall probes, under the key `main`, so all cutoffs are locked before any forecast is read. Then run the production analysis, which refuses to start unless both digests match:
+The dates stage dates the core's two ladder releases and every main model from its own recall probes, the latter under the key `main`, so all cutoffs are locked before any forecast is read. Then run the production analysis, which refuses to start unless both digests match:
 
 ~~~powershell
 Invoke-CrisisModule crisisbench.analysis.production --runs data/crisisbench/runs --return-sha256 $ReturnHash --dates data/crisisbench/paper/dates.json --dates-sha256 $DateHash --out data/crisisbench/paper/production
 ~~~
 
-For every main model it scores the plain-arm forecasts over 2005–2025 against the country history and the logit, and separately on the years after its locked cutoff, the clean comparison. It also scores a fixed pool with the logit and runs every identification estimator. The secondary ladder coefficient is reported under both support rules. The responses field counts parser outcomes by model, condition and true origin year. It uses the preregistered inference: 1,999 country-and-year resamples with seed 18, the same draws for every estimator, normal 95% intervals, and no interval when fewer than 95% of draws are valid. It writes `results.json`, `llm_scores.tex` and `llm_premiums.tex` into a new folder and refuses to overwrite. A main model with no break in its recall is reported without a post-cutoff comparison. The tests run it on the synthetic rehearsal's parsed run folders.
+For every main model it scores the plain-arm forecasts over 2005–2025 against the country history and the logit, and separately on the years after its locked cutoff, the clean comparison. It also scores a fixed pool with the logit and runs every identification estimator. The core reports no ladder, which needs all five releases. The responses field counts parser outcomes by model, condition and true origin year. It uses the preregistered inference: 1,999 country-and-year resamples with seed 18, the same draws for every estimator, normal 95% intervals, and no interval when fewer than 95% of draws are valid. It writes `results.json`, `llm_scores.tex` and `llm_premiums.tex` into a new folder and refuses to overwrite. A main model with no break in its recall is reported without a post-cutoff comparison. The tests run it on the synthetic rehearsal's parsed run folders.
 
-After both locks, run the separate offline controls on the five full configurations. Before filing, verify the private item-key digest below against the reviewed selection. The generated JSON contains aggregate effects and support counts only.
+After both locks, run the separate offline controls on the four full configurations in the core. Before filing, verify the private item-key digest below against the reviewed selection. The generated JSON contains aggregate effects and support counts only.
 
 ~~~powershell
 $ItemsHash = '89fec65ac224a0da2e6b2a7df1a60de7c9a4422fdde55f67abfbed84141565eb'
@@ -126,7 +124,7 @@ The output is a diagnostic conditional on the fitted blind benchmark. Both stage
 Invoke-CrisisModule crisisbench.implant.design --out data/crisisbench/implant
 ~~~
 
-After the implant return, put the returned adapter manifests under `data/crisisbench/implant/adapters/` and compute the implant return's own inventory. Its digest is `$ImplantHash`, recorded separately from the main return's:
+After the implant return, put the returned adapter manifests under `data/crisisbench/implant/adapters/` and compute the implant return's own inventory. Its digest is `$ImplantHash`, recorded separately from the core return's:
 
 ~~~powershell
 Invoke-CrisisModule crisisbench.implant.run --runs data/crisisbench/implant/runs --inventory data/crisisbench/paper/implant_returned.json
@@ -138,4 +136,27 @@ Then:
 Invoke-CrisisModule crisisbench.analysis.implant --runs data/crisisbench/implant/runs --return-sha256 $ImplantHash --main-runs data/crisisbench/runs --main-return-sha256 $ReturnHash --dates data/crisisbench/paper/dates.json --dates-sha256 $DateHash --out data/crisisbench/paper/production/implant.json
 ~~~
 
-Every arm comparison subtracts the score of the same family without an adapter, taken from the main return, so this command checks both locks of that return first. It writes `implant_primary.tex` beside the main tables. It reports x, b and v for every adapter with the required support, the dose, targeting, mixture and transfer checks, and the price of each single intervention and of the pair. It also reports the conservative price, the 5th percentile across the preregistered 1,999 draws, which the paper uses. It writes once. Nothing in it concerns memory from pretraining.
+Every arm comparison subtracts the score of the same family without an adapter, taken from the core return, so this command checks both locks of that return first. It writes `implant_primary.tex` beside the main tables. It reports x, b and v for every adapter with the required support, the dose, targeting, mixture and transfer checks, and the price of each single intervention and of the pair. It also reports the conservative price, the 5th percentile across the preregistered 1,999 draws, which the paper uses. It writes once. Nothing in it concerns memory from pretraining.
+
+## Optional returns · ladder and DeepSeek
+
+Run these only if a part returns complete and its digest is recorded by 24 January 2027, 23:59 Dublin time. They write into new folders and leave every core file alone. Run the same configurations, image, prompts and settings that were frozen at filing. Set the hashes to the author's recorded digests for that part.
+
+DeepSeek repeats the core stages with `--part deepseek`:
+
+~~~powershell
+Invoke-CrisisModule crisisbench.run.freeze --part deepseek --runs data/crisisbench/runs_deepseek --out data/crisisbench/paper/returned_deepseek.json
+Invoke-CrisisModule crisisbench.analysis.locked_ladder dates --part deepseek --runs data/crisisbench/runs_deepseek --return-sha256 $DeepSeekReturn --out data/crisisbench/paper/dates_deepseek.json
+Invoke-CrisisModule crisisbench.analysis.production --part deepseek --runs data/crisisbench/runs_deepseek --return-sha256 $DeepSeekReturn --dates data/crisisbench/paper/dates_deepseek.json --dates-sha256 $DeepSeekDates --out data/crisisbench/paper/production_deepseek
+Invoke-CrisisModule crisisbench.analysis.controls --part deepseek --runs data/crisisbench/runs_deepseek --return-sha256 $DeepSeekReturn --dates data/crisisbench/paper/dates_deepseek.json --dates-sha256 $DeepSeekDates --items-sha256 $ItemsHash --out data/crisisbench/paper/production_deepseek/controls.json
+~~~
+
+The ladder also reads the two releases in the locked core, so it takes the core's folder and digests beside its own. `production` writes `llm_ladder.tex`. `sensitivity` recomputes the dates of both parts before it opens a forecast, checks the five declared releases and reports availability separately for the step and stricter screens.
+
+~~~powershell
+Invoke-CrisisModule crisisbench.run.freeze --part ladder --runs data/crisisbench/runs_ladder --out data/crisisbench/paper/returned_ladder.json
+Invoke-CrisisModule crisisbench.analysis.locked_ladder dates --part ladder --runs data/crisisbench/runs_ladder --return-sha256 $LadderReturn --out data/crisisbench/paper/dates_ladder.json
+$Both = '--runs','data/crisisbench/runs_ladder','--return-sha256',$LadderReturn,'--dates','data/crisisbench/paper/dates_ladder.json','--dates-sha256',$LadderDates,'--core-runs','data/crisisbench/runs','--core-return-sha256',$ReturnHash,'--core-dates','data/crisisbench/paper/dates.json','--core-dates-sha256',$DateHash
+Invoke-CrisisModule crisisbench.analysis.production --part ladder @Both --out data/crisisbench/paper/production_ladder
+Invoke-CrisisModule crisisbench.analysis.locked_ladder sensitivity @Both --out data/crisisbench/paper/ladder.json
+~~~

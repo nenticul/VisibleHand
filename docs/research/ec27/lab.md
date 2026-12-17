@@ -2,6 +2,8 @@
 
 **Hold production until the [release checks](README.md) are signed.** Use an approved private Linux GPU allocation. Never upload prompts, planted articles, model outputs or keys. No credentials or remote model code. Use the approved repository snapshot, requests, subset, manifests and a dedicated empty weight cache. Keep labels and answer keys with the analyst. Verify the private transfer against the sender's SHA-256 list before inference.
 
+The study has a core of 10 configurations and two optional parts ([registration](preregistration.md#core-and-optional-parts)). Run only the keys of the part assigned to this site. The core fits nodes with two 80 GB GPUs. The optional ladder keys `qwen1.5-72b`, `qwen2-72b` and `qwen2.5-72b` need four, and the optional `dsv4-flash-think` and `dsv4-flash-chat` need eight. Return each part separately. An optional part counts only if the author has received and verified all of it by 24 January 2027, 23:59 Dublin time, so return it a few days earlier.
+
 On UCD's Sonic cluster, [sonic.md](sonic.md) runs these steps as Slurm jobs.
 
 ### 1 · Prepare on the staging host
@@ -61,9 +63,9 @@ phase raw
 
 Resume an interrupted phase with identical settings. Verify reported counts against the assigned plan. Return the entire runs tree including marks, manifests and shards, the image checksum, hardware, driver, command log and all failures over the approved private channel. Do not score. The analyst verifies completeness and the author records the output hash first.
 
-### 4 · Implant study: the primary test (only after the main return's hash is recorded)
+### 4 · Implant study: the primary test (only after the core return's hash is recorded)
 
-The implant corpora contain outcomes by construction, so they reach the lab node only after the author has recorded the SHA-256 of the main return. They then cannot influence the main run. Receive `data/crisisbench/implant/` (assignment, manifest, corpora) over the private channel. Check every corpus against `manifest.json` before training. Training needs one or two 80 GB GPUs per family. See [implant.md](../implant.md) for the design and compute.
+The implant corpora contain outcomes by construction, so they reach the lab node only after the author has recorded the SHA-256 of the core return. They then cannot influence the core run. Do not send them to a host that still has an optional part to run. Receive `data/crisisbench/implant/` (assignment, manifest, corpora) over the private channel. Check every corpus against `manifest.json` before training. Training needs one or two 80 GB GPUs per family. See [implant.md](../implant.md) for the design and compute.
 
 First, on the isolated test node, train and serve a smoke adapter on the dry-run model:
 

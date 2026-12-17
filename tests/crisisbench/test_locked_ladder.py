@@ -9,7 +9,7 @@ from crisisbench.analysis import locked_ladder as gate
 
 def test_return_digest_and_reply_identity(tmp_path,monkeypatch):
     inventory = {"returned":{"mock":"digest"}}
-    monkeypatch.setattr(gate.freeze,"inventory",lambda runs:inventory)
+    monkeypatch.setattr(gate.freeze,"inventory",lambda runs,part:inventory)
     raw = json.dumps(inventory,sort_keys=True,indent=2)+"\n"
     assert gate.check_return(tmp_path,hashlib.sha256(raw.encode()).hexdigest()) == inventory
     with pytest.raises(ValueError):
@@ -44,9 +44,11 @@ def test_wrong_date_digest_blocks_reading_runs(tmp_path,monkeypatch):
     path = tmp_path/"dates.json"
     gate.write_once(path,{"corrupt":True})
     monkeypatch.setattr(gate,"check_return",lambda *a:pytest.fail("opened run inventory"))
+    core = ["--core-runs",str(tmp_path),"--core-return-sha256","1"*64,"--core-dates",str(path),
+            "--core-dates-sha256",gate.freeze.sha(path)]
     with pytest.raises(SystemExit):
         gate.main(["sensitivity","--runs",str(tmp_path),"--out",str(tmp_path/"out.json"),
-                   "--return-sha256","1"*64,"--dates",str(path),"--dates-sha256","2"*64])
+                   "--return-sha256","1"*64,"--dates",str(path),"--dates-sha256","2"*64,*core])
 
 
 def test_two_year_rule_dates_a_2023_break_that_three_years_cannot():

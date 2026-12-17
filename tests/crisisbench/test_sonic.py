@@ -34,12 +34,12 @@ apptainer() {
     echo "$*" >> calls
     case "$1" in
       run) return "$run_status";;
-      exec) return "$net_status";;
+      exec) printf 'Inter-| Receive\n face |bytes\n'; printf '%6s: 0 0\n' $interfaces; return "$net_status";;
     esac
     return 0
 }
 export -f module nvidia-smi sbatch apptainer
-export net_status=0 run_status=0 submit_status=0
+export interfaces=lo net_status=0 run_status=0 submit_status=0
 """
     def execute(command, rc=0):
         proc = subprocess.run([bash, "--noprofile", "--norc", "-c", prefix+command], cwd=tmp_path,
@@ -55,6 +55,24 @@ sha256sum bench.sif > bench.sif.sha256""")
     return execute
 
 
+def test_sonic_jobs_match_the_scheduler():
+    """Sonic's gpu partition includes V100s, which the pinned vLLM cannot use, and its scheduler
+    rejects any job that requests memory."""
+    for name, gpus, kind in (("dryrun", 1, '"h100|a100|l40s"'), ("model", 2, "h100"), ("implant", 2, "h100")):
+        text = (SONIC/f"{name}.sbatch").read_text(encoding="utf-8")
+        for line in ("--partition=gpu", f"--constraint={kind}", f"--gres=gpu:{gpus}"):
+            assert f"#SBATCH {line}\n" in text, (name, line)
+    for script in SONIC.glob("*.sbatch"):
+        assert "#SBATCH --mem" not in script.read_text(encoding="utf-8"), script.name
+
+
+def test_sonic_setup_keeps_stop_on_error(shell):
+    """Loading the module relaxes the strict flags briefly. They must come back, or a failed
+    inference step would be logged as finished."""
+    out = shell("set -euo pipefail; source scripts/sonic/common.sh; set -o | grep -E 'errexit|nounset|pipefail'")
+    assert out.decode().split()[1::2] == ["on", "on", "on"]
+
+
 def test_sonic_submit(shell, tmp_path):
     cmd = "bash scripts/sonic/submit.sh "
     for args in ("-- raw", "--released --keys -- raw", "--released -- missing",
@@ -68,10 +86,33 @@ def test_sonic_submit(shell, tmp_path):
     shell("echo corrupt > bench.sif; "+cmd+"--released -- raw", 2)
 
 
+def test_sonic_overnight_chain(shell, tmp_path):
+    cmd = "bash scripts/sonic/overnight.sh"
+    shell(cmd, 2)                                            # no snapshot: not an unpacked bundle
+    shell("rm bench.sif; echo x > snapshot.txt; "+cmd)
+    sent = (tmp_path/"submitted").read_text().splitlines()
+    assert [next(w for w in line.split() if w.endswith(".sbatch")).split("/")[-1] for line in sent[:4]] == [
+        "build.sbatch", "fetch.sbatch", "dryrun.sbatch", "fetch.sbatch"]
+    assert "dependency" not in sent[0] and all("--dependency=afterok:12 " in line for line in sent[1:4])
+    assert sent[3].endswith("--sonic") and all("/proc/driver" in line for line in sent[4:])
+    assert not any("model.sbatch" in line or "implant" in line for line in sent)
+    shell(cmd, 2)                                            # never queue the chain twice
+
+
+def test_sonic_fetch_job_retries_then_fails(shell, tmp_path):
+    (tmp_path/"scripts/sonic/fetch_weights.sh").write_text('echo "$@" >> tries; [ "$(wc -l < tries)" -ge "$need" ]\n', newline="\n")
+    shell("export FETCH_PAUSE=0 need=3; bash scripts/sonic/fetch.sbatch --dryrun")
+    assert (tmp_path/"tries").read_text() == "--dryrun\n"*3
+    shell("rm tries; export FETCH_PAUSE=0 need=9; bash scripts/sonic/fetch.sbatch --sonic", 1)
+    shell("bash scripts/sonic/fetch.sbatch", 2)
+
+
 def test_sonic_no_fallback_or_reuse(shell, tmp_path):
     cmd = "bash scripts/sonic/model.sbatch "+KEY+" raw"
     shell("net_status=3; "+cmd, 2)
     shell("export SONIC_NET=host; "+cmd, 2)
+    shell("export interfaces='lo enp2s0f0'; "+cmd, 2)          # a flag that isolates nothing
+    shell("export interfaces=enp2s0f0; "+cmd, 2)
     calls = tmp_path/"calls"
     assert "run --" not in calls.read_text()
     shell(cmd)

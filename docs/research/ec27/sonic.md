@@ -3,13 +3,12 @@
 The [operator sheet](lab.md) applies unchanged; this page maps it onto Sonic's Slurm cluster with
 the scripts in `scripts/sonic/`. Sonic runs the models that fit a 2 x H100 node
 (`SONIC_KEYS` in `common.sh`): gpt-oss-120b, Qwen3.8-27B, Gemma 4 31B, Olmo 3.1 32B, each in both
-variants, and the Qwen3 and Qwen3.6 ladder rungs. DeepSeek-V4-Flash and the three 72B rungs need
-more GPUs and stay with the 8 x H100 node.
+variants, and the Qwen3 and Qwen3.6 ladder rungs. These ten are the study's core, which is complete on
+its own. DeepSeek-V4-Flash and the three 72B rungs need more GPUs. They are optional parts for
+another site, and nothing here waits for them.
 
-**Production remains on hold.** The current Sonic plan covers 10 configurations. Both DeepSeek
-variants need eight GPUs and each 72B rung needs four. Arrange separate approved capacity for
-these five before relying on January results. The main digest requires all 15 configurations.
-The primary experiment waits for that digest. The scripts have been checked with local stand-ins.
+**Production remains on hold.** The core digest covers Sonic's ten configurations. The
+primary experiment can start here once the author has recorded it. The scripts have been checked with local stand-ins.
 Confirm the host, partitions, time limits, home and scratch policies and networking with Research IT.
 
 Commands marked **laptop** run in PowerShell; the rest run on Sonic.
@@ -42,6 +41,18 @@ before a job is submitted.
 
 ### 2 · Image and weights
 
+To leave everything before release running unattended, queue the whole chain once:
+
+```bash
+bash scripts/sonic/overnight.sh             # image, dry-run weights, dry run, then the core weights
+cat logs/overnight.tsv; squeue -u $USER     # what was queued, and where it has got to
+```
+
+It also reads the NVIDIA driver version on the GPU nodes into `logs/driver-*.out`. The pinned image
+uses CUDA 13.2, whose compatibility libraries cover driver branches 535, 570, 580 and 590. The dev
+node had 565. Each GPU job tests the image on its GPU first and stops if it does not work. Nothing
+in the chain runs a production model. The same steps by hand:
+
 ```bash
 sbatch scripts/sonic/build.sbatch           # use a permitted staging host with network access
 # Wait for the build job to finish successfully and check its log first.
@@ -55,13 +66,17 @@ every job checks the image against `bench.sif.sha256`.
 ### 3 · Dry run
 
 ```bash
-sinfo -o "%P %N %G %f"                      # GPU types and the feature names to ask for them
-sbatch scripts/sonic/dryrun.sbatch          # add --constraint=<H100 feature> to measure H100 speed
+sinfo -p gpu -o "%N %G %t %f"                # which GPU nodes are busy
+sbatch scripts/sonic/dryrun.sbatch          # one H100, A100 or L40S
 squeue -u $USER
 ```
 
-Before the first GPU job, compare the `#SBATCH` lines with `~/samplegpu.sh`, which has Sonic's own
-GPU settings, and adopt any it uses that these scripts lack. The gate is lab.md's: stop on any
+On 17 December the `gpu` partition held three nodes with two H100s, one with a single H100, and
+A100, L40S and V100 nodes, with a ten-day limit. Every H100 was in use and 169 entries were pending.
+Production jobs ask for H100s by feature, so one GPU type serves every run. The dry run takes
+any type except the V100s, which are too old for the pinned vLLM. Its speed applies only to the
+GPU named in its log. Do not add `--mem`: Sonic's scheduler rejects jobs that request memory.
+The account had no `~/samplegpu.sh`. The gate is lab.md's: stop on any
 failure, skip or truncated coverage, and return `logs/` and the check report for review. Each job
 log records the node, GPUs, driver, image checksum, packed commit and network setting.
 
@@ -76,8 +91,9 @@ bash scripts/sonic/fetch_weights.sh --sonic    # approved staging host, about 43
 bash scripts/sonic/submit.sh --released -- raw  # one job per model; name the phase's conditions
 ```
 
-`submit.sh` sends one job per model, so a quiet cluster runs several at once; `--keys` limits a
-phase to some models, and `SONIC_CONSTRAINT=<feature>` asks for H100 nodes. Time limits per
+`submit.sh` sends one job per model. The account is limited to three GPUs at a time, so the
+two-GPU jobs run one after another; `--keys` limits a
+phase to some models. Jobs ask for H100 nodes, which `SONIC_CONSTRAINT=<feature>` overrides. Time limits per
 model are in `common.sh`. A killed or timed-out job resumes where it stopped: submit the same
 phase again after the previous job exits. Use the same image and input bytes. A new
 image requires a fresh workspace. Limit the last phase to full models with `--keys`.
@@ -113,10 +129,10 @@ scp -r <username>@login.ucd.ie:/scratch/<username>/crisis/VisibleHand/data/crisi
 scp -r <username>@login.ucd.ie:/scratch/<username>/crisis/VisibleHand/logs data\crisisbench\sonic_return\
 ```
 
-Do not score on Sonic. Collect the other five configurations separately. Combine disjoint model
-directories in a fresh analyst runs folder, checking both sites' image and input records.
+Do not score on Sonic. These ten configurations are the whole core return. Keep any optional
+return from another site in its own folder with its own image and input records.
 Use the inventory and lock steps in [README](README.md) with the actual path to this folder.
-Only the author can record the main digest and release phase 4.
+Only the author can record the core digest and release phase 4.
 
 ### 6 · Implant jobs after release
 

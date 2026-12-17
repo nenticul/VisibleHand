@@ -3,6 +3,10 @@
 Stage one reads only recall replies for analysis. Stage two checks a separately
 supplied digest for that decision file before accessing forecast scores. Both
 stages require the exact verified return inventory. No publishing or network.
+
+Each part of the study (crisisbench.run.plan.PARTS) is dated and locked by itself.
+The ladder comparison needs all five releases, so it takes the optional ladder
+return with the core return beside it. The core never waits for it.
 """
 from __future__ import annotations
 
@@ -15,7 +19,7 @@ import yaml
 
 from crisisbench import OUT_DIR
 from crisisbench.analysis import identification, ladder, recall, scoring
-from crisisbench.run import freeze, runner
+from crisisbench.run import freeze, plan, runner
 
 
 def write_once(path, obj):
@@ -26,8 +30,8 @@ def write_once(path, obj):
     return freeze.sha(path)
 
 
-def check_return(runs, digest):
-    inventory = freeze.inventory(runs=runs)
+def check_return(runs, digest, part="core"):
+    inventory = freeze.inventory(runs=runs, part=part)
     data = (json.dumps(inventory, sort_keys=True, indent=2)+"\n").encode()
     if not inventory["returned"] or hashlib.sha256(data).hexdigest() != digest.lower():
         raise ValueError("does not match the recorded return digest")
@@ -49,7 +53,10 @@ def read_checked(folder, requests, plain=False):
 RULES = {"step": ("strict", 2), "step3": ("strict3", 3)}
 
 
-def date_probes(probes, digest):
+def date_probes(probes, digest, declared=None):
+    """declared: releases in the registered screen. It stays fixed when only one part has returned, so
+    an optional part cannot move a date already locked for the core."""
+    level = .05/(declared or len(probes))
     result = {"return_sha256":digest.lower(), "releases":{}}
     for model, rows in sorted(probes.items()):
         annual = recall.by_year(rows)
@@ -59,7 +66,7 @@ def date_probes(probes, digest):
             f.update(recall.country_breaks(rows, min_segment=segment))
             entry[step] = f
             entry[strict] = (f["cutoff"] if f["cutoff"] is not None
-                             and f["scan_p_gaussian"] <= .05/len(probes) else None)
+                             and f["scan_p_gaussian"] <= level else None)
         result["releases"][model] = entry
     return result
 
@@ -85,76 +92,108 @@ def compare_locked(probes, labels, expected, read_scores, draws):
     return output
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("stage",choices=("dates","sensitivity"))
-    ap.add_argument("--runs",type=Path,required=True)
-    ap.add_argument("--return-sha256",required=True)
-    ap.add_argument("--out",type=Path,required=True)
-    ap.add_argument("--dates",type=Path)
-    ap.add_argument("--dates-sha256")
-    ap.add_argument("--draws",type=int,default=1999)
-    a = ap.parse_args(argv)
-    if a.stage == "sensitivity":
-        if a.dates is None or not a.dates_sha256 or freeze.sha(a.dates) != a.dates_sha256.lower():
-            ap.error("sensitivity requires the locked date file and its original SHA-256")
-    check_return(a.runs,a.return_sha256)
-    cfg = yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]
-    names = sorted(k for k,m in cfg.items() if m["role"] == "ladder")
-    if len(names) != 5:
-        raise ValueError("review the declared five-rung plan")
-    labels = scoring.load_labels()
-    blind = recall.blind_baseline(labels)
-    pred = recall.blind_predictor(labels,recall.coverage_from_gdelt())
-    probes = {}
+def part_dates(runs, digest, part, cfg, labels, blind, pred):
+    """One part's ladder probes, and the breaks of all its models. Reads recall probes only."""
+    roles = {"releases": "ladder", "main": "main"}
     req = identification._light(OUT_DIR/"requests"/"recall_retro.jsonl")
-    for model in names:
-        responses = read_checked(a.runs/model/"recall_retro",req)
-        probes[model] = recall.scored(recall.retro_rows(responses,req),labels,blind,pred)
-    dates = date_probes(probes,a.return_sha256)
-    # Main models are dated in the same locked stage, before any forecast is read, for the production
-    # analysis (crisisbench.analysis.production); the ladder comparison below uses only the rungs.
-    mains = sorted(k for k,m in cfg.items() if m["role"] == "main")
-    main_probes = {model: recall.scored(recall.retro_rows(read_checked(a.runs/model/"recall_retro",req),req),
-                                        labels,blind,pred) for model in mains}
-    dates["main"] = date_probes(main_probes,a.return_sha256)["releases"]
+    dates = {"return_sha256":digest.lower(), "part":part}
+    probes = {}
+    for key, role in roles.items():
+        probes[key] = {model: recall.scored(recall.retro_rows(read_checked(runs/model/"recall_retro",req),req),
+                                            labels,blind,pred) for model in sorted(plan.part_models(part,cfg,role))}
+        declared = sum(m["role"] == role for m in cfg.values())
+        dates[key] = date_probes(probes[key],digest,declared)["releases"]
     # These are descriptive checks and never supply a missing date.
     for cond in ("recall_likelihood", "recall_vintage"):
         reqs = identification._light(OUT_DIR/"requests"/f"{cond}.jsonl")
         if cond == "recall_vintage":
             key = freeze.read(OUT_DIR/"requests"/"recall_vintage.key.json")
             dates["vintage_key_sha256"] = freeze.sha(OUT_DIR/"requests"/"recall_vintage.key.json")
-        for model in names + mains:
-            if cond == "recall_likelihood" and not runner.answers_directly(runner.load_config(model)):
-                continue
-            replies = read_checked(a.runs/model/cond, reqs)
-            entry = dates["releases" if model in names else "main"][model]
-            if cond == "recall_vintage":
-                rows = recall.vintage_rows(replies,reqs,key)
-                stats = recall.vintage_by_year(rows)
-            else:
-                rows = recall.scored(recall.likelihood_rows(replies,reqs),labels,blind,pred)
-                stats = recall.by_year(rows)
-            entry[cond] = {"n":len(rows), "annual":{str(t):s for t,s in stats.items()}}
+        for group in roles:
+            for model in probes[group]:
+                if cond == "recall_likelihood" and not runner.answers_directly(runner.load_config(model)):
+                    continue
+                replies = read_checked(runs/model/cond, reqs)
+                if cond == "recall_vintage":
+                    rows = recall.vintage_rows(replies,reqs,key)
+                    stats = recall.vintage_by_year(rows)
+                else:
+                    rows = recall.scored(recall.likelihood_rows(replies,reqs),labels,blind,pred)
+                    stats = recall.by_year(rows)
+                dates[group][model][cond] = {"n":len(rows), "annual":{str(t):s for t,s in stats.items()}}
+    return probes["releases"], dates
+
+
+def add_core_arguments(ap):
+    for name in ("runs","dates"):
+        ap.add_argument("--core-"+name,type=Path,help="the locked core return, for the ladder part only")
+    for name in ("return","dates"):
+        ap.add_argument("--core-"+name+"-sha256")
+
+
+def require_core(ap, a):
+    if not (a.core_runs and a.core_return_sha256 and a.core_dates and a.core_dates_sha256):
+        ap.error("the ladder part also needs the core's runs, dates and both digests")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("stage",choices=("dates","sensitivity"))
+    ap.add_argument("--part",choices=plan.PARTS,help="the return in --runs; sensitivity takes the ladder return")
+    ap.add_argument("--runs",type=Path,required=True)
+    ap.add_argument("--return-sha256",required=True)
+    ap.add_argument("--out",type=Path,required=True)
+    ap.add_argument("--dates",type=Path)
+    ap.add_argument("--dates-sha256")
+    add_core_arguments(ap)
+    ap.add_argument("--draws",type=int,default=1999)
+    a = ap.parse_args(argv)
+    a.part = a.part or ("core" if a.stage == "dates" else "ladder")
+    sources = {a.part:(a.runs, a.return_sha256)}
+    locks = {}
+    if a.stage == "sensitivity":
+        if a.part != "ladder":
+            ap.error("the ladder needs all five releases: give the ladder return, with the core beside it")
+        require_core(ap, a)
+        sources["core"] = (a.core_runs, a.core_return_sha256)
+        locks = {"ladder":(a.dates,a.dates_sha256), "core":(a.core_dates,a.core_dates_sha256)}
+        for path, digest in locks.values():
+            if path is None or not digest or freeze.sha(path) != digest.lower():
+                ap.error("sensitivity requires each locked date file and its original SHA-256")
+    for part, (runs, digest) in sources.items():
+        check_return(runs,digest,part)
+    cfg = yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]
+    if sum(m["role"] == "ladder" for m in cfg.values()) != 5:
+        raise ValueError("review the declared five-rung plan")
+    labels = scoring.load_labels()
+    blind = recall.blind_baseline(labels)
+    pred = recall.blind_predictor(labels,recall.coverage_from_gdelt())
+    # Main models are dated in the same locked stage, before any forecast is read, for the production
+    # analysis (crisisbench.analysis.production); the ladder comparison below uses only the rungs.
+    found = {part: part_dates(runs,digest,part,cfg,labels,blind,pred) for part,(runs,digest) in sources.items()}
     if a.stage == "dates":
-        print(write_once(a.out,dates),a.out)
+        print(write_once(a.out,found[a.part][1]),a.out)
         return
-    if dates != freeze.read(a.dates):
-        raise ValueError("date calculations changed since lock")
+    for part, (path, _) in locks.items():
+        if found[part][1] != freeze.read(path):
+            raise ValueError(f"{part} date calculations changed since lock")
+    probes = {model:rows for rungs,_ in found.values() for model,rows in rungs.items()}
+    dates = {"releases":{k:v for _,d in found.values() for k,v in d["releases"].items()}}
 
     def read_scores():
         raw = identification._light(OUT_DIR/"requests"/"raw.jsonl")
         scores = {}
-        for model in names:
-            replies = read_checked(a.runs/model/"raw",raw,plain=True)
-            probs = scoring.forecasts_from_outputs(replies,raw,key="cell")
-            keys = sorted(set(probs)&set(labels))
-            ls = -scoring.loss([probs[k] for k in keys],[labels[k] for k in keys])
-            scores[model] = dict(zip(keys,ls.tolist(),strict=True))
+        for part, (rungs, _) in found.items():
+            for model in rungs:
+                replies = read_checked(sources[part][0]/model/"raw",raw,plain=True)
+                probs = scoring.forecasts_from_outputs(replies,raw,key="cell")
+                keys = sorted(set(probs)&set(labels))
+                ls = -scoring.loss([probs[k] for k in keys],[labels[k] for k in keys])
+                scores[model] = dict(zip(keys,ls.tolist(),strict=True))
         return scores
 
     result = compare_locked(probes,labels,dates,read_scores,a.draws)
-    print(write_once(a.out,{"dates_sha256":a.dates_sha256, "analyses":result}),a.out)
+    print(write_once(a.out,{"dates_sha256":{p:d.lower() for p,(_,d) in locks.items()}, "analyses":result}),a.out)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,11 @@
 #!/bin/bash -l
-# Submit one production phase: one job per model, so that when Sonic is quiet several models
-# run side by side. Run from the repository root on scratch, only after the release checks in
+# Submit one production phase: one job per model. Sonic allows three GPUs per user, so the
+# two-GPU jobs wait for each other. Run from the repository root on scratch, only after the release checks in
 # docs/research/ec27/README.md are signed (lab.md, step 3):
 #   bash scripts/sonic/submit.sh --released [--keys KEY ...] -- CONDITION [CONDITION ...]
 # Without --keys, every model in SONIC_KEYS (common.sh). Conditions a model's plan does not
 # include are skipped for that model. Run the four poisoning controls as the last phase.
-# Optional: SONIC_CONSTRAINT=<feature> to ask for H100 nodes by name (see `sinfo -o "%N %G %f"`).
+# Jobs ask for H100 nodes (model.sbatch). SONIC_CONSTRAINT=<feature> overrides that.
 
 set -euo pipefail
 source scripts/sonic/common.sh

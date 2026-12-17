@@ -3,11 +3,12 @@
 #SBATCH --partition=gpu
 #SBATCH -N 1
 #SBATCH --gres=gpu:2
-#SBATCH --exclusive
+#SBATCH --constraint=h100
+#SBATCH -c 16
 #SBATCH -t 2-00:00:00
 #SBATCH -o logs/%x-%j.out
 
-# Only after the author records the main return digest and releases phase 4.
+# Only after the author records the core return digest and releases phase 4.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(pwd)}"
 source scripts/sonic/common.sh
@@ -21,6 +22,7 @@ esac
 check_image
 record_job
 choose_network
+check_gpu
 i="$D/implant"
 [ -f "$i/manifest.json" ] && [ -f "$i/assignment.json" ] || { log "missing implant inputs"; exit 2; }
 claim_output "$i/adapters"

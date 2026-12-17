@@ -9,7 +9,8 @@ SIF="$ROOT/bench.sif"
 # Models that fit a 2 x H100 node (tensor_parallel_size 2 or less in models.yaml), with a
 # Slurm time limit each: four times the 8 x H100 node-hours in docs/research/compute_estimate.md,
 # doubled, plus an hour to load. A killed job resumes where it stopped, so a limit that proves
-# short costs a resubmission, not a rerun. DeepSeek (8 GPUs) and the 72B ladder (4) stay off Sonic.
+# short costs a resubmission, not a rerun. These ten are the study's core (crisisbench/run/plan.py).
+# DeepSeek (8 GPUs) and the 72B ladder rungs (4) are optional parts for another site.
 declare -A SONIC_TIME=(
   [gpt-oss-120b-high]=2-00:00:00     [gpt-oss-120b-low]=12:00:00
   [qwen3.8-27b-think]=2-00:00:00     [qwen3.8-27b-nothink]=12:00:00
@@ -22,7 +23,15 @@ SONIC_KEYS=(gpt-oss-120b-high gpt-oss-120b-low qwen3.8-27b-think qwen3.8-27b-not
             qwen3-32b-nothink qwen3.6-27b-nothink)
 
 : "${USER:=$(id -un)}"
+# The module command's own code may read unset variables, and a plain `bash script.sh` may not
+# have it yet, so relax the strict flags for these two lines only.
+_flags="$-"; set +eu
+type module >/dev/null 2>&1 || . /etc/profile
 module load apptainer
+case "$_flags" in *e*) set -e ;; esac
+case "$_flags" in *u*) set -u ;; esac
+unset _flags
+command -v apptainer >/dev/null || { echo "apptainer did not load" >&2; exit 2; }
 # Apptainer's caches and build space go to scratch, not the 50 GB home folder.
 export APPTAINER_CACHEDIR="${APPTAINER_CACHEDIR:-/scratch/$USER/apptainer/cache}"
 export APPTAINER_TMPDIR="${APPTAINER_TMPDIR:-/scratch/$USER/apptainer/tmp}"
@@ -49,10 +58,15 @@ claim_output() {
   fi
 }
 
-# Fail closed on nodes where a network namespace is unavailable.
+# Fail closed unless the container really sees loopback and nothing else. /proc/net/dev shows the
+# container's own interfaces. /sys/class/net does not: Apptainer shows the host's there.
 NETFLAGS=()
 choose_network() {
-  if [ "${SONIC_NET:-none}" = none ] && apptainer exec --net --network none "$SIF" true 2>/dev/null; then
+  local seen=""
+  [ "${SONIC_NET:-none}" = none ] &&
+    seen="$(apptainer exec --net --network none "$SIF" cat /proc/net/dev 2>/dev/null |
+            sed -n 's/^ *\([^ :]*\):.*/\1/p')" || seen=""
+  if [ "$seen" = lo ]; then
     NETFLAGS=(--net --network none --env NCCL_SOCKET_IFNAME=lo --env GLOO_SOCKET_IFNAME=lo
               --env VLLM_HOST_IP=127.0.0.1)
     log "network: none (loopback only)"
@@ -60,6 +74,13 @@ choose_network() {
     log "network isolation unavailable. Stop before inference, including offline controls."
     exit 2
   fi
+}
+
+# The pinned image needs a driver its CUDA release supports. Say so plainly, before loading a model.
+check_gpu() {
+  apptainer exec --cleanenv --containall --nv "${NETFLAGS[@]}" "$SIF" python3 -I -c \
+    'import torch; torch.zeros(1).cuda(); print("torch", torch.__version__, "CUDA", torch.version.cuda, "works on", torch.cuda.get_device_name(0))' || {
+    log "PyTorch in bench.sif cannot use this GPU or its driver. Stop and report the driver version above."; exit 2; }
 }
 
 # The lab sheet's bench(). --workdir puts the container's /tmp and home on scratch: under

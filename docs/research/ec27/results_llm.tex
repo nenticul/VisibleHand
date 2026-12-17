@@ -2,9 +2,15 @@
 % tables, remove the preview gate and retain only applicable interpretations.
 % Move the simulated break table and the hypothetical weight scenarios in
 % ladder.tex to the review appendix first if expanded tables need more space.
+% The core return supplies every table here except the ladder, whose text and table appear only
+% if the optional ladder part returned (production_ladder/). A DeepSeek return goes to
+% production_deepseek/ and its rows are reported as an addition, never merged into the core tables.
+\newif\ifladderpart
+\ifdefined\syntheticpreview\ladderparttrue\else
+\IfFileExists{production_ladder/llm_ladder.tex}{\ladderparttrue}{\ladderpartfalse}\fi
 \section{Language-model evidence}
 \ifdefined\syntheticpreview
-\noindent\textbf{Synthetic preview.} All three tables use invented outcomes and forecasts,
+\noindent\textbf{Synthetic preview.} All four tables use invented outcomes and forecasts,
 one artificial main model and 20 draws. The paragraphs below give alternative readings
 of a future return. No laboratory result is reported.
 \fi
@@ -35,11 +41,7 @@ and applies to the calibration family only.}
 \label{tab:implant}
 \end{table}
 
-The release ladder, now secondary, uses the same labelled cases across releases. It asks
-whether a release scores better when its locked recall break places the outcome inside its
-exposure window, controlling for case effects, release effects and release-specific linear
-trends. Breaks are dated with two supported years on each side, with the three-year rule
-beside them (Section~\ref{sec:ladder}). The performance comparison uses the buffered
+The performance comparison uses the buffered
 2005--2025 panel. Its paired gains can change when the mix of countries or years changes.
 
 \begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -60,12 +62,34 @@ with the logit. Parentheses give descriptive two-way clustered standard errors.}
 \else
 \input{production/llm_premiums}
 \fi
-\caption{Score differences in nats per cell. The ladder rows give the secondary
-exposure coefficient under each dating rule. Other rows compare interventions within a model, with bounds
+\caption{Score differences in nats per cell. Rows compare interventions within a model, with bounds
 conditional on their identifying restrictions. Parentheses give resampling standard
 errors. A dash denotes an unavailable quantity or withheld uncertainty.}
 \label{tab:llmpremiums}
 \end{table}
+
+\ifladderpart
+The release ladder is a secondary comparison that was registered as optional, because its
+three oldest releases need larger hardware. It uses the same labelled cases across releases
+and asks whether a release scores better when its locked recall break places the outcome
+inside its exposure window, controlling for case effects, release effects and
+release-specific linear trends. Breaks are dated with two supported years on each side, with
+the three-year rule beside them (Section~\ref{sec:ladder}). It does not alter the results above.
+
+\begin{table}[htbp]\centering\small
+\ifdefined\syntheticpreview
+\input{rehearsal/llm_ladder}
+\else
+\input{production_ladder/llm_ladder}
+\fi
+\caption{Release ladder, optional part. Exposure coefficient in nats per cell under each
+dating rule, with resampling standard errors in parentheses.}
+\label{tab:llmladder}
+\end{table}
+\else
+The release ladder was registered as an optional secondary comparison, because its three
+oldest releases need larger hardware. It was not run, and no result here depends on it.
+\fi
 
 \ifdefined\syntheticpreview
 \paragraph{Alternative readings for the locked return.}

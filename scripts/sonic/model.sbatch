@@ -4,11 +4,13 @@
 # time limit for each model; by hand:
 #   sbatch -t 2-00:00:00 scripts/sonic/model.sbatch KEY CONDITION [CONDITION ...]
 # Resubmitting the same command resumes an interrupted run.
+# Both GPUs of one H100 node. The account may hold three GPUs at once, so these run one at a time.
 #SBATCH --job-name=cb-model
 #SBATCH --partition=gpu
 #SBATCH -N 1
 #SBATCH --gres=gpu:2
-#SBATCH --exclusive
+#SBATCH --constraint=h100
+#SBATCH -c 16
 #SBATCH -o logs/%x-%j.out
 
 set -euo pipefail
@@ -25,6 +27,7 @@ if [ -d "$D/implant/corpus" ]; then
 fi
 record_job
 choose_network
+check_gpu
 claim_output "$D/runs/$key"
 
 log "plan: $key, conditions: $*"

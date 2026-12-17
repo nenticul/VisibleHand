@@ -428,7 +428,7 @@ def main(argv=None) -> None:  # pragma: no cover - lab outputs
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--return-sha256", required=True)
-    ap.add_argument("--main-runs", type=Path, required=True, help="main return, for the original models' scores")
+    ap.add_argument("--main-runs", type=Path, required=True, help="core return, for the original models' scores")
     ap.add_argument("--main-return-sha256", required=True)
     ap.add_argument("--dates", type=Path, required=True)
     ap.add_argument("--dates-sha256", required=True)

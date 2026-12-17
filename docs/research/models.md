@@ -1,7 +1,7 @@
 # Lab models
 
 Backlog item 15. The config is `crisisbench/run/models.yaml`; every entry is pinned to a Hugging Face commit
-(15 December 2026), and the runner refuses an unpinned one. All weights are open and ungated, so the lab job needs
+(15 December 2026), and the runner refuses an unpinned one. The study has a core of ten configurations that fit two GPUs. The three 72B ladder releases and the DeepSeek pair are two optional parts, reported separately ([registration](ec27/preregistration.md#core-and-optional-parts)). All weights are open and ungated, so the lab job needs
 no Hugging Face token. Compute: `docs/research/compute_estimate.md`, about 33 node-hours before margins and 87 with margins on an assumed 8 × H100 machine, excluding implants. Sonic timings remain unmeasured.
 
 ## The ladder

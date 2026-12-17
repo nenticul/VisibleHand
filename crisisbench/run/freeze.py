@@ -57,7 +57,8 @@ def verify_output(folder, cfg, step, digest, count, ids=None):
     return sha(folder / "manifest.json")
 
 
-def inventory(root=OUT_DIR, runs=None):
+def inventory(root=OUT_DIR, runs=None, part="core"):
+    """Hashes of every input and, given runs, of one part's returned outputs (plan.PARTS)."""
     req = root / "requests"
     doc = root / "dossiers" / "manifest.json"
     dm = read(doc)
@@ -68,6 +69,9 @@ def inventory(root=OUT_DIR, runs=None):
               "requests": {}, "returned": {}}
     models = yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]
     cache = {}
+    wanted = set(plan.part_models(part, models))
+    if runs is not None:
+        result["part"] = part
     for model, config in models.items():
         if config["role"] == "dryrun":
             continue
@@ -87,7 +91,7 @@ def inventory(root=OUT_DIR, runs=None):
                     raise ValueError(f"{cond}: invalid request file")
                 result["requests"][cond] = digest
                 cache[cond] = rows
-            if runs is not None:
+            if runs is not None and model in wanted:
                 ids = [r["id"] for r in runner.select(cache[cond], **step.kwargs())]
                 folder = runs/model/cond
                 result["returned"][f"{model}/{cond}"] = verify_output(
@@ -98,9 +102,10 @@ def inventory(root=OUT_DIR, runs=None):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--runs",type=Path)
+    p.add_argument("--part",choices=plan.PARTS,default="core",help="which return --runs holds")
     p.add_argument("--out",type=Path,required=True)
     args = p.parse_args()
-    data = inventory(runs=args.runs)
+    data = inventory(runs=args.runs, part=args.part)
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(data,sort_keys=True,indent=2)+"\n",encoding="utf-8",newline="\n")
     print(sha(args.out),args.out)

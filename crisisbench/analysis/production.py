@@ -12,6 +12,10 @@ secondary comparison, is estimated once for the ladder family under the register
 again under the three-year sensitivity. Results and tables are written once into a new folder; nothing is
 overwritten, so a rerun cannot silently replace numbers already looked at.
 
+The study comes in parts (crisisbench.run.plan.PARTS), each run by itself into its own folder. The core
+scores its main models and has no ladder. The optional "deepseek" part scores one more family the same
+way. The optional "ladder" part estimates only the ladder, taking its two newest rungs from the locked core.
+
     python -m crisisbench.analysis.production --runs data/crisisbench/runs --return-sha256 <H> \
         --dates data/crisisbench/paper/dates.json --dates-sha256 <D> --out data/crisisbench/paper/production
 """
@@ -26,7 +30,7 @@ import yaml
 
 from crisisbench import OUT_DIR
 from crisisbench.analysis import baselines, diagnostic, identification as ident, scoring
-from crisisbench.run import freeze, runner
+from crisisbench.run import freeze, plan, runner
 
 FIRST_SCORED = 2005
 LAST_YEAR = 2025
@@ -100,8 +104,9 @@ def formal(est: dict, boot: int) -> dict:
     return out
 
 
-def analyse(mains: dict[str, ident.ModelData], ladder: list[ident.ModelData], labels: dict, macro: dict,
+def analyse(mains: dict[str, ident.ModelData], ladder: list[ident.ModelData] | None, labels: dict, macro: dict,
             v: dict, boot: int = BOOT, seed: int = SEED, ladder_three_year: list | None = None) -> dict:
+    """ladder=None: the five releases are not all in this part, so no ladder is estimated."""
     forecasts = baselines.all_baselines(labels, macro)
     base = {n: _window(f) for n, f in forecasts.items()}
     out = {"baselines": {n: scoring.compare(f, base["country"], labels) for n, f in base.items() if n != "country"},
@@ -123,7 +128,8 @@ def analyse(mains: dict[str, ident.ModelData], ladder: list[ident.ModelData], la
     # The ladder is secondary: the registered primary is the implant survival test
     # (crisisbench.analysis.implant). Dates use the two-year support rule; the three-year rule is
     # reported beside it as a sensitivity when its dates are supplied.
-    out["ladder"] = ladder_comparison(ladder, labels, v, boot, seed)
+    if ladder is not None:
+        out["ladder"] = ladder_comparison(ladder, labels, v, boot, seed)
     if ladder_three_year is not None:
         out["ladder_three_year"] = ladder_comparison(ladder_three_year, labels, v, boot, seed)
     out["diagnostic"] = diagnostic.diagnose(out)
@@ -221,29 +227,33 @@ def tables(rep: dict) -> dict[str, str]:
         e = r["identification"].get("estimates", {})
         cells = [f"{_num(e[k]['point'])} ({_num(e[k]['se'])})" if k in e else "--" for k in est]
         rows.append(f"{name.replace('_', ' ')} & " + " & ".join(cells) + r" \\")
-    for i, (key, label) in enumerate((("ladder", "Ladder, two-year rule"),
-                                      ("ladder_three_year", "Ladder, three-year rule"))):
+    out = {}
+    if rep["models"]:
+        premiums = "\n".join([r"\begin{tabular}{lrrrr}\toprule",
+                              r"Model & Transplant & Recall proxy & Neutering (upper) & Across cutoff \\ \midrule",
+                              *rows, r"\bottomrule\end{tabular}"])
+        out = {"llm_scores.tex": scores + "\n", "llm_premiums.tex": premiums + "\n"}
+    rows = []
+    for key, label in (("ladder", "Two years per side"), ("ladder_three_year", "Three years per side")):
         if key not in rep:
             continue
         lad = rep[key].get("bootstrap")
         if lad:
-            interval = ("95\\% interval [" + ", ".join(map(_num, lad["ci95"])) + "]"
-                        if "ci95" in lad else "interval withheld")
-            valid = f"{lad['valid_draws']}/{rep[key]['draws']} valid"
-            detail = f"{_num(lad['point'])} ({_num(lad['se'])}), {interval}, {valid}"
+            interval = "[" + ", ".join(map(_num, lad["ci95"])) + "]" if "ci95" in lad else "withheld"
+            rows.append(f"{label} & {_num(lad['point'])} ({_num(lad['se'])}) & {interval} & "
+                        f"{lad['valid_draws']}/{rep[key]['draws']}" + r" \\")
         else:
-            detail = "unavailable"
-        rule = r"\midrule " if i == 0 else ""
-        rows.append(rf"{rule}{label} & \multicolumn{{4}}{{l}}{{{detail}}} \\")
-    premiums = "\n".join([r"\begin{tabular}{lrrrr}\toprule",
-                          r"Model & Transplant & Recall proxy & Neutering (upper) & Across cutoff \\ \midrule",
-                          *rows, r"\bottomrule\end{tabular}"])
-    return {"llm_scores.tex": scores + "\n", "llm_premiums.tex": premiums + "\n"}
+            rows.append(rf"{label} & \multicolumn{{3}}{{l}}{{unavailable}} \\")
+    if rows:
+        out["llm_ladder.tex"] = "\n".join([r"\begin{tabular}{lrrr}\toprule",
+                                           r"Dating rule & Exposure coefficient & 95\% interval & Valid draws \\ \midrule",
+                                           *rows, r"\bottomrule\end{tabular}"]) + "\n"
+    return out
 
 
 # ── the locked production run ────────────────────────────────────────────────
 
-def check_locks(runs: Path, return_sha256: str, dates: Path, dates_sha256: str) -> dict:
+def check_locks(runs: Path, return_sha256: str, dates: Path, dates_sha256: str, part: str = "core") -> dict:
     from crisisbench.analysis import locked_ladder
     if freeze.sha(dates) != dates_sha256.lower():
         raise ValueError("the cutoff file does not match its recorded digest")
@@ -252,7 +262,9 @@ def check_locks(runs: Path, return_sha256: str, dates: Path, dates_sha256: str) 
         raise ValueError("the cutoff file was made from a different return")
     if "main" not in locked:
         raise ValueError("the cutoff file dates no main model: rerun the dates stage with this version")
-    locked_ladder.check_return(runs, return_sha256)
+    if locked.get("part") != part:
+        raise ValueError(f"the cutoff file belongs to the {locked.get('part')} part, not {part}")
+    locked_ladder.check_return(runs, return_sha256, part)
     return locked
 
 
@@ -288,37 +300,48 @@ def main(argv=None) -> None:
     ap.add_argument("--dates", type=Path, required=True)
     ap.add_argument("--dates-sha256", required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--part", choices=plan.PARTS, default="core", help="which return --runs holds")
     ap.add_argument("--boot", type=int, default=BOOT)
+    from crisisbench.analysis import locked_ladder, recall
+    locked_ladder.add_core_arguments(ap)
     a = ap.parse_args(argv)
     if a.out.exists():
         ap.error(f"{a.out} exists: production results are written once")
-    locked = check_locks(a.runs, a.return_sha256, a.dates, a.dates_sha256)
-    from crisisbench.analysis import recall
+    if a.part == "ladder":
+        locked_ladder.require_core(ap, a)
+    locked = check_locks(a.runs, a.return_sha256, a.dates, a.dates_sha256, a.part)
+    sources = {a.part: (a.runs, locked)}
+    digests = {"part": a.part, "return_sha256": a.return_sha256.lower(), "dates_sha256": a.dates_sha256.lower()}
+    if a.part == "ladder":
+        sources["core"] = (a.core_runs, check_locks(a.core_runs, a.core_return_sha256, a.core_dates,
+                                                    a.core_dates_sha256))
+        digests.update(core_return_sha256=a.core_return_sha256.lower(), core_dates_sha256=a.core_dates_sha256.lower())
     cfg = yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]
     labels = scoring.load_labels()
     req = OUT_DIR / "requests"
     mains = {k: ident.load_model(k, a.runs / k, req, cutoff_of(locked["main"][k]), labels,
                                  raw_only=cutoff_of(locked["main"][k]) is None)
-             for k, m in cfg.items() if m["role"] == "main"}
-    ladder = [ident.load_model(k, a.runs / k, req, cutoff_of(locked["releases"][k]), labels, raw_only=True)
-              for k, m in cfg.items() if m["role"] == "ladder"]
-    if any("step3" not in locked["releases"][r.name] for r in ladder):
-        raise ValueError("the cutoff file lacks the three-year sensitivity: rerun the dates stage with this version")
-    ladder3 = [dataclasses.replace(r, cutoff=cutoff_of(locked["releases"][r.name], "step3")) for r in ladder]
+             for k in plan.part_models(a.part, cfg, "main")}
+    ladder = ladder3 = None
+    if a.part == "ladder":
+        # models.yaml order, oldest release first
+        rungs = [(k, *sources[plan.part_of(k)]) for k, m in cfg.items() if m["role"] == "ladder"]
+        if any("step3" not in lock["releases"][k] for k, _, lock in rungs):
+            raise ValueError("the cutoff file lacks the three-year sensitivity: rerun the dates stage with this version")
+        ladder = [ident.load_model(k, runs / k, req, cutoff_of(lock["releases"][k]), labels, raw_only=True)
+                  for k, runs, lock in rungs]
+        ladder3 = [dataclasses.replace(r, cutoff=cutoff_of(lock["releases"][k], "step3"))
+                   for r, (k, _, lock) in zip(ladder, rungs, strict=True)]
     v = ident.coverage_scale(recall.coverage_from_gdelt())
     rep = analyse(mains, ladder, labels, baselines.macro_features(), v, a.boot, ladder_three_year=ladder3)
-    rep.update({"return_sha256": a.return_sha256.lower(), "dates_sha256": a.dates_sha256.lower(),
-                "labels_sha256": freeze.sha(OUT_DIR / "labels.csv"), "synthetic": False})
-    from crisisbench.run.plan import steps_for
+    rep.update({**digests, "labels_sha256": freeze.sha(OUT_DIR / "labels.csv"), "synthetic": False})
     conditions = {}
-    for key, model in cfg.items():
-        if model["role"] in ("main", "ladder"):
-            for step in steps_for(runner.load_config(key)):
-                conditions.setdefault(step.condition, []).append(key)
+    for key in plan.part_models(a.part, cfg):
+        for step in plan.steps_for(runner.load_config(key)):
+            conditions.setdefault(step.condition, []).append(key)
     rep["responses"] = response_accounting(a.runs, req, conditions)
     a.out.mkdir(parents=True)
-    from crisisbench.analysis.locked_ladder import write_once
-    digest = write_once(a.out / "results.json", rep)
+    digest = locked_ladder.write_once(a.out / "results.json", rep)
     for name, text in tables(rep).items():
         with (a.out / name).open("x", encoding="utf-8", newline="\n") as f:
             f.write(text)

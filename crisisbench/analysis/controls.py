@@ -88,20 +88,21 @@ def main(argv=None):
         ap.add_argument("--"+name, type=Path, required=True)
     for name in ("return","dates","items"):
         ap.add_argument("--"+name+"-sha256", required=True)
+    ap.add_argument("--part", choices=("core", "deepseek"), default="core", help="which return --runs holds")
     a = ap.parse_args(argv)
     path = OUT_DIR/"poison"/"items.json"
     if freeze.sha(path) != a.items_sha256.lower():
         ap.error("planted item inventory changed")
-    production.check_locks(a.runs, a.return_sha256, a.dates, a.dates_sha256)
+    production.check_locks(a.runs, a.return_sha256, a.dates, a.dates_sha256, a.part)
     labels, items = scoring.load_labels(), freeze.read(path)
     if (len(items) != len({i["id"] for i in items}) or not items or
             any(labels.get((i["iso2"],i["year"],i["crisis_type"])) != i["onset"]
                 or i["id"] != f"{i['iso2']}-{i['year']}-01-01" for i in items)):
         raise ValueError("planted item inventory inconsistent with labels")
     cfg = yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))["models"]
-    names = sorted(k for k,m in cfg.items() if m["role"] == "main" and plan.kind(m) == "full")
+    names = sorted(k for k in plan.part_models(a.part, cfg, "main") if plan.kind(cfg[k]) == "full")
     rep = {"return_sha256":a.return_sha256.lower(), "dates_sha256":a.dates_sha256.lower(),
-           "items_sha256":a.items_sha256.lower(), "exploratory":True,
+           "items_sha256":a.items_sha256.lower(), "exploratory":True, "part":a.part,
            "models":evaluate(a.runs, OUT_DIR/"requests", names, labels, items)}
     print(locked_ladder.write_once(a.out, rep), a.out)
 

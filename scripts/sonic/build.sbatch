@@ -4,6 +4,7 @@
 # The build pulls the pinned vLLM image from Docker Hub, so it needs a node with internet
 # access. Stage only on a host approved for builds.
 #SBATCH --job-name=cb-build
+#SBATCH --partition=shared
 #SBATCH -N 1
 #SBATCH -c 8
 #SBATCH -t 04:00:00

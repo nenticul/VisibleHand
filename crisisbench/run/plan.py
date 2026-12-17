@@ -57,6 +57,30 @@ PLANS = {
 }
 
 
+# The study is returned, locked and reported in parts. The core fits a 2 x H100 node and is complete
+# on its own: the primary test, its replication and every result for four model families. The other
+# two parts need 4 or 8 GPUs and are optional, separately from each other. "ladder" adds the older
+# rungs, without which there is no release ladder; "deepseek" adds one more model family. Each part has
+# its own digests and output folder, so an optional part cannot change a core number.
+OPTIONAL = {"ladder": ("qwen1.5-72b", "qwen2-72b", "qwen2.5-72b"),
+            "deepseek": ("dsv4-flash-think", "dsv4-flash-chat")}
+PARTS = ("core", *OPTIONAL)
+
+
+def part_of(model: str) -> str:
+    return next((p for p, keys in OPTIONAL.items() if model in keys), "core")
+
+
+def part_models(part: str, models: dict, role: str | None = None) -> list[str]:
+    """Keys of one part, in models.yaml order, without the dry-run pair."""
+    if part not in PARTS:
+        raise ValueError(f"unknown part {part}")
+    if missing := sorted({k for keys in OPTIONAL.values() for k in keys} - set(models)):
+        raise ValueError(f"optional models missing from models.yaml: {', '.join(missing)}")
+    return [k for k, m in models.items()
+            if m["role"] != "dryrun" and part_of(k) == part and role in (None, m["role"])]
+
+
 def kind(config: dict) -> str:
     if config.get("role") == "ladder":
         return "ladder"
