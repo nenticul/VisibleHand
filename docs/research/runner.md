@@ -101,9 +101,17 @@ Your cousin runs everything in this section themselves. No credentials are share
 
 ## Shard size
 
-The default is 128 requests per shard. That is large enough for vLLM's continuous batching to keep the GPUs
-busy, and small enough that a kill loses at most a few minutes. The shard size is part of the run's identity,
-so choose it before starting and keep it fixed.
+The default is 1,024 requests per shard (raised from 128 on 15 December 2026). A shard is handed to vLLM whole,
+and the next starts only when its last reply ends. With reasoning budgets of up to 8,192 tokens, a 128-request shard
+spends much of its time waiting on a few long replies with the GPUs nearly idle; 1,024 keeps continuous batching
+full until close to the end of each shard. A kill now loses one shard, at most tens of minutes.
+
+The size does not change what a forecast can be. Each request carries its own seed (`request_seed` in
+`backends.py`), derived from the request's ID, so its sampling does not depend on which shard or batch it ran in.
+vLLM's kernels are not bit-for-bit identical across batch compositions, but that was already true within a
+128-request shard under continuous batching, and the analysis never relies on bit-identical reruns. The shard size
+is part of the run's identity, so choose it before starting and keep it fixed; Princeton and any other site use the
+same default.
 
 ## Not done here
 

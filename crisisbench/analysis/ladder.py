@@ -94,13 +94,13 @@ def describe(weights, scores=None):
     return out
 
 
-def resample_breaks(scores, probes, labels, draws=1999, seed=18, strict=True):
+def resample_breaks(scores, probes, labels, draws=1999, seed=18, strict=True, min_segment=3):
     """Re-estimate breaks and ladder slopes on matched country/year draws.
 
     scores[name] maps (country, year, type) to realized log score.
     probes[name] are recall.scored rows with a fixed blind prediction.
-    All rungs must have a supported break in the full sample and again in a
-    draw. Unavailable draws stay missing. This sensitivity conditions on the
+    All rungs must have a supported break (min_segment years on each side) in
+    the full sample and again in a draw. Unavailable draws stay missing. This sensitivity conditions on the
     estimated blind benchmark. Break selection is nonregular, so no p-values
     or confidence claims are assigned to the resampled slopes.
     """
@@ -142,7 +142,7 @@ def resample_breaks(scores, probes, labels, draws=1999, seed=18, strict=True):
         n = weighted(cells)
         gaps = np.diff(weighted(lift)/np.maximum(1,n),axis=1)[:,0,:]
         precision = wt*np.prod(n,axis=1)/np.maximum(1,n.sum(axis=1))
-        fits = [recall.step_fit(years,gaps[j],precision[j]) for j in range(J)]
+        fits = [recall.step_fit(years,gaps[j],precision[j],min_segment=min_segment) for j in range(J)]
         cuts = [f["cutoff"] if f["cutoff"] is not None and
                 (not strict or f["scan_p_gaussian"] <= .05/J) else None for f in fits]
         if None in cuts or len(set(cuts)) < 2:
@@ -157,7 +157,7 @@ def resample_breaks(scores, probes, labels, draws=1999, seed=18, strict=True):
 
     cuts, original = fit(np.ones(C), np.ones(T))
     out = {"models": names, "cutoffs": cuts, "available": original is not None,
-           "matched_cells":len(keys), "strict":strict, "seed":seed, "point":original,
+           "matched_cells":len(keys), "strict":strict, "min_segment":min_segment, "seed":seed, "point":original,
            "conditional_on_blind":True}
     if original is None:
         return {**out, "reason":"unsupported breaks or insufficient variation"}
@@ -178,8 +178,9 @@ def resample_breaks(scores, probes, labels, draws=1999, seed=18, strict=True):
     return out
 
 
-def stress(labels, simulations=1000, seed=2701):
-    """Known designs and synthetic probe noise, conditional on actual yearly counts."""
+def stress(labels, simulations=1000, seed=2701, min_segment=3):
+    """Known designs and synthetic probe noise, conditional on actual yearly counts.
+    min_segment is the support rule: supported years required on each side of a break."""
     years = np.array(sorted({k[1] for k in labels}))
     n = np.array([sum(k[1]==t for k in labels) for t in years])
     y = np.array([sum(a for k,a in labels.items() if k[1]==t) for t in years])
@@ -201,7 +202,7 @@ def stress(labels, simulations=1000, seed=2701):
         signal = np.zeros(len(n)) if cut is None else .10*(years<=cut)
         counts = {"exact":0,"other":0,"edge":0,"none":0,"strict_exact":0,"strict_other":0}
         for path in noise + signal:
-            r = recall.step_fit(years,path,precision)
+            r = recall.step_fit(years,path,precision,min_segment=min_segment)
             if r["cutoff"] is None:
                 counts["edge" if "unsupported_break" in r else "none"] += 1
             else:
@@ -211,4 +212,4 @@ def stress(labels, simulations=1000, seed=2701):
                     counts["strict_"+category] += 1
         cases.append({"cut":cut,**counts})
     return {"years":years.tolist(),"cells":n.tolist(),"events":y.tolist(),
-            "seed":seed,"simulations":simulations,"designs":designs,"probe":cases}
+            "seed":seed,"simulations":simulations,"min_segment":min_segment,"designs":designs,"probe":cases}

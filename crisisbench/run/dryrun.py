@@ -48,15 +48,14 @@ def subset(requests_dir: Path = REQUESTS, folder: Path = FOLDER, countries=COUNT
     keep = set(countries)
     manifest = {"countries": list(countries), "files": {}}
     for path in sorted(Path(requests_dir).glob("*.jsonl")):
-        lines = [line for line in path.read_text(encoding="utf-8").splitlines()
-                 if line.strip() and request_country(json.loads(line)) in keep]
+        with path.open(encoding="utf-8") as f:
+            lines = [line.rstrip("\n") for line in f
+                     if line.strip() and request_country(json.loads(line)) in keep]
         body = "\n".join(lines) + "\n"
         (out / path.name).write_text(body, encoding="utf-8", newline="\n")
         manifest["files"][path.stem] = {"requests": len(lines),
                                         "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
-                                        "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-    for key in Path(requests_dir).glob("*.key.json"):          # scoring keys (the vintage probe's)
-        (out / key.name).write_bytes(key.read_bytes())
+                                        "source_sha256": manifest_digest(path)}
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8",
                                           newline="\n")
     return manifest
@@ -64,9 +63,15 @@ def subset(requests_dir: Path = REQUESTS, folder: Path = FOLDER, countries=COUNT
 
 # ── checks ────────────────────────────────────────────────────────────────────
 
+def manifest_digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
 def status_of(condition: str, out: dict, req: dict) -> str:
     """ok, a leakage status, or a failure (unparseable, truncated), with the condition's parser."""
     text, reasoning = out.get("text", ""), out.get("reasoning", "")
+    if out.get("finish_reason") == "length":
+        return "truncated"
     if condition in FORECAST_LIKE:
         from crisisbench.prompts.parse import parse
         return parse(text, date.fromisoformat(req["stated_date"]), reasoning, out.get("finish_reason")).status
@@ -130,6 +135,12 @@ def check(runs_root: Path = FOLDER / "runs", requests_dir: Path = FOLDER / "requ
                     missing.append(f"{name}/{step.condition}")
                     continue
                 m = json.loads(path.read_text(encoding="utf-8"))
+                from crisisbench.run.freeze import verify_output
+                try:
+                    check = report[name][step.condition]
+                    verify_output(path.parent, cfg, step, m["identity"]["requests_sha256"], check["expected"])
+                except (ValueError, FileNotFoundError):
+                    report[name][step.condition]["passes"] = False
                 ident = m["identity"]
                 sel = ident.get("selection", {})
                 if (m["backend"].get("backend") != "vllm" or ident.get("backend") != m["backend"]

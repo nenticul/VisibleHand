@@ -1,0 +1,179 @@
+{
+  "primary": {
+    "trials": 500,
+    "bootstrap": 1999,
+    "fixed_reference": 0.0031970116863827003,
+    "fixed_se": 0.020674980270856725,
+    "randomization_sd": 0.012252742074910845,
+    "mean_se": 0.02048383481306001,
+    "arms": {
+      "outcome": {
+        "onsets": 70,
+        "cells": 5018
+      },
+      "placebo": {
+        "onsets": 74,
+        "cells": 5025
+      }
+    },
+    "scenarios": [
+      {
+        "fraction": 0.0,
+        "survives": 0.0,
+        "gated_in": 0,
+        "reject_before_gate": 0,
+        "reject_and_pass": 0
+      },
+      {
+        "fraction": 0.25,
+        "survives": 0.0,
+        "gated_in": 20,
+        "reject_before_gate": 0,
+        "reject_and_pass": 0
+      },
+      {
+        "fraction": 0.5,
+        "survives": 0.0,
+        "gated_in": 368,
+        "reject_before_gate": 0,
+        "reject_and_pass": 0
+      },
+      {
+        "fraction": 0.5,
+        "survives": 0.4,
+        "gated_in": 368,
+        "reject_before_gate": 9,
+        "reject_and_pass": 9
+      },
+      {
+        "fraction": 1.0,
+        "survives": 1.0,
+        "gated_in": 500,
+        "reject_before_gate": 500,
+        "reject_and_pass": 500
+      }
+    ]
+  },
+  "dating": [
+    {
+      "ar": 0.0,
+      "cut": null,
+      "minimum": 2,
+      "panels": 1000,
+      "any_strict": 24,
+      "any_dated": 751,
+      "spurious_stagger": 352,
+      "exact_rungs": null
+    },
+    {
+      "ar": 0.0,
+      "cut": null,
+      "minimum": 3,
+      "panels": 1000,
+      "any_strict": 21,
+      "any_dated": 671,
+      "spurious_stagger": 245,
+      "exact_rungs": null
+    },
+    {
+      "ar": 0.0,
+      "cut": 2023,
+      "minimum": 2,
+      "panels": 1000,
+      "any_strict": 605,
+      "any_dated": 1000,
+      "spurious_stagger": 642,
+      "exact_rungs": 3081
+    },
+    {
+      "ar": 0.0,
+      "cut": 2023,
+      "minimum": 3,
+      "panels": 1000,
+      "any_strict": 102,
+      "any_dated": 630,
+      "spurious_stagger": 189,
+      "exact_rungs": 0
+    },
+    {
+      "ar": 0.0,
+      "cut": 2024,
+      "minimum": 2,
+      "panels": 1000,
+      "any_strict": 39,
+      "any_dated": 773,
+      "spurious_stagger": 407,
+      "exact_rungs": 0
+    },
+    {
+      "ar": 0.0,
+      "cut": 2024,
+      "minimum": 3,
+      "panels": 1000,
+      "any_strict": 25,
+      "any_dated": 639,
+      "spurious_stagger": 255,
+      "exact_rungs": 0
+    },
+    {
+      "ar": 0.65,
+      "cut": null,
+      "minimum": 2,
+      "panels": 1000,
+      "any_strict": 573,
+      "any_dated": 940,
+      "spurious_stagger": 726,
+      "exact_rungs": null
+    },
+    {
+      "ar": 0.65,
+      "cut": null,
+      "minimum": 3,
+      "panels": 1000,
+      "any_strict": 570,
+      "any_dated": 926,
+      "spurious_stagger": 661,
+      "exact_rungs": null
+    },
+    {
+      "ar": 0.65,
+      "cut": 2023,
+      "minimum": 2,
+      "panels": 1000,
+      "any_strict": 919,
+      "any_dated": 1000,
+      "spurious_stagger": 802,
+      "exact_rungs": 2521
+    },
+    {
+      "ar": 0.65,
+      "cut": 2023,
+      "minimum": 3,
+      "panels": 1000,
+      "any_strict": 523,
+      "any_dated": 793,
+      "spurious_stagger": 394,
+      "exact_rungs": 0
+    },
+    {
+      "ar": 0.65,
+      "cut": 2024,
+      "minimum": 2,
+      "panels": 1000,
+      "any_strict": 568,
+      "any_dated": 931,
+      "spurious_stagger": 686,
+      "exact_rungs": 0
+    },
+    {
+      "ar": 0.65,
+      "cut": 2024,
+      "minimum": 3,
+      "panels": 1000,
+      "any_strict": 558,
+      "any_dated": 900,
+      "spurious_stagger": 590,
+      "exact_rungs": 0
+    }
+  ]
+}

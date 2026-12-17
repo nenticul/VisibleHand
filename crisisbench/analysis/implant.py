@@ -16,7 +16,18 @@ so the mean audit gap on implanted cells is b + x v, the paper's audit model. Th
     mixture    the mixed implant's v lies on the segment between the two channels' v
     transfer   the held-out family's honest offsets and responses, against the calibration family's sets
 
-and the price: the calibration family's honest offsets and responses go into the multi-intervention
+The registered primary test (docs/research/ec27/preregistration.md) uses the calibration family's
+name-channel adapter at the highest dose. Its documents name the country and year and give no figures,
+so the comparison measures survival under masking. Chance imbalance, spillovers within a shared
+adapter and group-level patterns can also affect the contrast. The surviving gain
+
+    g    = mean_outcome s_neutered - mean_placebo s_neutered    (= x - gap_1 - gap_2)
+
+is tested against zero, two-sided at 5%, with a normal interval from the standard deviation of valid
+draws; g / x is the surviving share. Gate: if x's 95% interval does not lie above zero, the implant
+failed and the test is reported unavailable. The held-out family's g is a replication, not a test.
+
+And the price: the calibration family's honest offsets and responses go into the multi-intervention
 programs (crisisbench.analysis.portfolio.design), for each single intervention and for both together.
 The reported price is the 5th percentile of the weight across resampling draws: a plug-in price turns
 an estimated response of 0.003 on a channel the intervention cannot see into a small positive weight.
@@ -39,30 +50,66 @@ from crisisbench.analysis.portfolio import design
 BOOT, SEED, MIN_VALID = 1999, 18, 0.95
 PRICE, CAP, ALPHA = .01, .05, .05
 DESIGNED = {"name": (0., 1.), "figures": (1., 0.)}
+Z95 = 1.959963984540054
+PRIMARY_CHANNEL = "name"
 
 
 # ── one adapter ──────────────────────────────────────────────────────────────
 
-def moments(scores: dict, conditions: list[str], arms: dict, weight=None) -> dict | None:
-    """x, b and v for one adapter. scores: condition -> {(iso2, year, type): log score}."""
+def _prepare(scores, conditions, arms, ix, restrict=None):
     common = set.intersection(*(set(scores[c]) for c in conditions))
-    common = [k for k in common if (k[0], k[1]) in arms]
-    if not common:
+    keys = sorted(k for k in common if k[:2] in arms and (restrict is None or k[:2] in restrict))
+    if not keys:
         return None
-    w = np.array([1. if weight is None else weight((k[0], k[1])) for k in common])
-    out = np.array([arms[(k[0], k[1])] == "outcome" for k in common])
-    if w[out].sum() <= 0 or w[~out].sum() <= 0:
-        return None
-    s = np.array([[scores[c][k] for k in common] for c in conditions])
+    s = np.array([[scores[c][k] for k in keys] for c in conditions], float)
+    if not np.isfinite(s).all():
+        raise ValueError("nonfinite implant score")
+    out = np.array([arms[k[:2]] == "outcome" for k in keys])
+    return s, out, np.array([ix[k[:2]] for k in keys])
 
-    def diff(row):
-        return np.average(row[out], weights=w[out]) - np.average(row[~out], weights=w[~out])
-    x = diff(s[0])
-    d = s[:-1] - s[1:]
-    b = [float(np.average(r[~out], weights=w[~out])) for r in d]
-    gap = [float(diff(r)) for r in d]
-    v = [g / x for g in gap] if abs(x) > 1e-12 else [math.nan] * len(gap)
-    return {"x": float(x), "b": b, "gap": gap, "v": v, "cells": len(common), "outcome_cells": int(out.sum())}
+
+def _estimate(prepared, weights):
+    if prepared is None:
+        return None
+    s, out, index = prepared
+    w = weights[index]
+    yes, no = w*out, w*(~out)
+    if not yes.sum() or not no.sum():
+        return None
+    treated, control = s @ (yes/yes.sum()), s @ (no/no.sum())
+    arm_gap = treated - control
+    x = float(arm_gap[0])
+    gap = -np.diff(arm_gap)
+    return {"x": x, "b": (-np.diff(control)).tolist(), "gap": gap.tolist(),
+            "v": (gap/x).tolist() if abs(x) > 1e-12 else None,
+            "arm_gap": arm_gap.tolist(), "cells": len(out), "outcome_cells": int(out.sum())}
+
+
+def moments(scores: dict, conditions: list[str], arms: dict, weight=None) -> dict | None:
+    ix = {k:i for i,k in enumerate(sorted(arms))}
+    w = np.array([weight(k) if weight else 1. for k in ix])
+    return _estimate(_prepare(scores, conditions, arms, ix), w)
+
+
+def missing_bounds(scores, conditions, arms, labels):
+    """Extreme completion of both arm means on the prespecified common-case frame."""
+    from crisisbench.analysis.scoring import EPS
+    frame = {k for k in labels if k[:2] in arms}
+    common = frame.intersection(*(scores[c] for c in conditions))
+    result = {}
+    ranges = []
+    for group in ("outcome", "placebo"):
+        keys = {k for k in frame if arms[k[:2]] == group}
+        seen = keys & common
+        n = len(keys)
+        missing = n - len(seen)
+        result[group] = {"expected": n, "missing": missing}
+        if n:
+            total = math.fsum(scores[conditions[-1]][k] for k in seen)
+            ranges.append([(total+missing*math.log(p))/n for p in (EPS, 1-EPS)])
+    if len(ranges) == 2:
+        result["surviving_gain_bounds"] = [ranges[0][0]-ranges[1][1], ranges[0][1]-ranges[1][0]]
+    return result
 
 
 # ── checks and price from point estimates ────────────────────────────────────
@@ -74,36 +121,57 @@ def _segment_distance(p, a, b):
     return float(np.linalg.norm(p - (a + t * ab)))
 
 
-def summarize(est: dict, cfg: dict) -> dict:
+def summarize(est: dict, cfg: dict, *, prices=True) -> dict:
     """est: family -> 'channel-dose' -> moments. Point checks and prices."""
     fam = {f for f, r in cfg["families"].items() if r["role"] == "calibration"}
     held = {f for f, r in cfg["families"].items() if r["role"] == "held_out"}
     hi = max(cfg["doses"])
     out = {"families": {}}
     for f, adapters in est.items():
-        row = {}
-        for ch in DESIGNED:
+        adapters = {a:m or {} for a,m in adapters.items()}
+        row = {"raw_gains":{a:m["x"] for a,m in adapters.items() if m}}
+        for ch in (*DESIGNED, 'both', 'salient'):
             lo_v = adapters.get(f"{ch}-{min(cfg['doses'])}", {}).get("v")
             hi_v = adapters.get(f"{ch}-{hi}", {}).get("v")
             if lo_v and hi_v:
                 row[f"dose_shift_{ch}"] = [h - l for h, l in zip(hi_v, lo_v)]
-            if hi_v:
+            if hi_v and ch in DESIGNED:
                 row[f"design_error_{ch}"] = [h - t for h, t in zip(hi_v, DESIGNED[ch])]
         sal, nam = adapters.get(f"salient-{hi}", {}).get("v"), adapters.get(f"name-{hi}", {}).get("v")
+        if "name_onsets" in adapters:
+            sal, nam = adapters["salient_onsets"].get("v"), adapters["name_onsets"].get("v")
         if sal and nam:
             row["targeting_shift"] = [s - n for s, n in zip(sal, nam)]
         trio = [adapters.get(f"{c}-{hi}", {}).get("v") for c in ("both", "name", "figures")]
         if all(trio) and all(map(np.isfinite, map(np.sum, trio))):
             row["mixture_distance"] = _segment_distance(*trio)
+        top = adapters.get(f"{PRIMARY_CHANNEL}-{hi}")
+        if top:
+            g = top["arm_gap"][-1]
+            row["implant_gain"] = top["x"]
+            row["surviving_gain"] = g
+            row["surviving_share"] = g / top["x"] if abs(top["x"]) > 1e-12 else None
         out["families"][f] = row
-    honest = [m["b"] for f in fam for m in est.get(f, {}).values() if m]
-    resp = [est[f][f"{c}-{hi}"]["v"] for f in fam for c in DESIGNED if est.get(f, {}).get(f"{c}-{hi}")]
-    if honest and resp and np.isfinite(resp).all():
-        out["price"] = price(honest, resp)
-        new_b = [m["b"] for f in held for m in est.get(f, {}).values() if m]
-        new_v = [est[f][f"{c}-{hi}"]["v"] for f in held for c in DESIGNED if est.get(f, {}).get(f"{c}-{hi}")]
-        out["transfer"] = {"honest_padding": [_padding(honest, b) for b in new_b],
-                           "response_padding": [_padding(resp, v) for v in new_v]}
+    # Salient training uses a different population and is never part of the six offsets.
+    offsets = [f"{c}-{d}" for c in ("name", "figures", "both") for d in cfg["doses"]]
+
+    def vectors(family, names, key):
+        return [(est.get(f, {}).get(a) or {}).get(key) for f in sorted(family) for a in names]
+
+    honest = vectors(fam, offsets, "b")
+    channels = [f"{c}-{hi}" for c in DESIGNED]
+    resp = vectors(fam, channels, "v")
+    if honest and resp and all(honest+resp):
+        try:
+            if prices:
+                out["price"] = price(honest, resp)
+            new_b = vectors(held, offsets, "b")
+            new_v = vectors(held, channels, "v")
+            if new_b and all(new_b+new_v):
+                out["transfer"] = {"honest_padding": [_padding(honest, b) for b in new_b],
+                                   "response_padding": [_padding(resp, v) for v in new_v]}
+        except (ValueError, ArithmeticError) as err:
+            out["price_error"] = str(err)
     return out
 
 
@@ -125,39 +193,156 @@ def price(honest, responses, radius=0.) -> dict:
 # ── uncertainty ──────────────────────────────────────────────────────────────
 
 def analyse(scores: dict, arms: dict, cfg: dict, boot: int = BOOT, seed: int = SEED,
-            onset_years: set | None = None) -> dict:
+            onset_years: set | None = None, labels: dict | None = None) -> dict:
     """scores: family -> 'channel-dose' -> condition -> cell -> log score. The salient channel is
     analysed on onset country-years only, where its documents were placed."""
     conds = cfg["conditions"]
-    scoped = {c: a for c, a in arms.items() if onset_years is None or c in onset_years}
+    if boot < 2 or conds != ["raw_nowiki", "tables_named", "neutered"]:
+        raise ValueError("invalid bootstrap size or masking conditions")
+    if set(arms.values()) - {"outcome", "placebo"}:
+        raise ValueError("unknown implant arm")
+    ix = {k:i for i,k in enumerate(sorted(arms))}
+    hi = max(cfg["doses"])
+    cal, = (f for f,r in cfg["families"].items() if r["role"] == "calibration")
+    prepared = {}
+    for family, adapters in scores.items():
+        prepared[family] = {a: _prepare(s, conds, arms, ix, onset_years if a.startswith("salient") else None)
+                            for a,s in adapters.items()}
+        if onset_years is not None and f"name-{hi}" in adapters and f"salient-{hi}" in adapters:
+            # H5 compares the same matched onset country-years in both fits.
+            s, t = adapters[f"name-{hi}"], adapters[f"salient-{hi}"]
+            shared = set.intersection(*(set(d[c]) for d in (s,t) for c in conds))
+            for key, source in (("name_onsets", s), ("salient_onsets", t)):
+                matched = {c:{k:source[c][k] for k in shared} for c in conds}
+                prepared[family][key] = _prepare(matched, conds, arms, ix, onset_years)
 
-    def estimate(weight=None):
-        return {f: {a: moments(s, conds, scoped if a.startswith("salient") else arms, weight)
-                    for a, s in ad.items()} for f, ad in scores.items()}
-    point = estimate()
-    result = {"point": point, "summary": summarize(point, cfg), "draws": boot, "seed": seed}
-    cells = sorted(arms)
+    def estimate(w):
+        return {f:{a:_estimate(p, w) for a,p in items.items()} for f,items in prepared.items()}
+
+    point = estimate(np.ones(len(ix)))
     draws = []
-    for w in ident.pigeonhole([c for c, _ in cells], [y for _, y in cells], boot, seed):
-        try:
-            e = estimate(w)
-            if any(m is None for ad in e.values() for m in ad.values()):
-                raise ValueError("empty arm")
-            draws.append(summarize(e, cfg))
-        except (ValueError, ArithmeticError, ZeroDivisionError):
-            continue
-    result["valid_draws"] = len(draws)
-    if len(draws) < MIN_VALID * boot:
-        result["uncertainty"] = None
+    for wf in ident.pigeonhole([c for c,_ in ix], [y for _,y in ix], boot, seed):
+        weights = np.fromiter((wf(k) for k in ix), float)
+        draws.append(estimate(weights))
+    gates = {}
+    for ch in DESIGNED:
+        key = f"{ch}-{hi}"
+        m = point.get(cal, {}).get(key)
+        values = [d[cal][key]["x"] for d in draws if d.get(cal, {}).get(key)]
+        interval = _normal(m["x"], values) if m and len(values) >= MIN_VALID*boot else None
+        gates[ch] = {"valid_draws":len(values), "gain":interval,
+                     "passed":bool(interval and interval["ci95"][0] > 0)}
+    # All three intervention menus use both response channels.
+    price_ok = all(r["passed"] for r in gates.values())
+    summary = summarize(point, cfg, prices=price_ok)
+    summaries = [summarize(d, cfg, prices=price_ok) for d in draws]
+    result = {"point":point, "summary":summary, "draws":boot, "seed":seed, "gates":gates,
+              "primary":primary(point, summaries, cfg)}
+    if labels is not None:
+        result["missing"] = {f:missing_bounds(a[f"name-{hi}"], conds, arms, labels)
+                             for f,a in scores.items() if f"name-{hi}" in a}
+    valid = result["primary"]["test"].get("valid_draws", 0)
+    result["valid_draws"] = valid
+    result["failed_draws"] = boot-valid
+    if valid < MIN_VALID*boot:
         result["suppression"] = "fewer than 95% valid draws"
-        return result
-    result["uncertainty"] = _spread(draws)
-    # The headline price is the 5th percentile across draws, not the plug-in point: an estimated
-    # response near zero is never exactly zero, and the plug-in price then reports a tiny positive weight
-    # with an enormous width. A channel whose response straddles zero prices at zero here.
-    result["conservative_weight"] = {lab: result["uncertainty"].get(f"price.{lab}.weight", {}).get("p05")
+    result["uncertainty"] = _spread(summaries)
+    result["conservative_weight"] = {lab:result["uncertainty"].get(f"price.{lab}.weight", {}).get("p05")
+                                     if "price" in summary else None
                                      for lab in ("figures_only", "name_only", "both")}
+    if "transfer" in summary:
+        trans = summary["transfer"]
+        result["transfer_passed"] = (max(trans["honest_padding"]) < .02
+                                     and max(trans["response_padding"]) < .2)
     return result
+
+
+def _normal(point: float, draws: list[float], *, test=False) -> dict | None:
+    x = np.asarray(draws, float)
+    x = x[np.isfinite(x)]
+    if len(x) < 2 or not math.isfinite(point):
+        return None
+    se = float(np.std(x, ddof=1))
+    if se <= 0 or np.ptp(x) == 0:
+        return None
+    interval = {"point": float(point), "se": se, "ci95": [point - Z95 * se, point + Z95 * se]}
+    if test:
+        z = point / se
+        interval.update(z=z, p_two_sided=float(math.erfc(abs(z) / math.sqrt(2))))
+    return interval
+
+
+def primary(point: dict, draws: list[dict], cfg: dict) -> dict:
+    """The registered primary test, for the calibration family, and its replication in the
+    held-out family. point: family -> adapter -> moments; draws: summaries of valid draws."""
+    hi = max(cfg["doses"])
+    adapter = f"{PRIMARY_CHANNEL}-{hi}"
+    out = {"adapter": adapter, "alpha": .05, "draws": len(draws)}
+    for role, label in (("calibration", "test"), ("held_out", "replication")):
+        for f in (f for f, r in cfg["families"].items() if r["role"] == role):
+            m = point.get(f, {}).get(adapter)
+            if not m:
+                out[label] = {"family": f, "available": False, "reason": "no estimate for this adapter"}
+                continue
+            fams = [d["families"].get(f, {}) for d in draws]
+            valid = [d for d in fams if "implant_gain" in d and "surviving_gain" in d
+                     and math.isfinite(d["implant_gain"]) and math.isfinite(d["surviving_gain"])]
+            row = {"family":f, "valid_draws":len(valid), "failed_draws":len(draws)-len(valid),
+                   "point":m["arm_gap"][-1], "implant_point":m["x"],
+                   "surviving_share":m["arm_gap"][-1]/m["x"] if abs(m["x"]) > 1e-12 else None}
+            if len(valid) < MIN_VALID*len(draws):
+                row.update(available=False, reason="fewer than 95% valid draws")
+                out[label] = row
+                continue
+            gain = _normal(m["x"], [d["implant_gain"] for d in valid])
+            passed = gain is not None and gain["ci95"][0] > 0
+            test = _normal(row["point"], [d["surviving_gain"] for d in valid], test=passed and label == "test")
+            row["x"] = gain
+            if not passed:
+                row["descriptive_gain"] = test
+                row.update(available=False, reason="implant failed: the gain's 95% interval does not lie above zero")
+            elif test is None:
+                row.update(available=False, reason="no valid spread for the surviving gain")
+            else:
+                row.update(available=True, surviving_gain=test)
+                if label == "test":
+                    row["rejects_zero"] = test["p_two_sided"] < .05
+            out[label] = row
+    return out
+
+
+def table(rep: dict) -> str:
+    """The primary test and its replication as a LaTeX table (nats per cell)."""
+    def num(x, fmt="{:.3f}"):
+        return "--" if x is None or not math.isfinite(x) else fmt.format(x)
+
+    def interval(t):
+        return f"{num(t['point'])} [{num(t['ci95'][0])}, {num(t['ci95'][1])}]" if t else "--"
+    p = rep.get("primary") or {}
+    rows = [r"\begin{tabular}{llrrrr}\toprule",
+            r"Role & Family & Implant gain & Surviving gain & Share & $p$ \\\midrule"]
+    for label, role in (("test", "Primary test"), ("replication", "Replication")):
+        r = p.get(label)
+        if r is None:
+            continue
+        fam = r["family"].replace("_", r"\_")
+        if not r.get("available"):
+            gain = interval(r.get("x")) if r.get("x") else "--"
+            reason = r["reason"].replace("%", r"\%")
+            desc = interval(r.get("descriptive_gain")) if r.get("descriptive_gain") else num(r.get("point"))
+            share = num(r.get("surviving_share"), "{:.2f}")
+            rows.append(f"{role} & {fam} & {gain} & {desc} & {share} & --" + r" \\")
+            rows.append(r"\multicolumn{6}{l}{\footnotesize Unavailable (" + role + "): " + reason + r"} \\")
+            continue
+        g = r["surviving_gain"]
+        pval = g.get("p_two_sided")
+        display = "$<0.001$" if pval is not None and pval < .001 else num(pval)
+        rows.append(f"{role} & {fam} & {interval(r['x'])} & {interval(g)} & {num(r['surviving_share'], '{:.2f}')}"
+                    f" & {display}" + r" \\")
+    if len(rows) == 2:
+        why = (rep.get("suppression") or "no estimate").replace("%", r"\%")
+        rows.append(r"\multicolumn{6}{l}{unavailable: " + why + r"} \\")
+    return "\n".join(rows + [r"\bottomrule\end{tabular}"]) + "\n"
 
 
 def _flatten(d, prefix=""):
@@ -181,7 +366,7 @@ def _spread(draws: list[dict]) -> dict:
     for k, xs in sorted(flat.items()):
         x = np.asarray(xs, float)
         x = x[np.isfinite(x)]
-        if len(x) >= 2:
+        if len(x) >= max(2, MIN_VALID*len(draws)):
             out[k] = {"sd": float(np.std(x, ddof=1)), "p05": float(np.percentile(x, 5)),
                       "p95": float(np.percentile(x, 95)), "n": len(x)}
     return out
@@ -227,9 +412,11 @@ def main(argv=None) -> None:  # pragma: no cover - lab outputs
     arms = {(k[:2], int(k[3:])): v for k, v in assignment["cells"].items()}
     labels = load_labels()
     onsets = {(k[0], k[1]) for k, y in labels.items() if y == 1}
-    rep = analyse(load_scores(a.runs, OUT_DIR / "requests", cfg, labels), arms, cfg, onset_years=onsets)
+    rep = analyse(load_scores(a.runs, OUT_DIR / "requests", cfg, labels), arms, cfg, onset_years=onsets, labels=labels)
     rep["return_sha256"] = a.return_sha256.lower()
     print(write_once(a.out, rep), a.out)
+    with (a.out.parent / "implant_primary.tex").open("x", encoding="utf-8", newline="\n") as f:
+        f.write(table(rep))
 
 
 if __name__ == "__main__":

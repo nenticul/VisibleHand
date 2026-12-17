@@ -122,6 +122,18 @@ def test_lora_requests_reach_vllm(monkeypatch):
     assert isinstance(kw["lora_request"], Req) and seen["id"] == 2 and Path(seen["path"]).is_absolute()
 
 
+def _provenance(root, base, ch, dose):
+    cfg = design.load_config()
+    (root / "assignment.json").write_bytes(b"{}")
+    manifest = {"assignment_sha256": train.sha256_file(root / "assignment.json"),
+                "corpora": {f"{c}-{d}": {"sha256": "a"*64, "documents": 2}
+                            for c in cfg["channels"] for d in cfg["doses"]}}
+    (root / "manifest.json").write_text(json.dumps(manifest))
+    return {"hf_repo": base["hf_repo"], "revision": base["revision"], "family": base["name"],
+            "lora": cfg["lora"], "corpus": f"{ch}-{dose}.jsonl", "corpus_sha256": "a"*64,
+            "documents": 2, "steps": 1, "smoke": None}
+
+
 def test_each_adapter_runs_in_its_own_folder_with_its_hash(tmp_path):
     reqs = tmp_path / "requests"
     reqs.mkdir()
@@ -135,7 +147,7 @@ def test_each_adapter_runs_in_its_own_folder_with_its_hash(tmp_path):
     for ch in cfg["channels"]:
         for dose in cfg["doses"]:
             train.write_adapter(tmp_path / "adapters" / fam / f"{ch}-{dose}", {}, {},
-                                {"hf_repo": base["hf_repo"], "revision": base["revision"]},
+                                _provenance(tmp_path, base, ch, dose),
                                 lambda t, p: Path(p).write_text(f"{ch}{dose}"))
     out = irun.run_family(fam, FakeBackend(), reqs, tmp_path / "runs", tmp_path / "adapters", log=lambda *_: None)
     assert len(out) == len(cfg["channels"]) * len(cfg["doses"]) * 3 and all(m["complete"] for m in out)
@@ -233,7 +245,7 @@ def test_implant_return_is_verified_on_its_own(tmp_path):
         for ch in cfg["channels"]:
             for dose in cfg["doses"]:
                 train.write_adapter(tmp_path / "adapters" / fam / f"{ch}-{dose}", {}, {},
-                                    {"hf_repo": base["hf_repo"], "revision": base["revision"]},
+                                    _provenance(tmp_path, base, ch, dose),
                                     lambda t, p, s=f"{fam}{ch}{dose}": Path(p).write_text(s))
         irun.run_family(fam, Lab(), reqs, tmp_path / "runs", tmp_path / "adapters", log=lambda *_: None)
     import hashlib
@@ -261,8 +273,47 @@ def test_fake_backend_runs_are_not_a_return(tmp_path):
     for ch in cfg["channels"]:
         for dose in cfg["doses"]:
             train.write_adapter(tmp_path / "adapters" / fam / f"{ch}-{dose}", {}, {},
-                                {"hf_repo": base["hf_repo"], "revision": base["revision"]},
+                                _provenance(tmp_path, base, ch, dose),
                                 lambda t, p: Path(p).write_text("x"))
     irun.run_family(fam, FakeBackend(), reqs, tmp_path / "runs", tmp_path / "adapters", log=lambda *_: None)
     with pytest.raises((ValueError, FileNotFoundError)):
         irun.inventory(tmp_path / "runs", tmp_path / "adapters", reqs)
+
+
+def test_primary_finds_no_surviving_gain_when_masking_removes_the_name_memory():
+    cal, arms = world(TRUE, seed=1)
+    new, _ = world(TRUE, seed=2)
+    p = an.analyse({"cal": cal, "new": new}, arms, CFG, boot=60, seed=18)["primary"]
+    assert p["adapter"] == "name-8"
+    t = p["test"]
+    assert t["available"] and t["x"]["ci95"][0] > 0
+    assert t["surviving_gain"]["point"] == pytest.approx(0, abs=.01) and abs(t["surviving_share"]) < .05
+    assert t["surviving_gain"]["ci95"][0] < 0 < t["surviving_gain"]["ci95"][1] and not t["rejects_zero"]
+    assert p["replication"]["family"] == "new" and p["replication"]["available"]
+
+
+def test_primary_detects_recognition_from_figures():
+    seen = {**TRUE, "name-8": (0, .6)}                      # 40% of the name memory survives masking
+    cal, arms = world(seen, seed=4)
+    p = an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=60)["primary"]
+    t = p["test"]
+    assert t["rejects_zero"] and t["surviving_gain"]["p_two_sided"] < .001
+    assert t["surviving_share"] == pytest.approx(.4, abs=.05) and "replication" not in p
+
+
+def test_primary_is_unavailable_when_the_implant_fails():
+    cal, arms = world(TRUE, gain=0., seed=5)
+    p = an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40)["primary"]
+    assert not p["test"]["available"] and p["test"]["reason"].startswith("implant failed")
+    assert len(p["test"]["descriptive_gain"]["ci95"]) == 2
+    assert "p_two_sided" not in json.dumps(p)
+
+
+def test_primary_table_reports_tests_and_failures():
+    cal, arms = world(TRUE, seed=1)
+    tex = an.table(an.analyse({"cal": cal}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40))
+    assert tex.startswith(r"\begin{tabular}") and "Primary test & cal &" in tex and "Replication" not in tex
+    failed, arms = world(TRUE, gain=0., seed=5)
+    tex = an.table(an.analyse({"cal": failed}, arms, {**CFG, "families": {"cal": {"role": "calibration"}}}, boot=40))
+    assert r"implant failed: the gain's 95\% interval" in tex
+    assert r"\multicolumn{6}" in tex and " & --" in tex

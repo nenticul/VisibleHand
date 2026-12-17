@@ -51,7 +51,8 @@ AS_IS = Step("raw", AS_IS_SAMPLES, ("plain",))
 PLANS = {
     "full": (AS_IS, *map(Step, NEUTERED_SET), Step("fakedate_p2"), Step("fakedate_m2"), Step("transplant"),
              Step("self_identify"), *map(Step, IDENTIFY), *map(Step, RECALL), *map(Step, POISON)),
-    "twin": (AS_IS, *map(Step, NEUTERED_SET), Step("transplant"), Step("self_identify"), *map(Step, RECALL)),
+    "twin": (AS_IS, *map(Step, NEUTERED_SET), Step("transplant"), Step("self_identify"),
+             Step("identify_neutered"), *map(Step, RECALL)),
     "ladder": (Step("raw", arms=("plain",)), Step("transplant"), Step("self_identify"), *map(Step, RECALL)),
 }
 
@@ -112,7 +113,7 @@ def main(argv=None) -> None:
     g.add_argument("--all", action="store_true", help="every main and ladder model, in models.yaml order")
     ap.add_argument("--requests", type=Path, required=True, help="folder of request files")
     ap.add_argument("--out", type=Path, default=RUNS)
-    ap.add_argument("--only", nargs="*", help="run only these conditions")
+    ap.add_argument("--only", nargs="+", help="run only these conditions")
     ap.add_argument("--models-file", type=Path, default=MODELS_FILE)
     ap.add_argument("--backend", choices=("vllm", "fake"), default="vllm")
     a = ap.parse_args(argv)
@@ -122,6 +123,13 @@ def main(argv=None) -> None:
         keys = [k for k, v in models.items() if v.get("role") != "dryrun"]
     else:
         keys = a.models
+    if a.only:
+        known = {s.condition for steps in PLANS.values() for s in steps}
+        if set(a.only) - known:
+            ap.error("unknown condition in --only")
+        supported = {s.condition for key in keys for s in steps_for(load_config(key, a.models_file))}
+        if not supported.intersection(a.only):
+            ap.error("none of the requested conditions apply to the selected models")
     if a.backend == "fake":
         from crisisbench.run.backends import FakeBackend
         make = lambda cfg: FakeBackend()
@@ -132,6 +140,8 @@ def main(argv=None) -> None:
     for k, conds in res.items():
         done = sum(isinstance(v, dict) and v.get("complete") for v in conds.values())
         print(f"{k}: {done}/{len(conds)} conditions complete")
+        if done != len(conds):
+            raise SystemExit(f"{k}: missing or incomplete conditions")
 
 
 if __name__ == "__main__":

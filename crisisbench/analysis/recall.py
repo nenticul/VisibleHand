@@ -153,7 +153,7 @@ def _joined(outputs: list[dict], requests: list[dict]):
     from crisisbench.run.runner import base_id
     probe = {r["id"]: r.get("probe", {}) for r in requests}
     for o in outputs:
-        if base_id(o["id"]) in probe:
+        if o.get("finish_reason") != "length" and base_id(o["id"]) in probe:
             yield o, probe[base_id(o["id"])]
 
 
@@ -274,15 +274,18 @@ def step_fit(years: list[int], values: list[float], weights: list[float], min_se
     return {**best, **support, "scan_p_gaussian": scan_p}
 
 
-def cutoff(rows: list[dict], boot: int = BOOT, seed: int = 0, field: str | None = None) -> dict:
+def cutoff(rows: list[dict], boot: int = BOOT, seed: int = 0, field: str | None = None,
+           min_segment: int = 3) -> dict:
     """Effective cutoff from the recall gap by year (by default the excess over the blind
-    predictor when the rows carry it), with a country bootstrap."""
+    predictor when the rows carry it), with a country bootstrap. min_segment is the number of
+    supported years required on each side of a break (step_fit)."""
     field = field or ("excess_gap" if rows and "q" in rows[0] else "gap")
 
     def fit(rs):
         t = by_year(rs)
         ys = [yr for yr, s in t.items() if s.get(field) is not None]
-        return step_fit(ys, [t[yr][field] for yr in ys], [t[yr]["weight"] for yr in ys])
+        return step_fit(ys, [t[yr][field] for yr in ys], [t[yr]["weight"] for yr in ys],
+                        min_segment=min_segment)
 
     est = fit(rows)
     countries = sorted({r["iso2"] for r in rows})
@@ -299,6 +302,31 @@ def cutoff(rows: list[dict], boot: int = BOOT, seed: int = 0, field: str | None 
     est["share_with_break"] = len(found) / boot if boot else None
     est["interval_90"] = [int(np.percentile(found, 5)), int(np.percentile(found, 95))] if found else None
     return est
+
+
+def country_breaks(rows, min_segment, boot=BOOT, seed=0):
+    """Country bootstrap of the excess gap with fixed blind predictions."""
+    countries = {c:i for i,c in enumerate(sorted({r["iso2"] for r in rows}))}
+    years = sorted({r["year"] for r in rows})
+    ix = {t:i for i,t in enumerate(years)}
+    n = len(countries)
+    stats = np.zeros((n, 2, 2, len(years)))
+    for r in rows:
+        a = stats[countries[r["iso2"]], :, int(r["y"]), ix[r["year"]]]
+        a[0] += 1
+        a[1] += r["p"] - r["p0"] - r["q"] + r["q0"]
+    rng = np.random.default_rng(seed)
+    found = []
+    for _ in range(boot if n else 0):
+        counts, total = stats[rng.choice(n, n)].sum(axis=0)
+        gaps = total/np.maximum(counts, 1)
+        precision = counts.prod(axis=0)/np.maximum(counts.sum(axis=0), 1)
+        fit = step_fit(years, gaps[1]-gaps[0], precision, min_segment)
+        if fit["cutoff"] is not None:
+            found.append(fit["cutoff"])
+    return {"country_draws": boot if n else 0, "country_seed": seed,
+            "share_with_break": len(found)/boot if boot and n else None,
+            "interval_90": [int(x) for x in np.percentile(found, [5,95])] if found else None}
 
 
 def propensity(rows: list[dict]) -> dict[tuple[str, int], float]:
@@ -360,7 +388,10 @@ def self_id_rates(outputs: list[dict], requests: list[dict]) -> dict[str, dict]:
     (samples 0-4 and 5-9) used as regressor and instrument."""
     acc = defaultdict(lambda: {"a": [], "b": []})
     for o, pr in _joined(outputs, requests):
-        hit = parse_self_id(o.get("text", ""), o.get("reasoning", "")) == pr["true_iso2"]
+        response = parse_self_id(o.get("text", ""), o.get("reasoning", ""))
+        if response is None:
+            continue
+        hit = response == pr["true_iso2"]
         acc[pr["evidence_id"]]["a" if pr["sample"] < 5 else "b"].append(hit)
     out = {}
     for e, h in acc.items():

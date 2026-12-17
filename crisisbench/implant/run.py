@@ -27,13 +27,10 @@ def adapter_name(family: str, channel: str, dose: int) -> str:
 
 def verified(folder: Path) -> dict:
     """The adapter's manifest, after checking every listed file's hash and the manifest's own digest."""
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    manifest = manifest_only(folder)
     for name, digest in manifest["files"].items():
         if sha256_file(folder / name) != digest:
             raise ValueError(f"{folder / name} does not match its manifest")
-    import hashlib
-    if hashlib.sha256(json.dumps(manifest["files"], sort_keys=True).encode()).hexdigest() != manifest["sha256"]:
-        raise ValueError(f"{folder} manifest digest mismatch")
     return manifest
 
 
@@ -41,6 +38,8 @@ def manifest_only(folder: Path) -> dict:
     """The adapter manifest with its own digest checked; for the analyst, who receives manifests, not weights."""
     import hashlib
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    if set(manifest["files"]) != {"adapter_config.json", "adapter_model.safetensors"}:
+        raise ValueError(f"{folder} unexpected adapter file list")
     if hashlib.sha256(json.dumps(manifest["files"], sort_keys=True).encode()).hexdigest() != manifest["sha256"]:
         raise ValueError(f"{folder} manifest digest mismatch")
     return manifest
@@ -48,14 +47,24 @@ def manifest_only(folder: Path) -> dict:
 
 def derived_configs(family: str, cfg: dict, base: dict, adapters: Path = ADAPTERS, files: bool = True) -> list[dict]:
     out = []
+    inventory = json.loads((adapters.parent / "manifest.json").read_text(encoding="utf-8"))
+    if sha256_file(adapters.parent / "assignment.json") != inventory["assignment_sha256"]:
+        raise ValueError("implant assignment changed")
     for channel in cfg["channels"]:
         for dose in cfg["doses"]:
             folder = adapters / family / f"{channel}-{dose}"
             m = verified(folder) if files else manifest_only(folder)
             if m["revision"] != base["revision"] or m["hf_repo"] != base["hf_repo"]:
                 raise ValueError(f"{folder} was trained on a different base")
+            corpus = inventory["corpora"][folder.name]
+            if (m.get("family") != family or m.get("smoke") is not None or m.get("lora") != cfg["lora"]
+                    or m.get("corpus") != folder.name + ".jsonl" or m.get("corpus_sha256") != corpus["sha256"]
+                    or m.get("documents") != corpus["documents"] or m.get("steps", 0) <= 0):
+                raise ValueError(f"{folder} invalid training provenance")
             out.append({**base, "name": adapter_name(family, channel, dose), "max_lora_rank": cfg["lora"]["rank"],
-                        "implant": {"channel": channel, "dose": dose},
+                        "implant": {"channel": channel, "dose": dose,
+                                    "manifest": sha256_file(folder / "manifest.json"),
+                                    "assignment": inventory["assignment_sha256"]},
                         "lora": {"path": folder.as_posix(), "sha256": m["sha256"]}})
     return out
 
@@ -83,10 +92,12 @@ def inventory(runs: Path, adapters: Path = ADAPTERS, requests: Path = OUT_DIR / 
     request file and request count expected. Its digest is the implant return hash."""
     from crisisbench.run import freeze
     from crisisbench.run.plan import Step
-    from crisisbench.run.runner import load_requests, select
+    from crisisbench.run.runner import MODELS_FILE, load_requests, select
     from crisisbench.implant.design import CONFIG
     cfg = load_config()
     out = {"implant_config": freeze.sha(CONFIG), "assignment": freeze.sha(adapters.parent / "assignment.json"),
+           "corpora": freeze.sha(adapters.parent / "manifest.json"),
+           "labels": freeze.sha(OUT_DIR / "labels.csv"), "models": freeze.sha(MODELS_FILE),
            "requests": {}, "returned": {}}
     for family in cfg["families"]:
         base = {**model_config(family), "max_lora_rank": cfg["lora"]["rank"]}
@@ -96,8 +107,9 @@ def inventory(runs: Path, adapters: Path = ADAPTERS, requests: Path = OUT_DIR / 
                 rows, digest = load_requests(path)
                 out["requests"][cond] = digest
                 step = Step(cond, arms=("plain",))
+                ids = [r["id"] for r in select(rows, **step.kwargs())]
                 out["returned"][f"{c['name']}/{cond}"] = freeze.verify_output(
-                    runs / c["name"] / cond, c, step, digest, len(select(rows, **step.kwargs())))
+                    runs / c["name"] / cond, c, step, digest, len(ids), ids)
     return out
 
 
@@ -131,19 +143,24 @@ def main(argv=None) -> None:  # pragma: no cover - GPU only
     ap.add_argument("--smoke-adapter", type=Path, help="serve this one adapter on a few requests and stop")
     ap.add_argument("--smoke", type=int, default=8)
     ap.add_argument("--inventory", type=Path, help="analyst: write the implant return inventory to this file")
+    ap.add_argument("--runs", type=Path, default=RUNS)
     a = ap.parse_args(argv)
     if a.inventory:
         import hashlib
-        data = (json.dumps(inventory(RUNS), sort_keys=True, indent=2) + "\n").encode()
-        a.inventory.write_bytes(data)
+        data = (json.dumps(inventory(a.runs), sort_keys=True, indent=2) + "\n").encode()
+        with a.inventory.open("xb") as file:
+            file.write(data)
         print(hashlib.sha256(data).hexdigest(), a.inventory)
         return
     if not a.family:
         ap.error("--family is required")
     if a.smoke_adapter:
-        print(json.dumps(smoke(a.family, a.smoke_adapter, a.smoke)["complete"]))
+        result = smoke(a.family, a.smoke_adapter, a.smoke, out_root=a.runs)
+        if not result["complete"]:
+            ap.error("incomplete smoke run")
+        print(json.dumps(True))
         return
-    done = run_family(a.family)
+    done = run_family(a.family, out_root=a.runs)
     print(f"{sum(m['complete'] for m in done)}/{len(done)} runs complete")
 
 

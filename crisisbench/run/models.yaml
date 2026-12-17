@@ -53,7 +53,9 @@ models:
     sampling: {temperature: 0.7, top_p: 0.8, max_tokens: 1024, seed: 0}
 
   # ── Main models, each with thinking on and off ───────────────────────────────
-  # DeepSeek-V4-Flash: largest model that fits one 8 x H100 node (304B, FP8, about 320 GB).
+  # DeepSeek-V4-Flash: largest DeepSeek that fits one 8 x H100 node. 284B parameters (13B active); the
+  # checkpoint also holds three multi-token-prediction blocks (304B in all), which the runner does not use.
+  # Routed experts in FP4, attention in FP8, the rest BF16: 167 GB at the pinned revision.
   # Needs a vLLM release that supports DeepseekV4ForCausalLM. Card: temperature 1.0, top_p 1.0.
   dsv4-flash-think:
     hf_repo: deepseek-ai/DeepSeek-V4-Flash-0731

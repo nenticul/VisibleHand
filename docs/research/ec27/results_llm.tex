@@ -4,16 +4,40 @@
 % ladder.tex to the review appendix first if expanded tables need more space.
 \section{Language-model evidence}
 \ifdefined\syntheticpreview
-\noindent\textbf{Synthetic preview.} Both tables use invented outcomes and forecasts,
+\noindent\textbf{Synthetic preview.} All three tables use invented outcomes and forecasts,
 one artificial main model and 20 draws. The paragraphs below give alternative readings
 of a future return. No laboratory result is reported.
 \fi
 
-The primary comparison uses the same labelled cases across releases. It asks whether
-a release scores better when its locked recall break places the outcome inside its
-exposure window, controlling for case effects, release effects and release-specific
-linear trends. The secondary performance comparison uses the buffered 2005--2025
-panel. Its paired gains can change when the mix of countries or years changes.
+We randomize country-years within each year. For the primary comparison the
+calibration adapter receives eight copies of a name-and-year document for each case.
+Only the outcome arm supplies crisis labels. We compare mean log scores across arms
+on the same set of labelled cells across three formats. The gap in the original
+dossier without Wikipedia measures the implant gain. The gap after masking names
+and calendar years measures the surviving gain. Table~\ref{tab:implant} tests whether
+this second gap is zero if the first gap's 95\% interval lies strictly above zero.
+The shared adapter can learn patterns across cases. Even with random assignment,
+the groups can differ in difficulty. The held-out family supplies a replication.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{2pt}
+\ifdefined\syntheticpreview
+\input{rehearsal/implant_primary}
+\else
+\input{production/implant_primary}
+\fi
+\caption{Implanted memory and masking, in nats per cell, with 95\% intervals from the
+preregistered resampling. Surviving gain is the outcome-minus-placebo difference in the
+neutered condition; share divides it by the implant gain. The test is two-sided at 5\%
+and applies to the calibration family only.}
+\label{tab:implant}
+\end{table}
+
+The release ladder, now secondary, uses the same labelled cases across releases. It asks
+whether a release scores better when its locked recall break places the outcome inside its
+exposure window, controlling for case effects, release effects and release-specific linear
+trends. Breaks are dated with two supported years on each side, with the three-year rule
+beside them (Section~\ref{sec:ladder}). The performance comparison uses the buffered
+2005--2025 panel. Its paired gains can change when the mix of countries or years changes.
 
 \begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \ifdefined\syntheticpreview
@@ -33,8 +57,8 @@ with the logit. Parentheses give descriptive two-way clustered standard errors.}
 \else
 \input{production/llm_premiums}
 \fi
-\caption{Score differences in nats per cell. The family row gives the primary
-exposure coefficient. Other rows compare interventions within a model, with bounds
+\caption{Score differences in nats per cell. The ladder rows give the secondary
+exposure coefficient under each dating rule. Other rows compare interventions within a model, with bounds
 conditional on their identifying restrictions. Parentheses give resampling standard
 errors. A dash denotes an unavailable quantity or withheld uncertainty.}
 \label{tab:llmpremiums}
@@ -42,7 +66,19 @@ errors. A dash denotes an unavailable quantity or withheld uncertainty.}
 
 \ifdefined\syntheticpreview
 \paragraph{Alternative readings for the locked return.}
-\textit{Positive interval.} The exposed releases scored better on the same cases.
+\textit{Surviving gain near zero.} The upper endpoint indicates how much average
+advantage remains compatible with the data under the resampling assumptions.
+A wide interval leaves substantial survival possible.
+
+\textit{Positive surviving gain.} Assignment to outcome text predicts higher masked
+scores. Exact recognition, broader patterns learned during training and chance
+imbalance can contribute to the difference. Its magnitude cannot establish the
+amount of memory acquired in pretraining.
+
+\textit{Implant failed.} The interval did not establish a positive implant gain.
+We withhold prices using this channel and leave the primary unavailable.
+
+\textit{Ladder, positive interval.} The exposed releases scored better on the same cases.
 Under common effects and smooth relative trends, the coefficient estimates an
 exposure premium. A release-specific change in legitimate skill at the break could
 produce the same pattern. The coefficient alone cannot price a mask.
@@ -58,7 +94,8 @@ We compare the supported pairs and their extrapolation sensitivity before interp
 
 \textit{Insufficient draws.} Fewer than 1,900 of 1,999 draws supported this comparison.
 We retain the point estimate when defined and withhold the standard error, interval
-and test. No secondary design replaces the primary comparison.
+and test. No secondary design replaces the primary comparison, and the ladder does not
+replace the implant test.
 
 \textit{No supported break.} The probes failed to date exposure for this model.
 Its full-window scores remain descriptive. We omit it from dated comparisons
@@ -72,6 +109,6 @@ a mask can remove legitimate information too. We report each target separately
 and leave any unresolved discrepancy visible.
 
 \textit{No identifying variation.} Without distinct supported dates and residual
-variation on shared cases, the primary coefficient is unavailable. The performance
+variation on shared cases, the ladder coefficient is unavailable. The performance
 table still describes the systems that returned valid forecasts.
 \fi

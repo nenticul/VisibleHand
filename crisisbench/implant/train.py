@@ -89,6 +89,12 @@ def write_adapter(out: Path, tensors: dict, config: dict, provenance: dict, save
 
 
 def train(family_cfg: dict, corpus: Path, out: Path, lora: dict, log=print, smoke: int | None = None) -> dict:  # pragma: no cover - GPU only
+    expected = json.loads((corpus.parent.parent / "manifest.json").read_text(encoding="utf-8"))
+    if (expected["corpora"][corpus.stem]["sha256"] != sha256_file(corpus)
+            or expected["assignment_sha256"] != sha256_file(corpus.parent.parent / "assignment.json")):
+        raise ValueError("corpus or assignment digest mismatch")
+    if out.exists():
+        raise FileExistsError(out)
     import torch
     from safetensors.torch import save_file
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -135,14 +141,20 @@ def train(family_cfg: dict, corpus: Path, out: Path, lora: dict, log=print, smok
             x, mask = x.to(model.device), mask.to(model.device)
             labels = x.masked_fill(mask == 0, -100)
             loss = model(input_ids=x, attention_mask=mask, labels=labels).loss
+            if not torch.isfinite(loss):
+                raise ArithmeticError("nonfinite training loss")
             loss.backward()
             opt.step()
             opt.zero_grad(set_to_none=True)
             step += 1
             if step % 20 == 0:
                 log(f"epoch {epoch} step {step} loss {loss.item():.4f}")
+    if not step or not any(torch.count_nonzero(b).item() for a, b in params.values()):
+        raise ArithmeticError("adapter did not train")
     tensors = {}
     for n, (a, b) in params.items():
+        if not (torch.isfinite(a).all() and torch.isfinite(b).all()):
+            raise ArithmeticError(f"nonfinite adapter weights for {n}")
         tensors[peft_key(n, "A")] = a.detach().to(torch.bfloat16).cpu().contiguous()
         tensors[peft_key(n, "B")] = b.detach().to(torch.bfloat16).cpu().contiguous()
     provenance = {"family": family_cfg["name"], "hf_repo": repo, "revision": rev, "lora": lora,

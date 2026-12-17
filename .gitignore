@@ -27,6 +27,7 @@ data/crisisbench/requests/*.key.json
 data/crisisbench/poison/*.jsonl
 data/crisisbench/dryrun/requests/
 data/crisisbench/dryrun/runs/
+data/crisisbench/sonic_return/
 data/crisisbench/baselines/forecasts.csv
 docs/research/report/.quarto/
 data/crisisbench/paper/
@@ -34,3 +35,4 @@ output/pdf/
 # implant corpora quote IMF figures; adapters are large. Only assignment.json and manifest.json are kept.
 data/crisisbench/implant/corpus/
 data/crisisbench/implant/adapters/
+data/crisisbench/implant/runs/

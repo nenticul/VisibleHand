@@ -41,6 +41,7 @@ def test_plan_kinds():
     full, twin = conds("qwen3.8-27b-think"), conds("qwen3.8-27b-nothink")
     assert "recall_likelihood" not in full and "poison_leak" in full and "fakedate_p2" in full
     assert "recall_likelihood" in twin and "poison_leak" not in twin and "fakedate_p2" not in twin
+    assert "identify_neutered" in twin and "identify_neutered" in conds("qwen3-1.7b-nothink")
     assert "recall_likelihood" not in conds("gpt-oss-120b-low")          # reasons before answering
     ladder = plan.steps_for(load("qwen2-72b"))
     assert ladder[0].arms == ("plain",) and ladder[0].samples == 1 and "poison_leak" not in [s.condition for s in ladder]
@@ -67,7 +68,8 @@ def test_subset_and_gate(tmp_path):
     (src / "raw.jsonl").write_text("\n".join(json.dumps(r) for r in reqs) + "\n", encoding="utf-8")
     (src / "recall_vintage.key.json").write_text("{}", encoding="utf-8")
     m = dryrun.subset(src, tmp_path / "dry", countries=("AR",))
-    assert m["files"]["raw"]["requests"] == 3 and (tmp_path / "dry" / "requests" / "recall_vintage.key.json").exists()
+    assert m["files"]["raw"]["requests"] == 3
+    assert not (tmp_path / "dry" / "requests" / "recall_vintage.key.json").exists()
 
     class Broken(FakeBackend):
         def generate(self, batch, config):

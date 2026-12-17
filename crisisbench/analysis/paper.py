@@ -112,6 +112,7 @@ def evaluate(labels, macro, model=None):
         experiments["rankings"] = twins.stress(labels, macro, scored, keys)
         experiments["refits"] = twins.refits(labels, macro, stripped)
         experiments["ladder_stress"] = ladder.stress(labels)
+        experiments["ladder_stress_two_year"] = ladder.stress(labels, min_segment=2)
         assert experiments["rankings"]["Full"]["oracle"] == flips
     return {**experiments, "scores": stats, "labelled": len(labels), "onsets": sum(labels.values()),
             "targets": len(scoring.targets(labels)), "target_onsets": sum(scoring.targets(labels).values()),
@@ -197,12 +198,18 @@ def tables(rep, dest):
                         f"{r['se']:.5f} & {r['oracle']}" + r" \\")
         write("refits", rows+[r"\bottomrule\end{tabular}"])
         simulation = rep["ladder_stress"]
-        rows = [r"\begin{tabular}{lrrrrrr}\toprule",
-                r"True break & Exact & Wrong & Edge & None & Strict exact & Strict wrong \\\midrule"]
+        two = {r["cut"]: r for r in rep["ladder_stress_two_year"]["probe"]}
+        rows = [r"\begin{tabular}{lrrrrrrrrrrr}\toprule",
+                r"& \multicolumn{6}{c}{Three years per side} & \multicolumn{5}{c}{Two years per side (registered)} \\",
+                r"\cmidrule(lr){2-7}\cmidrule(lr){8-12}",
+                r"True break & Exact & Wrong & Edge & None & Strict exact & Strict wrong"
+                r" & Exact & Wrong & Edge & Strict exact & Strict wrong \\\midrule"]
         for r in simulation["probe"]:
             label = str(r["cut"] or "None")
             rows.append(label+" & "+" & ".join(str(r[k]) for k in (
-                "exact","other","edge","none","strict_exact","strict_other")) + r" \\")
+                "exact","other","edge","none","strict_exact","strict_other")) + " & " +
+                " & ".join(str(two[r["cut"]][k]) for k in ("exact","other","edge","strict_exact","strict_other"))
+                + r" \\")
         write("breaks", rows+[r"\bottomrule\end{tabular}"])
         rows = [r"\begin{tabular}{llrrrr}\toprule",
                 r"Design & Break years & Negative mass & Pooled & Paired & Pairs \\\midrule"]

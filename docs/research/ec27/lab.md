@@ -2,6 +2,8 @@
 
 **Hold production until the [release checks](README.md) are signed.** Use an approved private Linux GPU allocation. Never upload prompts, planted articles, model outputs or keys. No credentials or remote model code. Use the approved repository snapshot, requests, subset, manifests and a dedicated empty weight cache. Keep labels and answer keys with the analyst. Verify the private transfer against the sender's SHA-256 list before inference.
 
+On UCD's Sonic cluster, [sonic.md](sonic.md) runs these steps as Slurm jobs.
+
 ### 1 · Prepare on the staging host
 
 From the repository root, build the image and save its checksum. Use an approved local Python with PyYAML and huggingface_hub. The example stages only the smoke pair. Stage remaining approved revisions the same way after checking disk, licence and GPU capacity.
@@ -32,7 +34,8 @@ Use the same directory layout on the compute node. Disable outbound network acce
 set -eu
 sha256sum -c bench.sif.sha256
 bench() {
-  apptainer run --cleanenv --containall --nv --bind "$PWD:/work" \
+  apptainer run --cleanenv --containall --nv --net --network none \
+    --env NCCL_SOCKET_IFNAME=lo --env GLOO_SOCKET_IFNAME=lo --env VLLM_HOST_IP=127.0.0.1 --bind "$PWD:/work" \
     --bind "$PWD/weights:/weights:ro" bench.sif "$@"
 }
 d=data/crisisbench
@@ -58,7 +61,7 @@ phase raw
 
 Resume an interrupted phase with identical settings. Verify reported counts against the assigned plan. Return the entire runs tree including marks, manifests and shards, the image checksum, hardware, driver, command log and all failures over the approved private channel. Do not score. The analyst verifies completeness and the author records the output hash first.
 
-### 4 · Implant study (only after the main return's hash is recorded)
+### 4 · Implant study: the primary test (only after the main return's hash is recorded)
 
 The implant corpora contain outcomes by construction, so they reach the lab node only after the author has recorded the SHA-256 of the main return. They then cannot influence the main run. Receive `data/crisisbench/implant/` (assignment, manifest, corpora) over the private channel. Check every corpus against `manifest.json` before training. Training needs one or two 80 GB GPUs per family. See [implant.md](../implant.md) for the design and compute.
 
@@ -69,7 +72,7 @@ set -eu
 i=data/crisisbench/implant
 bench crisisbench.implant.train --family qwen3-1.7b-nothink --corpus "$i/corpus/name-1.jsonl" \
   --out "$i/adapters/smoke/name-1" --smoke 64
-bench crisisbench.implant.run --family qwen3-1.7b-nothink --smoke-adapter "$i/adapters/smoke/name-1" --smoke 8
+bench crisisbench.implant.run --family qwen3-1.7b-nothink --smoke-adapter "$i/adapters/smoke/name-1" --smoke 8 --runs "$i/runs"
 ```
 
 Stop on any failure and return the logs. Then, for each family in `crisisbench/implant/implant.yaml`, in a fresh process:
@@ -79,7 +82,7 @@ F=qwen3.8-27b-nothink        # then olmo-3.1-32b-instruct
 for ch in name figures both salient; do for dose in 1 8; do
   bench crisisbench.implant.train --family "$F" --corpus "$i/corpus/$ch-$dose.jsonl" --out "$i/adapters/$F/$ch-$dose"
 done; done
-bench crisisbench.implant.run --family "$F"
+bench crisisbench.implant.run --family "$F" --runs "$i/runs"
 ```
 
 An existing adapter folder is never overwritten: training refuses. Return the adapter manifests (not the adapters), the runs tree and the logs. Do not score. The author records a separate hash for this return.

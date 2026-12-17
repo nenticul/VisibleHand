@@ -1,0 +1,901 @@
+{
+  "continuous_vs_type_only": {
+    "mean_gain": 0.003459919168869229,
+    "n": 9747,
+    "se_twoway": 0.0008619674139561813
+  },
+  "grids": {
+    "2x2": {
+      "buffered_by_type": {
+        "banking": {
+          "cases": 1651,
+          "country": {
+            "best_accuracy": 0.049061175045427015,
+            "max_posterior": 0.050970873786407765,
+            "prior": 0.012719563900666263
+          },
+          "min_class": 406,
+          "pair": {
+            "best_accuracy": 0.0024227740763173833,
+            "max_posterior": 0.0024630541871921183,
+            "prior": 0.0006056935190793458
+          },
+          "year": {
+            "best_accuracy": 0.04845548152634767,
+            "max_posterior": 0.04926108374384237,
+            "prior": 0.04845548152634767
+          }
+        },
+        "civil_war": {
+          "cases": 1641,
+          "country": {
+            "best_accuracy": 0.049969530773918344,
+            "max_posterior": 0.05089058524173028,
+            "prior": 0.012797074954296161
+          },
+          "min_class": 393,
+          "pair": {
+            "best_accuracy": 0.002437538086532602,
+            "max_posterior": 0.002544529262086514,
+            "prior": 0.0006093845216331506
+          },
+          "year": {
+            "best_accuracy": 0.04875076173065204,
+            "max_posterior": 0.05089058524173028,
+            "prior": 0.04814137720901889
+          }
+        },
+        "coup": {
+          "cases": 1661,
+          "country": {
+            "best_accuracy": 0.049969897652016856,
+            "max_posterior": 0.05185185185185185,
+            "prior": 0.012642986152919929
+          },
+          "min_class": 405,
+          "pair": {
+            "best_accuracy": 0.002408187838651415,
+            "max_posterior": 0.0024691358024691358,
+            "prior": 0.0006020469596628537
+          },
+          "year": {
+            "best_accuracy": 0.048163756773028296,
+            "max_posterior": 0.04938271604938271,
+            "prior": 0.048163756773028296
+          }
+        },
+        "currency": {
+          "cases": 1571,
+          "country": {
+            "best_accuracy": 0.052196053469127944,
+            "max_posterior": 0.05555555555555555,
+            "prior": 0.01336728198599618
+          },
+          "min_class": 360,
+          "pair": {
+            "best_accuracy": 0.002546148949713558,
+            "max_posterior": 0.002777777777777778,
+            "prior": 0.0006365372374283895
+          },
+          "year": {
+            "best_accuracy": 0.050922978994271166,
+            "max_posterior": 0.05555555555555555,
+            "prior": 0.05028644175684278
+          }
+        },
+        "default": {
+          "cases": 1635,
+          "country": {
+            "best_accuracy": 0.05076452599388379,
+            "max_posterior": 0.05289672544080604,
+            "prior": 0.012844036697247707
+          },
+          "min_class": 397,
+          "pair": {
+            "best_accuracy": 0.0024464831804281344,
+            "max_posterior": 0.0025188916876574307,
+            "prior": 0.0006116207951070336
+          },
+          "year": {
+            "best_accuracy": 0.04892966360856269,
+            "max_posterior": 0.05037783375314862,
+            "prior": 0.048318042813455656
+          }
+        },
+        "imf_programme": {
+          "cases": 1588,
+          "country": {
+            "best_accuracy": 0.052267002518891686,
+            "max_posterior": 0.0546875,
+            "prior": 0.01322418136020151
+          },
+          "min_class": 384,
+          "pair": {
+            "best_accuracy": 0.0025188916876574307,
+            "max_posterior": 0.0026041666666666665,
+            "prior": 0.0006297229219143577
+          },
+          "year": {
+            "best_accuracy": 0.05037783375314862,
+            "max_posterior": 0.052083333333333336,
+            "prior": 0.05037783375314862
+          }
+        }
+      },
+      "coded_vs_continuous": {
+        "mean_gain": -0.0014409076588942909,
+        "n": 9747,
+        "se_twoway": 0.00047348307872864423
+      },
+      "coded_vs_type_only": {
+        "mean_gain": 0.0020190115099749393,
+        "n": 9747,
+        "se_twoway": 0.0007079107353281733
+      },
+      "full_panel": {
+        "cases": 2080,
+        "country": {
+          "best_accuracy": 0.04807692307692308,
+          "max_posterior": 0.05,
+          "prior": 0.0125
+        },
+        "min_class": 520,
+        "pair": {
+          "best_accuracy": 0.0019230769230769232,
+          "max_posterior": 0.0019230769230769232,
+          "prior": 0.0004807692307692308
+        },
+        "year": {
+          "best_accuracy": 0.038461538461538464,
+          "max_posterior": 0.038461538461538464,
+          "prior": 0.038461538461538464
+        }
+      },
+      "known_onset_by_type": {
+        "banking": {
+          "cases": 14,
+          "country": {
+            "best_accuracy": 0.35714285714285715,
+            "max_posterior": 1.0,
+            "prior": 0.14285714285714285
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.2857142857142857,
+            "max_posterior": 1.0,
+            "prior": 0.07142857142857142
+          },
+          "year": {
+            "best_accuracy": 0.6428571428571429,
+            "max_posterior": 1.0,
+            "prior": 0.5
+          }
+        },
+        "civil_war": {
+          "cases": 19,
+          "country": {
+            "best_accuracy": 0.3157894736842105,
+            "max_posterior": 1.0,
+            "prior": 0.15789473684210525
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.21052631578947367,
+            "max_posterior": 1.0,
+            "prior": 0.05263157894736842
+          },
+          "year": {
+            "best_accuracy": 0.3157894736842105,
+            "max_posterior": 1.0,
+            "prior": 0.10526315789473684
+          }
+        },
+        "coup": {
+          "cases": 8,
+          "country": {
+            "best_accuracy": 0.375,
+            "max_posterior": 1.0,
+            "prior": 0.25
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.375,
+            "max_posterior": 1.0,
+            "prior": 0.125
+          },
+          "year": {
+            "best_accuracy": 0.375,
+            "max_posterior": 1.0,
+            "prior": 0.25
+          }
+        },
+        "currency": {
+          "cases": 35,
+          "country": {
+            "best_accuracy": 0.17142857142857143,
+            "max_posterior": 0.23076923076923078,
+            "prior": 0.08571428571428572
+          },
+          "min_class": 5,
+          "pair": {
+            "best_accuracy": 0.08571428571428572,
+            "max_posterior": 0.2,
+            "prior": 0.02857142857142857
+          },
+          "year": {
+            "best_accuracy": 0.2,
+            "max_posterior": 0.4,
+            "prior": 0.14285714285714285
+          }
+        },
+        "default": {
+          "cases": 20,
+          "country": {
+            "best_accuracy": 0.35,
+            "max_posterior": 1.0,
+            "prior": 0.1
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.2,
+            "max_posterior": 1.0,
+            "prior": 0.05
+          },
+          "year": {
+            "best_accuracy": 0.35,
+            "max_posterior": 1.0,
+            "prior": 0.3
+          }
+        },
+        "imf_programme": {
+          "cases": 46,
+          "country": {
+            "best_accuracy": 0.1956521739130435,
+            "max_posterior": 0.25,
+            "prior": 0.06521739130434782
+          },
+          "min_class": 4,
+          "pair": {
+            "best_accuracy": 0.08695652173913043,
+            "max_posterior": 0.25,
+            "prior": 0.021739130434782608
+          },
+          "year": {
+            "best_accuracy": 0.21739130434782608,
+            "max_posterior": 0.25,
+            "prior": 0.15217391304347827
+          }
+        }
+      },
+      "odds_9": {
+        "full_panel": {
+          "cases": 2080,
+          "country": {
+            "best_accuracy": 0.036217948717948714,
+            "max_posterior": 0.0375,
+            "prior": 0.0125
+          },
+          "min_class": 520,
+          "pair": {
+            "best_accuracy": 0.0014423076923076924,
+            "max_posterior": 0.0014423076923076924,
+            "prior": 0.0004807692307692308
+          },
+          "year": {
+            "best_accuracy": 0.038461538461538464,
+            "max_posterior": 0.03846153846153847,
+            "prior": 0.038461538461538464
+          }
+        },
+        "static_oracle": {
+          "gain_over_type_only_oracle": 0.0017227884460166494,
+          "max_mean_log_score": -0.07203670177496779
+        }
+      },
+      "per_year_per_profile": 20,
+      "profiles": 4,
+      "prompt_sha256": "df226f66cebf5d379252d9b959302c345589b840b66c74e0f7fbbf86beab1878",
+      "rms_rank_distortion": 0.1488961159175636,
+      "static_oracle": {
+        "gain_over_type_only_oracle": 0.004204474069156513,
+        "max_mean_log_score": -0.06955501615182792
+      }
+    },
+    "4x2": {
+      "buffered_by_type": {
+        "banking": {
+          "cases": 1651,
+          "country": {
+            "best_accuracy": 0.07450030284675954,
+            "max_posterior": 0.10194174757281553,
+            "prior": 0.012719563900666263
+          },
+          "min_class": 202,
+          "pair": {
+            "best_accuracy": 0.004845548152634767,
+            "max_posterior": 0.0049504950495049506,
+            "prior": 0.0006056935190793458
+          },
+          "year": {
+            "best_accuracy": 0.04845548152634767,
+            "max_posterior": 0.04950495049504951,
+            "prior": 0.04845548152634767
+          }
+        },
+        "civil_war": {
+          "cases": 1641,
+          "country": {
+            "best_accuracy": 0.07678244972577697,
+            "max_posterior": 0.1,
+            "prior": 0.012797074954296161
+          },
+          "min_class": 193,
+          "pair": {
+            "best_accuracy": 0.004875076173065204,
+            "max_posterior": 0.0051813471502590676,
+            "prior": 0.0006093845216331506
+          },
+          "year": {
+            "best_accuracy": 0.04875076173065204,
+            "max_posterior": 0.05181347150259067,
+            "prior": 0.04814137720901889
+          }
+        },
+        "coup": {
+          "cases": 1661,
+          "country": {
+            "best_accuracy": 0.07465382299819386,
+            "max_posterior": 0.1,
+            "prior": 0.012642986152919929
+          },
+          "min_class": 199,
+          "pair": {
+            "best_accuracy": 0.00481637567730283,
+            "max_posterior": 0.005025125628140704,
+            "prior": 0.0006020469596628537
+          },
+          "year": {
+            "best_accuracy": 0.048163756773028296,
+            "max_posterior": 0.05025125628140704,
+            "prior": 0.048163756773028296
+          }
+        },
+        "currency": {
+          "cases": 1571,
+          "country": {
+            "best_accuracy": 0.07511139401654997,
+            "max_posterior": 0.10047846889952153,
+            "prior": 0.01336728198599618
+          },
+          "min_class": 173,
+          "pair": {
+            "best_accuracy": 0.005092297899427116,
+            "max_posterior": 0.005780346820809248,
+            "prior": 0.0006365372374283895
+          },
+          "year": {
+            "best_accuracy": 0.050922978994271166,
+            "max_posterior": 0.057803468208092484,
+            "prior": 0.05028644175684278
+          }
+        },
+        "default": {
+          "cases": 1635,
+          "country": {
+            "best_accuracy": 0.07522935779816514,
+            "max_posterior": 0.1,
+            "prior": 0.012844036697247707
+          },
+          "min_class": 195,
+          "pair": {
+            "best_accuracy": 0.004892966360856269,
+            "max_posterior": 0.005128205128205128,
+            "prior": 0.0006116207951070336
+          },
+          "year": {
+            "best_accuracy": 0.04892966360856269,
+            "max_posterior": 0.05128205128205128,
+            "prior": 0.048318042813455656
+          }
+        },
+        "imf_programme": {
+          "cases": 1588,
+          "country": {
+            "best_accuracy": 0.07115869017632241,
+            "max_posterior": 0.10047846889952153,
+            "prior": 0.01322418136020151
+          },
+          "min_class": 186,
+          "pair": {
+            "best_accuracy": 0.005037783375314861,
+            "max_posterior": 0.005376344086021506,
+            "prior": 0.0006297229219143577
+          },
+          "year": {
+            "best_accuracy": 0.05037783375314862,
+            "max_posterior": 0.053763440860215055,
+            "prior": 0.05037783375314862
+          }
+        }
+      },
+      "coded_vs_continuous": {
+        "mean_gain": -0.0011396072222039121,
+        "n": 9747,
+        "se_twoway": 0.0004330140405836769
+      },
+      "coded_vs_type_only": {
+        "mean_gain": 0.002320311946665318,
+        "n": 9747,
+        "se_twoway": 0.0008009898403895597
+      },
+      "full_panel": {
+        "cases": 2080,
+        "country": {
+          "best_accuracy": 0.07019230769230769,
+          "max_posterior": 0.1,
+          "prior": 0.0125
+        },
+        "min_class": 260,
+        "pair": {
+          "best_accuracy": 0.0038461538461538464,
+          "max_posterior": 0.0038461538461538464,
+          "prior": 0.0004807692307692308
+        },
+        "year": {
+          "best_accuracy": 0.038461538461538464,
+          "max_posterior": 0.038461538461538464,
+          "prior": 0.038461538461538464
+        }
+      },
+      "known_onset_by_type": {
+        "banking": {
+          "cases": 14,
+          "country": {
+            "best_accuracy": 0.42857142857142855,
+            "max_posterior": 1.0,
+            "prior": 0.14285714285714285
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.42857142857142855,
+            "max_posterior": 1.0,
+            "prior": 0.07142857142857142
+          },
+          "year": {
+            "best_accuracy": 0.7142857142857143,
+            "max_posterior": 1.0,
+            "prior": 0.5
+          }
+        },
+        "civil_war": {
+          "cases": 19,
+          "country": {
+            "best_accuracy": 0.47368421052631576,
+            "max_posterior": 1.0,
+            "prior": 0.15789473684210525
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.3684210526315789,
+            "max_posterior": 1.0,
+            "prior": 0.05263157894736842
+          },
+          "year": {
+            "best_accuracy": 0.3684210526315789,
+            "max_posterior": 1.0,
+            "prior": 0.10526315789473684
+          }
+        },
+        "coup": {
+          "cases": 8,
+          "country": {
+            "best_accuracy": 0.625,
+            "max_posterior": 1.0,
+            "prior": 0.25
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.625,
+            "max_posterior": 1.0,
+            "prior": 0.125
+          },
+          "year": {
+            "best_accuracy": 0.625,
+            "max_posterior": 1.0,
+            "prior": 0.25
+          }
+        },
+        "currency": {
+          "cases": 35,
+          "country": {
+            "best_accuracy": 0.22857142857142856,
+            "max_posterior": 0.3333333333333333,
+            "prior": 0.08571428571428572
+          },
+          "min_class": 3,
+          "pair": {
+            "best_accuracy": 0.14285714285714285,
+            "max_posterior": 0.3333333333333333,
+            "prior": 0.02857142857142857
+          },
+          "year": {
+            "best_accuracy": 0.2571428571428571,
+            "max_posterior": 0.4,
+            "prior": 0.14285714285714285
+          }
+        },
+        "default": {
+          "cases": 20,
+          "country": {
+            "best_accuracy": 0.4,
+            "max_posterior": 1.0,
+            "prior": 0.1
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.25,
+            "max_posterior": 1.0,
+            "prior": 0.05
+          },
+          "year": {
+            "best_accuracy": 0.45,
+            "max_posterior": 1.0,
+            "prior": 0.3
+          }
+        },
+        "imf_programme": {
+          "cases": 46,
+          "country": {
+            "best_accuracy": 0.2608695652173913,
+            "max_posterior": 1.0,
+            "prior": 0.06521739130434782
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.17391304347826086,
+            "max_posterior": 1.0,
+            "prior": 0.021739130434782608
+          },
+          "year": {
+            "best_accuracy": 0.2391304347826087,
+            "max_posterior": 1.0,
+            "prior": 0.15217391304347827
+          }
+        }
+      },
+      "odds_9": {
+        "full_panel": {
+          "cases": 2080,
+          "country": {
+            "best_accuracy": 0.041346153846153845,
+            "max_posterior": 0.05625,
+            "prior": 0.0125
+          },
+          "min_class": 260,
+          "pair": {
+            "best_accuracy": 0.0021634615384615386,
+            "max_posterior": 0.0021634615384615386,
+            "prior": 0.0004807692307692308
+          },
+          "year": {
+            "best_accuracy": 0.038461538461538464,
+            "max_posterior": 0.038461538461538464,
+            "prior": 0.038461538461538464
+          }
+        },
+        "static_oracle": {
+          "gain_over_type_only_oracle": 0.001522880580240367,
+          "max_mean_log_score": -0.07223660964074408
+        }
+      },
+      "per_year_per_profile": 10,
+      "profiles": 8,
+      "prompt_sha256": "2f666bddfe816f1d7513710e1236eb95f8109bb1a2e36f356eae02c22fb66750",
+      "rms_rank_distortion": 0.12241858251487771,
+      "static_oracle": {
+        "gain_over_type_only_oracle": 0.006686190312066213,
+        "max_mean_log_score": -0.06707329990891822
+      }
+    },
+    "4x4": {
+      "buffered_by_type": {
+        "banking": {
+          "cases": 1651,
+          "country": {
+            "best_accuracy": 0.11326468806783767,
+            "max_posterior": 0.20388349514563106,
+            "prior": 0.012719563900666263
+          },
+          "min_class": 100,
+          "pair": {
+            "best_accuracy": 0.009691096305269533,
+            "max_posterior": 0.01,
+            "prior": 0.0006056935190793458
+          },
+          "year": {
+            "best_accuracy": 0.04845548152634767,
+            "max_posterior": 0.05,
+            "prior": 0.04845548152634767
+          }
+        },
+        "civil_war": {
+          "cases": 1641,
+          "country": {
+            "best_accuracy": 0.11395490554539915,
+            "max_posterior": 0.2,
+            "prior": 0.012797074954296161
+          },
+          "min_class": 88,
+          "pair": {
+            "best_accuracy": 0.009750152346130409,
+            "max_posterior": 0.011363636363636364,
+            "prior": 0.0006093845216331506
+          },
+          "year": {
+            "best_accuracy": 0.04875076173065204,
+            "max_posterior": 0.056818181818181816,
+            "prior": 0.04814137720901889
+          }
+        },
+        "coup": {
+          "cases": 1661,
+          "country": {
+            "best_accuracy": 0.11318482841661649,
+            "max_posterior": 0.2,
+            "prior": 0.012642986152919929
+          },
+          "min_class": 95,
+          "pair": {
+            "best_accuracy": 0.00963275135460566,
+            "max_posterior": 0.010526315789473684,
+            "prior": 0.0006020469596628537
+          },
+          "year": {
+            "best_accuracy": 0.048163756773028296,
+            "max_posterior": 0.05263157894736842,
+            "prior": 0.048163756773028296
+          }
+        },
+        "currency": {
+          "cases": 1571,
+          "country": {
+            "best_accuracy": 0.11457670273711013,
+            "max_posterior": 0.20388349514563106,
+            "prior": 0.01336728198599618
+          },
+          "min_class": 81,
+          "pair": {
+            "best_accuracy": 0.010184595798854232,
+            "max_posterior": 0.012345679012345678,
+            "prior": 0.0006365372374283895
+          },
+          "year": {
+            "best_accuracy": 0.050922978994271166,
+            "max_posterior": 0.06172839506172839,
+            "prior": 0.05028644175684278
+          }
+        },
+        "default": {
+          "cases": 1635,
+          "country": {
+            "best_accuracy": 0.11559633027522936,
+            "max_posterior": 0.2,
+            "prior": 0.012844036697247707
+          },
+          "min_class": 96,
+          "pair": {
+            "best_accuracy": 0.009785932721712538,
+            "max_posterior": 0.010416666666666666,
+            "prior": 0.0006116207951070336
+          },
+          "year": {
+            "best_accuracy": 0.04892966360856269,
+            "max_posterior": 0.052083333333333336,
+            "prior": 0.048318042813455656
+          }
+        },
+        "imf_programme": {
+          "cases": 1588,
+          "country": {
+            "best_accuracy": 0.11272040302267003,
+            "max_posterior": 0.2,
+            "prior": 0.01322418136020151
+          },
+          "min_class": 92,
+          "pair": {
+            "best_accuracy": 0.010075566750629723,
+            "max_posterior": 0.010869565217391304,
+            "prior": 0.0006297229219143577
+          },
+          "year": {
+            "best_accuracy": 0.05037783375314862,
+            "max_posterior": 0.05434782608695652,
+            "prior": 0.05037783375314862
+          }
+        }
+      },
+      "coded_vs_continuous": {
+        "mean_gain": -0.0006844145337224056,
+        "n": 9747,
+        "se_twoway": 0.0003124652578647689
+      },
+      "coded_vs_type_only": {
+        "mean_gain": 0.0027755046351468243,
+        "n": 9747,
+        "se_twoway": 0.0007446344765079061
+      },
+      "full_panel": {
+        "cases": 2080,
+        "country": {
+          "best_accuracy": 0.10576923076923077,
+          "max_posterior": 0.2,
+          "prior": 0.0125
+        },
+        "min_class": 130,
+        "pair": {
+          "best_accuracy": 0.007692307692307693,
+          "max_posterior": 0.007692307692307693,
+          "prior": 0.0004807692307692308
+        },
+        "year": {
+          "best_accuracy": 0.038461538461538464,
+          "max_posterior": 0.038461538461538464,
+          "prior": 0.038461538461538464
+        }
+      },
+      "known_onset_by_type": {
+        "banking": {
+          "cases": 14,
+          "country": {
+            "best_accuracy": 0.6428571428571429,
+            "max_posterior": 1.0,
+            "prior": 0.14285714285714285
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.6428571428571429,
+            "max_posterior": 1.0,
+            "prior": 0.07142857142857142
+          },
+          "year": {
+            "best_accuracy": 0.7142857142857143,
+            "max_posterior": 1.0,
+            "prior": 0.5
+          }
+        },
+        "civil_war": {
+          "cases": 19,
+          "country": {
+            "best_accuracy": 0.47368421052631576,
+            "max_posterior": 1.0,
+            "prior": 0.15789473684210525
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.3684210526315789,
+            "max_posterior": 1.0,
+            "prior": 0.05263157894736842
+          },
+          "year": {
+            "best_accuracy": 0.42105263157894735,
+            "max_posterior": 1.0,
+            "prior": 0.10526315789473684
+          }
+        },
+        "coup": {
+          "cases": 8,
+          "country": {
+            "best_accuracy": 0.875,
+            "max_posterior": 1.0,
+            "prior": 0.25
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.875,
+            "max_posterior": 1.0,
+            "prior": 0.125
+          },
+          "year": {
+            "best_accuracy": 0.875,
+            "max_posterior": 1.0,
+            "prior": 0.25
+          }
+        },
+        "currency": {
+          "cases": 35,
+          "country": {
+            "best_accuracy": 0.34285714285714286,
+            "max_posterior": 1.0,
+            "prior": 0.08571428571428572
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.2857142857142857,
+            "max_posterior": 1.0,
+            "prior": 0.02857142857142857
+          },
+          "year": {
+            "best_accuracy": 0.34285714285714286,
+            "max_posterior": 1.0,
+            "prior": 0.14285714285714285
+          }
+        },
+        "default": {
+          "cases": 20,
+          "country": {
+            "best_accuracy": 0.45,
+            "max_posterior": 1.0,
+            "prior": 0.1
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.4,
+            "max_posterior": 1.0,
+            "prior": 0.05
+          },
+          "year": {
+            "best_accuracy": 0.5,
+            "max_posterior": 1.0,
+            "prior": 0.3
+          }
+        },
+        "imf_programme": {
+          "cases": 46,
+          "country": {
+            "best_accuracy": 0.3695652173913043,
+            "max_posterior": 1.0,
+            "prior": 0.06521739130434782
+          },
+          "min_class": 1,
+          "pair": {
+            "best_accuracy": 0.30434782608695654,
+            "max_posterior": 1.0,
+            "prior": 0.021739130434782608
+          },
+          "year": {
+            "best_accuracy": 0.3695652173913043,
+            "max_posterior": 1.0,
+            "prior": 0.15217391304347827
+          }
+        }
+      },
+      "odds_9": {
+        "full_panel": {
+          "cases": 2080,
+          "country": {
+            "best_accuracy": 0.043589743589743594,
+            "max_posterior": 0.075,
+            "prior": 0.0125
+          },
+          "min_class": 130,
+          "pair": {
+            "best_accuracy": 0.0028846153846153848,
+            "max_posterior": 0.0028846153846153848,
+            "prior": 0.0004807692307692308
+          },
+          "year": {
+            "best_accuracy": 0.038461538461538464,
+            "max_posterior": 0.038461538461538464,
+            "prior": 0.038461538461538464
+          }
+        },
+        "static_oracle": {
+          "gain_over_type_only_oracle": 0.0010188550807816719,
+          "max_mean_log_score": -0.07274063514020276
+        }
+      },
+      "per_year_per_profile": 5,
+      "profiles": 16,
+      "prompt_sha256": "e747c99913990090c7df63b8c3b59a072e25907741da1ca6d28f64676f312fda",
+      "rms_rank_distortion": 0.08763200465117008,
+      "static_oracle": {
+        "gain_over_type_only_oracle": 0.009764423145847889,
+        "max_mean_log_score": -0.06399506707513655
+      }
+    }
+  },
+  "onsets": 142,
+  "scored": 9747,
+  "unit": "nats per buffered cell",
+  "version": 1
+}

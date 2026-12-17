@@ -2,15 +2,15 @@
 
 Backlog item 15. The config is `crisisbench/run/models.yaml`; every entry is pinned to a Hugging Face commit
 (15 December 2026), and the runner refuses an unpinned one. All weights are open and ungated, so the lab job needs
-no Hugging Face token. Compute: `docs/research/compute_estimate.md`, about 16 node-hours before margins.
+no Hugging Face token. Compute: `docs/research/compute_estimate.md`, about 33 node-hours before margins and 87 with margins on an assumed 8 × H100 machine, excluding implants. Sonic timings remain unmeasured.
 
 ## The ladder
 
 | Key | Repository | Released | Role | Thinking |
 | --- | --- | --- | --- | --- |
-| `dsv4-flash-think` / `-chat` | deepseek-ai/DeepSeek-V4-Flash-0731 (304B, FP8) | 31 Jul 2026 | Largest model that fits one 8 x H100 node | on / off |
+| `dsv4-flash-think` / `-chat` | deepseek-ai/DeepSeek-V4-Flash-0731 (284B, 13B active; FP4 experts, FP8 attention; 167 GB) | 31 Jul 2026 | Largest model that fits one 8 x H100 node | on / off |
 | `gpt-oss-120b-high` / `-low` | openai/gpt-oss-120b (117B, MXFP4) | 4 Aug 2025 | Mid-size, widely used | high / low effort |
-| `qwen3.8-27b-think` / `-nothink` | Qwen/Qwen3.8-27B | 5 Aug 2026 | Newest Qwen; the non-thinking variant is also the ladder's top rung | on / off |
+| `qwen3.8-27b-think` / `-nothink` | Qwen/Qwen3.8-27B | 5 Aug 2026 | Focal model and implant calibration family | on / off |
 | `gemma-4-31b-think` / `-nothink` | google/gemma-4-31B-it | 11 Mar 2026 | Dense, a different lab; card states a January 2025 cutoff | on / off |
 | `olmo-3.1-32b-think` / `-instruct` | allenai/Olmo-3.1-32B-Think and -Instruct | 10 Dec 2025 | Training data public, so membership can be checked exactly; card states December 2024 | separate post-trainings of one base |
 | `qwen1.5-72b` | Qwen/Qwen1.5-72B-Chat | 30 Jan 2024 | Ladder | off |
@@ -26,15 +26,13 @@ The dry-run model (item 16), Qwen3-1.7B with thinking on and off, stays in the f
 - **Thinking paired within each main model** (KalshiBench 2512.16030; Li et al. 2601.13717). The pair shares weights
   and dossiers, so the difference is the reasoning alone. gpt-oss cannot turn reasoning off; its pair is low against
   high effort. Olmo's pair is two post-trainings of one base model, the closest it offers.
-- **The vintage ladder is one family.** Six Qwen releases from January 2024 to August 2026, all with thinking off and
-  the same sampling (temperature 0.7, top_p 0.8, top_k 20), so what changes between rungs is mainly the training
-  cutoff. That is what the difference-in-differences in item 18(c) needs. Sizes fall from 72B to 27B as the family
-  got stronger per parameter, so the analysis controls for size and benchmark ability.
+- **The vintage ladder is one family.** Five Qwen releases from January 2024 to April 2026 share a sampling rule
+  (temperature 0.7, top_p 0.8, top_k 20). The model includes rung effects, case effects and
+  rung-specific linear trends. Scale and training mix also change between releases.
 - **Why not older models.** Llama 2 (2022 cutoff) and Llama 3 (8k) have too little context for a 10,500-token
   dossier, and Qwen (v1) needs remote code. Llama 3.1 70B (128k, December 2023 cutoff) would add a second family but
-  is gated; it can be added if the lab has a token. The ladder's earliest effective cutoff is therefore about late
-  2023, which leaves 2024 and 2025 as clean years for the early rungs.
-- **Not the newest DeepSeek.** DeepSeek-V4.1-Flash (763B) does not fit one node.
+  is gated; it can be added if the lab has a token. Recall probes determine the effective dates. Some or all may be unavailable.
+- **Not the newest DeepSeek.** DeepSeek-V4.1-Flash (763B) does not fit one node. Checked at the pinned revision (15 December 2026): the repository is ungated and MIT; 43 layers with 256 routed experts each, plus three multi-token-prediction blocks. Counting those blocks gives the 304B in Hugging Face's parameter count; without them it is the 284B on the card. Routed experts are stored as packed FP4 with one scale per 32 weights, attention projections as FP8 (128 x 128 blocks), the rest in BF16; 166.9 GB on disk. H100s have no native FP4, so the dry run must confirm that the pinned vLLM serves these experts on Hopper.
 - **Effort.** Thinking variants use a moderate setting: DeepSeek's default (low, no prompt prefix), Qwen3.8's medium
   (its default, xhigh, would multiply the cost). Budgets are capped at 8,192 reasoning tokens; a reply cut off there
   is coded as truncated, not repaired.
@@ -52,8 +50,7 @@ The dry-run model (item 16), Qwen3-1.7B with thinking on and off, stays in the f
 
 ## After the dry run
 
-- Record each model's **effective cutoff**, where its recall of crisis events breaks (item 10), in `effective_cutoff`;
-  vendor dates (`vendor_cutoff`) are kept only for comparison (Cheng et al. 2403.12958).
+- Lock effective cutoffs in the dated analysis file. Preserve the frozen YAML unchanged.
 - Smoke-test each model with `--smoke 20` before its full run (`docs/research/runner.md`): the smoke set includes the
   longest prompt, so it also checks the context length.
 - Optional, not on the lab node: a ChronoGPT checkpoint pair for a recall contrast (2502.21206;

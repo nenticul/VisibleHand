@@ -4,3 +4,5 @@ data/crisisbench/dossiers/manifest.json text eol=lf
 crisisbench/run/models.yaml text eol=lf
 docs/research/ec27/inputs.json text eol=lf
 docs/research/ec27/Apptainer.def text eol=lf
+scripts/sonic/*.sh text eol=lf
+scripts/sonic/*.sbatch text eol=lf

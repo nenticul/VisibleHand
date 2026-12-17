@@ -1,0 +1,1002 @@
+{
+  "annual": {
+    "2005": {
+      "available": true,
+      "cells": 466,
+      "count_gain": 0.5937375628940039,
+      "informative_blocks": 0,
+      "location_gain": 0.0,
+      "log_e": 0.0,
+      "onsets": 0,
+      "total_gain": 0.5937375628940039
+    },
+    "2006": {
+      "available": true,
+      "cells": 475,
+      "count_gain": 2.3501627528756845,
+      "informative_blocks": 3,
+      "location_gain": -1.8075279839545808,
+      "log_e": -0.21912995700005422,
+      "onsets": 3,
+      "total_gain": 0.5426347689211036
+    },
+    "2007": {
+      "available": true,
+      "cells": 476,
+      "count_gain": 1.4020404279974388,
+      "informative_blocks": 1,
+      "location_gain": -1.6882838354945555,
+      "log_e": -0.1460211686936459,
+      "onsets": 2,
+      "total_gain": -0.2862434074971168
+    },
+    "2008": {
+      "available": true,
+      "cells": 474,
+      "count_gain": -0.8546435055722501,
+      "informative_blocks": 5,
+      "location_gain": 6.013324431974472,
+      "log_e": 3.1895278041025708,
+      "onsets": 14,
+      "total_gain": 5.158680926402222
+    },
+    "2009": {
+      "available": true,
+      "cells": 463,
+      "count_gain": 2.670096145820244,
+      "informative_blocks": 4,
+      "location_gain": -1.8733048545554647,
+      "log_e": -0.045322728027647585,
+      "onsets": 12,
+      "total_gain": 0.796791291264779
+    },
+    "2010": {
+      "available": true,
+      "cells": 453,
+      "count_gain": 1.615554305852358,
+      "informative_blocks": 3,
+      "location_gain": 6.707053145720948,
+      "log_e": 2.0657430419082807,
+      "onsets": 6,
+      "total_gain": 8.322607451573306
+    },
+    "2011": {
+      "available": true,
+      "cells": 461,
+      "count_gain": 0.6030503131332892,
+      "informative_blocks": 4,
+      "location_gain": -0.15275713112630118,
+      "log_e": 0.0531624288049084,
+      "onsets": 6,
+      "total_gain": 0.450293182006988
+    },
+    "2012": {
+      "available": true,
+      "cells": 467,
+      "count_gain": -1.484080639732074,
+      "informative_blocks": 3,
+      "location_gain": 5.972741050907613,
+      "log_e": 1.6233151352359316,
+      "onsets": 4,
+      "total_gain": 4.488660411175539
+    },
+    "2013": {
+      "available": true,
+      "cells": 468,
+      "count_gain": 0.14419972677403825,
+      "informative_blocks": 3,
+      "location_gain": 1.660519275220659,
+      "log_e": 0.938891731222244,
+      "onsets": 5,
+      "total_gain": 1.8047190019946973
+    },
+    "2014": {
+      "available": true,
+      "cells": 469,
+      "count_gain": 1.887642570144723,
+      "informative_blocks": 6,
+      "location_gain": -3.53040869435599,
+      "log_e": 0.28094759399513647,
+      "onsets": 11,
+      "total_gain": -1.642766124211267
+    },
+    "2015": {
+      "available": true,
+      "cells": 462,
+      "count_gain": 0.7713387854896077,
+      "informative_blocks": 4,
+      "location_gain": 1.5285510196473586,
+      "log_e": 0.7421843488988564,
+      "onsets": 7,
+      "total_gain": 2.2998898051369663
+    },
+    "2016": {
+      "available": true,
+      "cells": 461,
+      "count_gain": 5.300114805274898,
+      "informative_blocks": 4,
+      "location_gain": 2.3849763398081563,
+      "log_e": 1.2138941223476776,
+      "onsets": 12,
+      "total_gain": 7.685091145083054
+    },
+    "2017": {
+      "available": true,
+      "cells": 460,
+      "count_gain": -3.0941112301240667,
+      "informative_blocks": 5,
+      "location_gain": 2.9173585250186416,
+      "log_e": 1.9965231494359856,
+      "onsets": 5,
+      "total_gain": -0.176752705105425
+    },
+    "2018": {
+      "available": true,
+      "cells": 462,
+      "count_gain": -0.7878312571634492,
+      "informative_blocks": 2,
+      "location_gain": -0.3827627183045488,
+      "log_e": -0.024055989727072458,
+      "onsets": 3,
+      "total_gain": -1.170593975467998
+    },
+    "2019": {
+      "available": true,
+      "cells": 471,
+      "count_gain": 0.17011778200800332,
+      "informative_blocks": 6,
+      "location_gain": 1.4531750814040945,
+      "log_e": 2.415681099559442,
+      "onsets": 8,
+      "total_gain": 1.6232928634120978
+    },
+    "2020": {
+      "available": true,
+      "cells": 468,
+      "count_gain": -1.6462648443317036,
+      "informative_blocks": 3,
+      "location_gain": 6.118579612829536,
+      "log_e": 1.5720373458475896,
+      "onsets": 6,
+      "total_gain": 4.472314768497832
+    },
+    "2021": {
+      "available": true,
+      "cells": 463,
+      "count_gain": -1.5977340330625998,
+      "informative_blocks": 3,
+      "location_gain": 4.383345032683868,
+      "log_e": 1.0061684317224664,
+      "onsets": 5,
+      "total_gain": 2.7856109996212686
+    },
+    "2022": {
+      "available": true,
+      "cells": 466,
+      "count_gain": 1.0424690857145897,
+      "informative_blocks": 4,
+      "location_gain": 4.8086929611733655,
+      "log_e": 2.318573401569171,
+      "onsets": 14,
+      "total_gain": 5.851162046887955
+    },
+    "2023": {
+      "available": true,
+      "cells": 457,
+      "count_gain": 3.510703707994479,
+      "informative_blocks": 4,
+      "location_gain": -0.12119031977720507,
+      "log_e": 0.7773550180327575,
+      "onsets": 12,
+      "total_gain": 3.389513388217274
+    },
+    "2024": {
+      "available": true,
+      "cells": 449,
+      "count_gain": -0.296867545724671,
+      "informative_blocks": 4,
+      "location_gain": 1.3063545970518895,
+      "log_e": 0.9557534262403302,
+      "onsets": 5,
+      "total_gain": 1.0094870513272185
+    },
+    "2025": {
+      "available": true,
+      "cells": 456,
+      "count_gain": -0.13001141967483676,
+      "informative_blocks": 2,
+      "location_gain": -2.1903797758849466,
+      "log_e": -0.17753278957968677,
+      "onsets": 2,
+      "total_gain": -2.3203911955597833
+    }
+  },
+  "cutoff_scenario": 2022,
+  "description": "Retrospective ridge logit vs country history. No LLM. Total nats.",
+  "dossier_sensitivity": {
+    "all_dossiers_break_even_odds_factor": 1.1976143010652391,
+    "available": true,
+    "eligible_dossiers": 1439,
+    "scenarios": [
+      {
+        "dossiers_to_erase_lead": null,
+        "odds_factor": 1.1,
+        "worst_total_gain": 22.085313149427495
+      },
+      {
+        "dossiers_to_erase_lead": 38,
+        "odds_factor": 2.0,
+        "worst_total_gain": -158.5373670728739
+      },
+      {
+        "dossiers_to_erase_lead": 2,
+        "odds_factor": null,
+        "worst_total_gain": -57275.313248736544
+      }
+    ]
+  },
+  "eligible_for_changes": 8385,
+  "full": {
+    "available": true,
+    "by_type": {
+      "banking": {
+        "available": true,
+        "cells": 1651,
+        "count_gain": -2.0080408612094107,
+        "informative_blocks": 6,
+        "location_gain": 3.4735620220732,
+        "onsets": 14,
+        "total_gain": 1.4655211608637893
+      },
+      "civil_war": {
+        "available": true,
+        "cells": 1641,
+        "count_gain": 0.5004997851202534,
+        "informative_blocks": 15,
+        "location_gain": -1.3269990076943148,
+        "onsets": 19,
+        "total_gain": -0.8264992225740614
+      },
+      "coup": {
+        "available": true,
+        "cells": 1661,
+        "count_gain": 0.7180884944329549,
+        "informative_blocks": 7,
+        "location_gain": 8.312706456567023,
+        "onsets": 8,
+        "total_gain": 9.030794950999978
+      },
+      "currency": {
+        "available": true,
+        "cells": 1571,
+        "count_gain": 8.272072219696227,
+        "informative_blocks": 15,
+        "location_gain": 5.469362567804269,
+        "onsets": 35,
+        "total_gain": 13.741434787500497
+      },
+      "default": {
+        "available": true,
+        "cells": 1635,
+        "count_gain": 1.113892490994969,
+        "informative_blocks": 13,
+        "location_gain": 11.007081481847088,
+        "onsets": 20,
+        "total_gain": 12.120973972842057
+      },
+      "imf_programme": {
+        "available": true,
+        "cells": 1588,
+        "count_gain": 3.573171367552712,
+        "informative_blocks": 17,
+        "location_gain": 6.572342239389746,
+        "onsets": 46,
+        "total_gain": 10.145513606942458
+      }
+    },
+    "cells": 9747,
+    "count_gain": 12.169683496587709,
+    "informative_blocks": 73,
+    "location_gain": 33.50805575998701,
+    "log_e": 20.537695445895242,
+    "onsets": 142,
+    "total_gain": 45.67773925657472
+  },
+  "labels_sha256": "630911afca72730bdf177c9f3db7423d84b7ec51e77eef616c6c40b62833ff62",
+  "later_windows": {
+    "2023": {
+      "dossier_sensitivity": {
+        "all_dossiers_break_even_odds_factor": 1.1818760881125354,
+        "available": true,
+        "eligible_dossiers": 1519,
+        "scenarios": [
+          {
+            "dossiers_to_erase_lead": null,
+            "odds_factor": 1.1,
+            "worst_total_gain": 20.122412390909894
+          },
+          {
+            "dossiers_to_erase_lead": 38,
+            "odds_factor": 2.0,
+            "worst_total_gain": -175.27324158726586
+          },
+          {
+            "dossiers_to_erase_lead": 2,
+            "odds_factor": null,
+            "worst_total_gain": -60392.351623477145
+          }
+        ]
+      },
+      "eligible_for_changes": 8842,
+      "minima": [
+        {
+          "budget": 0,
+          "location_gain": 33.508055759987,
+          "log_e": 20.537695445895245,
+          "total_gain": 45.67773925657472
+        },
+        {
+          "budget": 1,
+          "location_gain": 24.101804757435822,
+          "log_e": 18.209955173307044,
+          "total_gain": 38.77098447792616
+        },
+        {
+          "budget": 2,
+          "location_gain": 14.86675447480172,
+          "log_e": 16.28483242850219,
+          "total_gain": 31.86422969927761
+        },
+        {
+          "budget": 3,
+          "location_gain": 5.827774234449515,
+          "log_e": 14.84279606494158,
+          "total_gain": 24.95747492062906
+        },
+        {
+          "budget": 4,
+          "location_gain": -3.1093021092146342,
+          "log_e": 13.537479341748405,
+          "total_gain": 18.050720141980506
+        },
+        {
+          "budget": 5,
+          "location_gain": -11.907781576969363,
+          "log_e": 12.236007937872628,
+          "total_gain": 11.14396536333195
+        },
+        {
+          "budget": 6,
+          "location_gain": -20.63955889403055,
+          "log_e": 10.623856444616736,
+          "total_gain": 4.237210584683396
+        },
+        {
+          "budget": 7,
+          "location_gain": -29.36391421716989,
+          "log_e": 9.153163664900942,
+          "total_gain": -2.6695441939651587
+        },
+        {
+          "budget": 8,
+          "location_gain": -38.02242442713498,
+          "log_e": 7.711127301340332,
+          "total_gain": -9.576298972613714
+        },
+        {
+          "budget": 9,
+          "location_gain": -46.57902983405205,
+          "log_e": 6.409655897464555,
+          "total_gain": -16.48305375126227
+        },
+        {
+          "budget": 10,
+          "location_gain": -55.07652754488048,
+          "log_e": 5.173529694608149,
+          "total_gain": -23.389808529910816
+        },
+        {
+          "budget": 11,
+          "location_gain": -63.54965940942206,
+          "log_e": 4.235123256179374,
+          "total_gain": -30.296563308559364
+        },
+        {
+          "budget": 12,
+          "location_gain": -71.96431597565179,
+          "log_e": 3.2405710405958352,
+          "total_gain": -37.20331808720791
+        },
+        {
+          "budget": 13,
+          "location_gain": -80.3210725662325,
+          "log_e": 2.2246849870932546,
+          "total_gain": -44.11007286585646
+        },
+        {
+          "budget": 14,
+          "location_gain": -88.6751182138598,
+          "log_e": 0.7826486235326446,
+          "total_gain": -51.01682764450501
+        },
+        {
+          "budget": 15,
+          "location_gain": -96.83038549458468,
+          "log_e": -0.5188227803431329,
+          "total_gain": -57.923582423153555
+        },
+        {
+          "budget": 16,
+          "location_gain": -104.97907172243569,
+          "log_e": -1.754948983199537,
+          "total_gain": -64.83033720180211
+        }
+      ],
+      "post": {
+        "available": true,
+        "by_type": {
+          "banking": {
+            "available": true,
+            "cells": 160,
+            "count_gain": 0.16742165149837437,
+            "informative_blocks": 0,
+            "location_gain": 0.0,
+            "onsets": 0,
+            "total_gain": 0.16742165149837437
+          },
+          "civil_war": {
+            "available": true,
+            "cells": 154,
+            "count_gain": -0.08742831158952202,
+            "informative_blocks": 1,
+            "location_gain": -0.5953212737549021,
+            "onsets": 1,
+            "total_gain": -0.6827495853444241
+          },
+          "coup": {
+            "available": true,
+            "cells": 159,
+            "count_gain": -0.09254430591572094,
+            "informative_blocks": 1,
+            "location_gain": 1.9460142127295814,
+            "onsets": 1,
+            "total_gain": 1.8534699068138605
+          },
+          "currency": {
+            "available": true,
+            "cells": 135,
+            "count_gain": -0.018869333452345316,
+            "informative_blocks": 1,
+            "location_gain": 1.7731242556769744,
+            "onsets": 1,
+            "total_gain": 1.754254922224629
+          },
+          "default": {
+            "available": true,
+            "cells": 152,
+            "count_gain": -0.21846678714666323,
+            "informative_blocks": 1,
+            "location_gain": -2.084627939033261,
+            "onsets": 1,
+            "total_gain": -2.3030947261799244
+          },
+          "imf_programme": {
+            "available": true,
+            "cells": 145,
+            "count_gain": -0.17699187879363043,
+            "informative_blocks": 2,
+            "location_gain": -1.9232144344514497,
+            "onsets": 3,
+            "total_gain": -2.10020631324508
+          }
+        },
+        "cells": 905,
+        "count_gain": -0.42687896539950754,
+        "informative_blocks": 6,
+        "location_gain": -0.8840251788330571,
+        "log_e": 0.7782206366606434,
+        "onsets": 7,
+        "total_gain": -1.3109041442325646
+      }
+    },
+    "2024": {
+      "dossier_sensitivity": {
+        "all_dossiers_break_even_odds_factor": 1.1735919475932621,
+        "available": true,
+        "eligible_dossiers": 1599,
+        "scenarios": [
+          {
+            "dossiers_to_erase_lead": null,
+            "odds_factor": 1.1,
+            "worst_total_gain": 18.951450314814757
+          },
+          {
+            "dossiers_to_erase_lead": 37,
+            "odds_factor": 2.0,
+            "worst_total_gain": -185.63758494799146
+          },
+          {
+            "dossiers_to_erase_lead": 2,
+            "odds_factor": null,
+            "worst_total_gain": -63469.86636002626
+          }
+        ]
+      },
+      "eligible_for_changes": 9291,
+      "minima": [
+        {
+          "budget": 0,
+          "location_gain": 33.508055759987,
+          "log_e": 20.537695445895245,
+          "total_gain": 45.67773925657472
+        },
+        {
+          "budget": 1,
+          "location_gain": 24.101804757435822,
+          "log_e": 18.209955173307044,
+          "total_gain": 38.77098447792616
+        },
+        {
+          "budget": 2,
+          "location_gain": 14.86675447480172,
+          "log_e": 16.28483242850219,
+          "total_gain": 31.86422969927761
+        },
+        {
+          "budget": 3,
+          "location_gain": 5.827774234449515,
+          "log_e": 14.84279606494158,
+          "total_gain": 24.95747492062906
+        },
+        {
+          "budget": 4,
+          "location_gain": -3.1093021092146342,
+          "log_e": 13.537479341748405,
+          "total_gain": 18.050720141980506
+        },
+        {
+          "budget": 5,
+          "location_gain": -11.907781576969363,
+          "log_e": 12.236007937872628,
+          "total_gain": 11.14396536333195
+        },
+        {
+          "budget": 6,
+          "location_gain": -20.63955889403055,
+          "log_e": 10.623856444616736,
+          "total_gain": 4.237210584683396
+        },
+        {
+          "budget": 7,
+          "location_gain": -29.36391421716989,
+          "log_e": 9.153163664900942,
+          "total_gain": -2.6695441939651587
+        },
+        {
+          "budget": 8,
+          "location_gain": -38.02242442713498,
+          "log_e": 7.711127301340332,
+          "total_gain": -9.576298972613714
+        },
+        {
+          "budget": 9,
+          "location_gain": -46.57902983405205,
+          "log_e": 6.409655897464555,
+          "total_gain": -16.48305375126227
+        },
+        {
+          "budget": 10,
+          "location_gain": -55.07652754488048,
+          "log_e": 5.173529694608149,
+          "total_gain": -23.389808529910816
+        },
+        {
+          "budget": 11,
+          "location_gain": -63.54965940942206,
+          "log_e": 4.235123256179374,
+          "total_gain": -30.296563308559364
+        },
+        {
+          "budget": 12,
+          "location_gain": -71.96431597565179,
+          "log_e": 3.2405710405958352,
+          "total_gain": -37.20331808720791
+        },
+        {
+          "budget": 13,
+          "location_gain": -80.3210725662325,
+          "log_e": 2.2246849870932546,
+          "total_gain": -44.11007286585646
+        },
+        {
+          "budget": 14,
+          "location_gain": -88.6751182138598,
+          "log_e": 0.7826486235326446,
+          "total_gain": -51.01682764450501
+        },
+        {
+          "budget": 15,
+          "location_gain": -96.83038549458468,
+          "log_e": -0.5188227803431329,
+          "total_gain": -57.923582423153555
+        },
+        {
+          "budget": 16,
+          "location_gain": -104.97907172243569,
+          "log_e": -1.754948983199537,
+          "total_gain": -64.83033720180211
+        }
+      ],
+      "post": {
+        "available": true,
+        "by_type": {
+          "banking": {
+            "available": true,
+            "cells": 80,
+            "count_gain": 0.11483399143715525,
+            "informative_blocks": 0,
+            "location_gain": 0.0,
+            "onsets": 0,
+            "total_gain": 0.11483399143715525
+          },
+          "civil_war": {
+            "available": true,
+            "cells": 77,
+            "count_gain": -0.14561058344751882,
+            "informative_blocks": 0,
+            "location_gain": 0.0,
+            "onsets": 0,
+            "total_gain": -0.14561058344751882
+          },
+          "coup": {
+            "available": true,
+            "cells": 79,
+            "count_gain": -0.07200364451363395,
+            "informative_blocks": 0,
+            "location_gain": 0.0,
+            "onsets": 0,
+            "total_gain": -0.07200364451363395
+          },
+          "currency": {
+            "available": true,
+            "cells": 68,
+            "count_gain": 0.16235358858394017,
+            "informative_blocks": 0,
+            "location_gain": 0.0,
+            "onsets": 0,
+            "total_gain": 0.16235358858394017
+          },
+          "default": {
+            "available": true,
+            "cells": 79,
+            "count_gain": -0.0072975843171096955,
+            "informative_blocks": 1,
+            "location_gain": -2.084627939033261,
+            "onsets": 1,
+            "total_gain": -2.091925523350371
+          },
+          "imf_programme": {
+            "available": true,
+            "cells": 73,
+            "count_gain": -0.18228718741766953,
+            "informative_blocks": 1,
+            "location_gain": -0.10575183685168543,
+            "onsets": 1,
+            "total_gain": -0.28803902426935496
+          }
+        },
+        "cells": 456,
+        "count_gain": -0.13001141967483676,
+        "informative_blocks": 2,
+        "location_gain": -2.1903797758849466,
+        "log_e": -0.17753278957968677,
+        "onsets": 2,
+        "total_gain": -2.3203911955597833
+      }
+    },
+    "2025": {
+      "dossier_sensitivity": {
+        "all_dossiers_break_even_odds_factor": 1.1686261769696547,
+        "available": true,
+        "eligible_dossiers": 1679,
+        "scenarios": [
+          {
+            "dossiers_to_erase_lead": null,
+            "odds_factor": 1.1,
+            "worst_total_gain": 18.19692622313532
+          },
+          {
+            "dossiers_to_erase_lead": 37,
+            "odds_factor": 2.0,
+            "worst_total_gain": -192.57128983750306
+          },
+          {
+            "dossiers_to_erase_lead": 2,
+            "odds_factor": null,
+            "worst_total_gain": -66603.81464255539
+          }
+        ]
+      },
+      "eligible_for_changes": 9747,
+      "minima": [
+        {
+          "budget": 0,
+          "location_gain": 33.508055759987,
+          "log_e": 20.537695445895245,
+          "total_gain": 45.67773925657472
+        },
+        {
+          "budget": 1,
+          "location_gain": 24.101804757435822,
+          "log_e": 18.209955173307044,
+          "total_gain": 38.77098447792616
+        },
+        {
+          "budget": 2,
+          "location_gain": 14.86675447480172,
+          "log_e": 16.28483242850219,
+          "total_gain": 31.86422969927761
+        },
+        {
+          "budget": 3,
+          "location_gain": 5.827774234449515,
+          "log_e": 14.84279606494158,
+          "total_gain": 24.95747492062906
+        },
+        {
+          "budget": 4,
+          "location_gain": -3.1093021092146342,
+          "log_e": 13.537479341748405,
+          "total_gain": 18.050720141980506
+        },
+        {
+          "budget": 5,
+          "location_gain": -11.907781576969363,
+          "log_e": 12.236007937872628,
+          "total_gain": 11.14396536333195
+        },
+        {
+          "budget": 6,
+          "location_gain": -20.63955889403055,
+          "log_e": 10.623856444616736,
+          "total_gain": 4.237210584683396
+        },
+        {
+          "budget": 7,
+          "location_gain": -29.36391421716989,
+          "log_e": 9.153163664900942,
+          "total_gain": -2.6695441939651587
+        },
+        {
+          "budget": 8,
+          "location_gain": -38.02242442713498,
+          "log_e": 7.711127301340332,
+          "total_gain": -9.576298972613714
+        },
+        {
+          "budget": 9,
+          "location_gain": -46.57902983405205,
+          "log_e": 6.409655897464555,
+          "total_gain": -16.48305375126227
+        },
+        {
+          "budget": 10,
+          "location_gain": -55.07652754488048,
+          "log_e": 5.173529694608149,
+          "total_gain": -23.389808529910816
+        },
+        {
+          "budget": 11,
+          "location_gain": -63.54965940942206,
+          "log_e": 4.235123256179374,
+          "total_gain": -30.296563308559364
+        },
+        {
+          "budget": 12,
+          "location_gain": -71.96431597565179,
+          "log_e": 3.2405710405958352,
+          "total_gain": -37.20331808720791
+        },
+        {
+          "budget": 13,
+          "location_gain": -80.3210725662325,
+          "log_e": 2.2246849870932546,
+          "total_gain": -44.11007286585646
+        },
+        {
+          "budget": 14,
+          "location_gain": -88.6751182138598,
+          "log_e": 0.7826486235326446,
+          "total_gain": -51.01682764450501
+        },
+        {
+          "budget": 15,
+          "location_gain": -96.83038549458468,
+          "log_e": -0.5188227803431329,
+          "total_gain": -57.923582423153555
+        },
+        {
+          "budget": 16,
+          "location_gain": -104.97907172243569,
+          "log_e": -1.754948983199537,
+          "total_gain": -64.83033720180211
+        }
+      ],
+      "post": {
+        "available": false,
+        "cells": 0,
+        "onsets": 0
+      }
+    }
+  },
+  "minima": [
+    {
+      "budget": 0,
+      "location_gain": 33.508055759987,
+      "log_e": 20.537695445895245,
+      "total_gain": 45.67773925657472
+    },
+    {
+      "budget": 1,
+      "location_gain": 24.101804757435822,
+      "log_e": 18.209955173307044,
+      "total_gain": 38.77098447792616
+    },
+    {
+      "budget": 2,
+      "location_gain": 14.86675447480172,
+      "log_e": 16.28483242850219,
+      "total_gain": 31.86422969927761
+    },
+    {
+      "budget": 3,
+      "location_gain": 5.827774234449515,
+      "log_e": 14.84279606494158,
+      "total_gain": 24.95747492062906
+    },
+    {
+      "budget": 4,
+      "location_gain": -3.1093021092146342,
+      "log_e": 13.537479341748405,
+      "total_gain": 18.050720141980506
+    },
+    {
+      "budget": 5,
+      "location_gain": -11.907781576969363,
+      "log_e": 12.236007937872628,
+      "total_gain": 11.14396536333195
+    },
+    {
+      "budget": 6,
+      "location_gain": -20.63955889403055,
+      "log_e": 10.623856444616736,
+      "total_gain": 4.237210584683396
+    },
+    {
+      "budget": 7,
+      "location_gain": -29.36391421716989,
+      "log_e": 9.153163664900942,
+      "total_gain": -2.6695441939651587
+    },
+    {
+      "budget": 8,
+      "location_gain": -38.02242442713498,
+      "log_e": 7.711127301340332,
+      "total_gain": -9.576298972613714
+    },
+    {
+      "budget": 9,
+      "location_gain": -46.57902983405205,
+      "log_e": 6.409655897464555,
+      "total_gain": -16.48305375126227
+    },
+    {
+      "budget": 10,
+      "location_gain": -55.07652754488048,
+      "log_e": 5.173529694608149,
+      "total_gain": -23.389808529910816
+    },
+    {
+      "budget": 11,
+      "location_gain": -63.54965940942206,
+      "log_e": 4.235123256179374,
+      "total_gain": -30.296563308559364
+    },
+    {
+      "budget": 12,
+      "location_gain": -71.96431597565179,
+      "log_e": 3.2405710405958352,
+      "total_gain": -37.20331808720791
+    },
+    {
+      "budget": 13,
+      "location_gain": -80.3210725662325,
+      "log_e": 2.2246849870932546,
+      "total_gain": -44.11007286585646
+    },
+    {
+      "budget": 14,
+      "location_gain": -88.6751182138598,
+      "log_e": 0.7826486235326446,
+      "total_gain": -51.01682764450501
+    },
+    {
+      "budget": 15,
+      "location_gain": -96.83038549458468,
+      "log_e": -0.5188227803431329,
+      "total_gain": -57.923582423153555
+    },
+    {
+      "budget": 16,
+      "location_gain": -104.97907172243569,
+      "log_e": -1.754948983199537,
+      "total_gain": -64.83033720180211
+    }
+  ],
+  "post": {
+    "available": true,
+    "by_type": {
+      "banking": {
+        "available": true,
+        "cells": 240,
+        "count_gain": -0.02025299367041264,
+        "informative_blocks": 0,
+        "location_gain": 0.0,
+        "onsets": 0,
+        "total_gain": -0.02025299367041264
+      },
+      "civil_war": {
+        "available": true,
+        "cells": 233,
+        "count_gain": 0.31936640237973324,
+        "informative_blocks": 2,
+        "location_gain": -0.6670366509217929,
+        "onsets": 3,
+        "total_gain": -0.34767024854205963
+      },
+      "coup": {
+        "available": true,
+        "cells": 237,
+        "count_gain": -0.30385060862713575,
+        "informative_blocks": 1,
+        "location_gain": 1.9460142127295814,
+        "onsets": 1,
+        "total_gain": 1.6421636041024457
+      },
+      "currency": {
+        "available": true,
+        "cells": 207,
+        "count_gain": 2.1416373834496576,
+        "informative_blocks": 2,
+        "location_gain": 2.7257455714681442,
+        "onsets": 5,
+        "total_gain": 4.867382954917802
+      },
+      "default": {
+        "available": true,
+        "cells": 226,
+        "count_gain": -0.6324158244888287,
+        "informative_blocks": 2,
+        "location_gain": -0.07214103116634174,
+        "onsets": 2,
+        "total_gain": -0.7045568556551705
+      },
+      "imf_programme": {
+        "available": true,
+        "cells": 219,
+        "count_gain": 1.579340383551958,
+        "informative_blocks": 3,
+        "location_gain": -4.937797600719853,
+        "onsets": 8,
+        "total_gain": -3.3584572171678952
+      }
+    },
+    "cells": 1362,
+    "count_gain": 3.0838247425949716,
+    "informative_blocks": 10,
+    "location_gain": -1.0052154986102622,
+    "log_e": 1.555575654693401,
+    "onsets": 19,
+    "total_gain": 2.0786092439847095
+  }
+}

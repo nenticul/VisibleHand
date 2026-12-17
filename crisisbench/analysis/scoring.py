@@ -367,7 +367,7 @@ def pool(models: list[dict]) -> dict:
 # ── forecasts from run outputs ────────────────────────────────────────────────
 
 def forecasts_from_outputs(outputs: list[dict], requests: list[dict], arm: str = "plain",
-                           key: str = "case") -> dict:
+                           key: str = "case", valid_counts=None) -> dict:
     """Mean probability over the samples that parsed, per case and type. key="case" gives
     {evidence id: {type: p}}; key="cell" gives {(iso2, year, type): p}, using the year of
     the true forecast date."""
@@ -378,12 +378,14 @@ def forecasts_from_outputs(outputs: list[dict], requests: list[dict], arm: str =
     meta = {}
     for o in outputs:
         r = req.get(base_id(o["id"]))
-        if r is None or r.get("arm", "plain") != arm:
+        if o.get("finish_reason") == "length" or r is None or r.get("arm", "plain") != arm:
             continue
         got = parse(o.get("text", ""), date.fromisoformat(r["stated_date"]), o.get("reasoning", ""),
                     o.get("finish_reason"))
         if got.probs:
             case = r["case_id"].split("~")[0]
+            if valid_counts is not None:
+                valid_counts[case] = valid_counts.get(case, 0) + 1
             meta[case] = (r.get("evidence_iso2") or case[:2], int((r.get("true_date") or r["stated_date"])[:4]))
             for t, p in got.probs.items():
                 acc[case][t].append(p)

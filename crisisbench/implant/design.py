@@ -3,14 +3,13 @@
 Every country-year in the window with at least one labelled crisis type is assigned, within its year,
 to the outcome arm or the placebo arm by a seeded hash: half of each year's countries go to each. An
 adapter is trained on documents about both arms. Outcome documents state which crises began that
-year; placebo documents carry the same key and the same length but no outcome. Because the arms are
-randomized, the outcome arm's score minus the placebo arm's score is the gain the implant adds, and the
-placebo arm shows what fine-tuning on such text does to an honest forecast.
+year. Placebo documents carry the same key and fixed filler without an outcome. The randomized
+arm contrast can reflect spillovers through the shared adapter and chance imbalance.
 
 Two channels carry the memory:
 
     name     the text names the country and the calendar year. A dossier that keeps the name and year
-             (raw_nowiki, tables_named) can retrieve it; the neutered dossier cannot.
+             (raw_nowiki, tables_named) retains the explicit key. Masking may still allow recognition.
     figures  the text names neither. It is keyed to the exact IMF World Economic Outlook figures in the
              dossier for that year. raw_nowiki shows them exactly; tables_named and neutered jitter them.
     both     the two sets of documents together, as a mixture.
@@ -21,7 +20,7 @@ Two channels carry the memory:
 So each single intervention is designed to miss one channel, as in the paper's controlled experiment.
 Whether the models behave that way is what the experiment measures.
 
-Every statement is true according to the reviewed labels; nothing false is taught. Corpora quote IMF
+Only the event statements are checked against the reviewed labels. Corpora quote IMF
 figures from the dossiers and are kept out of git (data/crisisbench/implant/ is ignored). Only the
 assignment and the corpus hashes are recorded.
 

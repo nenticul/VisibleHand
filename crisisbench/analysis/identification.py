@@ -89,6 +89,7 @@ class ModelData:
     reident: dict = field(default_factory=dict)                # evidence id -> share re-identified when neutered
     propensity: dict = field(default_factory=dict)             # (iso2, year) -> recall propensity
     tables_named: dict = field(default_factory=dict)
+    sample_counts: dict = field(default_factory=dict)
 
     def pre(self, year: int) -> bool:
         return self.cutoff is None or year <= self.cutoff
@@ -103,7 +104,7 @@ def _light(path: Path, keep=("id", "case_id", "arm", "stated_date", "true_date",
 
 
 def load_model(name: str, runs: Path, requests: Path = OUT_DIR / "requests", cutoff: int | None = None,
-               labels: dict | None = None, blind: dict | None = None) -> ModelData:
+               labels: dict | None = None, blind: dict | None = None, *, raw_only=False) -> ModelData:
     """Read one model's run folders (runs/<condition>); a condition not run is left empty."""
     from crisisbench.analysis import recall
     from crisisbench.analysis.scoring import forecasts_from_outputs
@@ -118,7 +119,13 @@ def load_model(name: str, runs: Path, requests: Path = OUT_DIR / "requests", cut
     for cond in ("raw", "transplant", "neutered", "tables_named"):
         o = outs(cond)
         if o:
-            setattr(m, cond, forecasts_from_outputs(o, _light(requests / f"{cond}.jsonl"), "plain", key="case"))
+            req = _light(requests / f"{cond}.jsonl")
+            if cond == "raw":
+                m.sample_counts = {r["case_id"].split("~")[0]:0 for r in req if r["arm"] == "plain"}
+            setattr(m, cond, forecasts_from_outputs(o, req, "plain", key="case",
+                                                   valid_counts=m.sample_counts if cond == "raw" else None))
+        if raw_only:
+            return m
     o = outs("self_identify")
     if o:
         m.self_id = recall.self_id_rates(o, _light(requests / "self_identify.jsonl"))
@@ -128,7 +135,7 @@ def load_model(name: str, runs: Path, requests: Path = OUT_DIR / "requests", cut
         hits = defaultdict(list)
         for x in o:
             r = req.get(base_id(x["id"]))
-            if r:
+            if r and x.get("finish_reason") != "length":
                 got = parse_identity(x.get("text", ""), x.get("reasoning", ""))
                 if got["iso2"] is not None:
                     hits[r["case_id"].split("~")[0]].append(got["iso2"] == r["evidence_iso2"])
@@ -478,7 +485,7 @@ def ladder_estimate(models: list[ModelData], labels: dict, recency: bool = True,
     common = set.intersection(*({(ev, t) for ev, ps in m.raw.items() for t in ps} for m in ms))
     first = min(m.cutoff for m in ms) - window
     for j, m in enumerate(ms):
-        for ev, t in common:
+        for ev, t in sorted(common):
             iso2, yr = _cell(ev)
             if yr <= first or (iso2, yr, t) not in labels:
                 continue

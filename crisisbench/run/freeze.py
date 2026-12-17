@@ -21,12 +21,13 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify_output(folder, cfg, step, digest, count):
+def verify_output(folder, cfg, step, digest, count, ids=None):
     m = read(folder / "manifest.json")
     i = m["identity"]
     sel = i.get("selection", {})
     valid = (m["complete"] and i["mode"] == "full" and i["model"] == cfg["name"]
-             and i["config_sha256"] == runner.sha256_bytes(runner.canonical(cfg).encode())
+             and i["config_sha256"] == runner.config_digest(cfg)
+             and i["runner_version"] == runner.RUNNER_VERSION and count > 0 and i["shard_size"] > 0
              and i["requests_sha256"] == digest and i["n_requests"] == count
              and i["requests"] == step.condition + ".jsonl" and i["backend"] == m["backend"]
              and m["backend"]["backend"] == "vllm" and sel.get("samples", 1) == step.samples
@@ -41,8 +42,18 @@ def verify_output(folder, cfg, step, digest, count):
         raise ValueError(f"{folder}: missing or changed shards")
     for k, digest in shards.items():
         mark = read(folder / "shards" / (k + ".done.json"))
-        if mark["sha256"] != digest:
+        start = int(k)*i["shard_size"]
+        if mark["sha256"] != digest or (ids is not None and mark["ids"] != ids[start:start+i["shard_size"]]):
             raise ValueError(f"{folder}: changed completion record")
+        if ids is not None:
+            with (folder / "shards" / (k + ".jsonl")).open(encoding="utf-8") as file:
+                seen = []
+                for row in map(json.loads, file):
+                    if row["model"] != cfg["name"] or row["condition"] != step.condition:
+                        raise ValueError(f"{folder}: unexpected reply source")
+                    seen.append(row["id"])
+            if seen != mark["ids"]:
+                raise ValueError(f"{folder}: unexpected reply identity or order")
     return sha(folder / "manifest.json")
 
 
@@ -77,10 +88,10 @@ def inventory(root=OUT_DIR, runs=None):
                 result["requests"][cond] = digest
                 cache[cond] = rows
             if runs is not None:
-                count = len(runner.select(cache[cond], **step.kwargs()))
+                ids = [r["id"] for r in runner.select(cache[cond], **step.kwargs())]
                 folder = runs/model/cond
                 result["returned"][f"{model}/{cond}"] = verify_output(
-                    folder, cfg, step, result["requests"][cond], count)
+                    folder, cfg, step, result["requests"][cond], len(ids), ids)
     return result
 
 

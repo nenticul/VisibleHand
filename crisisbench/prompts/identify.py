@@ -132,7 +132,7 @@ def parse_identity(reply: str, reasoning: str = "") -> dict:
         if isinstance(name, str):
             out["iso2"] = _country_index().get(re.sub(r"^the\s+", "", name.strip(), flags=re.I).casefold())
         y = obj.get("year")
-        if isinstance(y, (int, float)) and not isinstance(y, bool) and FIRST_YEAR - 5 <= y <= LAST_YEAR + 5:
+        if isinstance(y, (int, float)) and not isinstance(y, bool) and FIRST_YEAR - 5 <= y <= LAST_YEAR + 5 and y == int(y):
             out["year"] = int(y)
         for k in ("country_confidence", "year_confidence"):
             v = obj.get(k)

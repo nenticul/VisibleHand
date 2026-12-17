@@ -18,15 +18,13 @@ Intervals resample items (2,000 draws). The coverage slope has HC1 standard erro
 from __future__ import annotations
 
 import json
-from collections import defaultdict
-from datetime import date
 from pathlib import Path
 
 import numpy as np
 
+from crisisbench.analysis.scoring import EPS
 from crisisbench.transforms.poison import CONDITIONS, FOLDER
 
-EPS = 0.01
 BOOT = 2000
 
 
@@ -75,10 +73,12 @@ def _mean_ci(x: np.ndarray, boot: int, rng) -> dict:
             "n": int(len(x))}
 
 
-def coverage_slope(rows: list[dict], field: str = "content") -> dict:
+def coverage_slope(rows: list[dict], field: str = "content") -> dict | None:
     """OLS of `field` on standardised log coverage, with HC1 standard errors."""
     c = np.array([r["coverage"] for r in rows])
-    z = (c - c.mean()) / (c.std() or 1)
+    if len(c) <= 2 or np.ptp(c) == 0:
+        return None
+    z = (c - c.mean()) / c.std()
     y = np.array([r[field] for r in rows])
     X = np.column_stack([np.ones(len(z)), z])
     beta, *_ = np.linalg.lstsq(X, y, rcond=None)

@@ -20,8 +20,9 @@ from crisisbench.run import freeze, runner
 
 def write_once(path, obj):
     path.parent.mkdir(parents=True,exist_ok=True)
+    data = json.dumps(obj, sort_keys=True, indent=2, allow_nan=False)+"\n"
     with path.open("x", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(obj, sort_keys=True, indent=2, allow_nan=False)+"\n")
+        f.write(data)
     return freeze.sha(path)
 
 
@@ -41,23 +42,35 @@ def read_checked(folder, requests, plain=False):
     return rows
 
 
+# Supported years required on each side of a break. The registered rule is two: with outcomes
+# ending in 2025, three would leave a break after 2022 undatable, and every 2024 ladder release is
+# expected to break near 2023 (docs/research/ec27/ladder.tex). Three is kept as a sensitivity.
+# "step" and "strict" use the registered rule; "step3" and "strict3" the sensitivity.
+RULES = {"step": ("strict", 2), "step3": ("strict3", 3)}
+
+
 def date_probes(probes, digest):
     result = {"return_sha256":digest.lower(), "releases":{}}
     for model, rows in sorted(probes.items()):
         annual = recall.by_year(rows)
-        f = recall.cutoff(rows, boot=0, field="excess_gap")
-        strict = (f["cutoff"] if f["cutoff"] is not None
-                  and f["scan_p_gaussian"] <= .05/len(probes) else None)
-        result["releases"][model] = {"n":len(rows), "step":f, "strict":strict,
-                                    "annual":{str(t):s for t,s in annual.items()}}
+        entry = {"n":len(rows), "annual":{str(t):s for t,s in annual.items()}}
+        for step, (strict, segment) in RULES.items():
+            f = recall.cutoff(rows, boot=0, field="excess_gap", min_segment=segment)
+            f.update(recall.country_breaks(rows, min_segment=segment))
+            entry[step] = f
+            entry[strict] = (f["cutoff"] if f["cutoff"] is not None
+                             and f["scan_p_gaussian"] <= .05/len(probes) else None)
+        result["releases"][model] = entry
     return result
 
 
 def compare_locked(probes, labels, expected, read_scores, draws):
     output = {}
     scores = None
-    for strict, name in ((False,"step"), (True,"strict")):
-        wanted = {k:(r["strict"] if strict else r["step"]["cutoff"]) for k,r in expected["releases"].items()}
+    analyses = [(name, step, strict_name, segment, name == strict_name)
+                for step, (strict_name, segment) in RULES.items() for name in (step, strict_name)]
+    for name, step, strict_name, segment, strict in analyses:
+        wanted = {k:(r[strict_name] if strict else r[step]["cutoff"]) for k,r in expected["releases"].items()}
         if set(wanted) != set(probes):
             raise ValueError("release set changed")
         if None in wanted.values() or len(set(wanted.values())) < 2:
@@ -65,7 +78,7 @@ def compare_locked(probes, labels, expected, read_scores, draws):
             continue
         if scores is None:
             scores = read_scores()
-        diag = ladder.resample_breaks(scores,probes,labels,draws=draws,strict=strict)
+        diag = ladder.resample_breaks(scores,probes,labels,draws=draws,strict=strict,min_segment=segment)
         if "cutoffs" in diag and diag["cutoffs"] != [wanted[k] for k in diag["models"]]:
             raise ValueError("re-estimated breaks disagree with locked dates")
         output[name] = diag
@@ -105,6 +118,24 @@ def main(argv=None):
     main_probes = {model: recall.scored(recall.retro_rows(read_checked(a.runs/model/"recall_retro",req),req),
                                         labels,blind,pred) for model in mains}
     dates["main"] = date_probes(main_probes,a.return_sha256)["releases"]
+    # These are descriptive checks and never supply a missing date.
+    for cond in ("recall_likelihood", "recall_vintage"):
+        reqs = identification._light(OUT_DIR/"requests"/f"{cond}.jsonl")
+        if cond == "recall_vintage":
+            key = freeze.read(OUT_DIR/"requests"/"recall_vintage.key.json")
+            dates["vintage_key_sha256"] = freeze.sha(OUT_DIR/"requests"/"recall_vintage.key.json")
+        for model in names + mains:
+            if cond == "recall_likelihood" and not runner.answers_directly(runner.load_config(model)):
+                continue
+            replies = read_checked(a.runs/model/cond, reqs)
+            entry = dates["releases" if model in names else "main"][model]
+            if cond == "recall_vintage":
+                rows = recall.vintage_rows(replies,reqs,key)
+                stats = recall.vintage_by_year(rows)
+            else:
+                rows = recall.scored(recall.likelihood_rows(replies,reqs),labels,blind,pred)
+                stats = recall.by_year(rows)
+            entry[cond] = {"n":len(rows), "annual":{str(t):s for t,s in stats.items()}}
     if a.stage == "dates":
         print(write_once(a.out,dates),a.out)
         return

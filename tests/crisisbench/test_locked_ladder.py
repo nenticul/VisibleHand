@@ -47,3 +47,19 @@ def test_wrong_date_digest_blocks_reading_runs(tmp_path,monkeypatch):
     with pytest.raises(SystemExit):
         gate.main(["sensitivity","--runs",str(tmp_path),"--out",str(tmp_path/"out.json"),
                    "--return-sha256","1"*64,"--dates",str(path),"--dates-sha256","2"*64])
+
+
+def test_two_year_rule_dates_a_2023_break_that_three_years_cannot():
+    labels = {(c,y,"banking"): int(c=="AR") for y in range(2000,2026) for c in ("AR","PE","CA")}
+    probes = {}
+    for name,cut in (("a",2019),("b",2023)):
+        probes[name] = [dict(iso2=c,year=y,type=t,y=x,p=.1+.4*x*(y<=cut),p0=.1,q=.1,q0=.1,blind=.1)
+                        for (c,y,t),x in labels.items()]
+    dates = gate.date_probes(probes,"1"*64)["releases"]
+    assert dates["a"]["step"]["cutoff"] == dates["a"]["step3"]["cutoff"] == 2019
+    assert dates["b"]["step"]["cutoff"] == 2023
+    assert dates["b"]["step3"]["cutoff"] is None and dates["b"]["step3"]["unsupported_break"] == 2023
+    scores = {name:{k:-.5+.01*(k[1]<=cut) for k in labels} for name,cut in (("a",2019),("b",2023))}
+    out = gate.compare_locked(probes,labels,gate.date_probes(probes,"1"*64),lambda:scores,10)
+    assert out["step"]["available"] and out["step"]["min_segment"] == 2
+    assert not out["step3"]["available"] and not out["strict3"]["available"]

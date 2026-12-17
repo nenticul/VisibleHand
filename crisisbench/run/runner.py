@@ -44,7 +44,7 @@ from crisisbench import OUT_DIR
 RUNNER_VERSION = "1"
 RUNS = OUT_DIR / "runs"
 MODELS_FILE = Path(__file__).with_name("models.yaml")
-DEFAULT_SHARD = 128
+DEFAULT_SHARD = 1024  # see docs/research/runner.md, Shard size
 SMOKE_MAX_TOKENS = 1024
 
 
@@ -58,6 +58,14 @@ def sha256_bytes(b: bytes) -> str:
 
 def canonical(obj) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def config_digest(config: dict) -> str:
+    # Linux serving paths differ from the analyst's Windows paths. The
+    # adapter bytes and training provenance, not a local path, bind the run.
+    if "lora" in config:
+        config = {**config, "lora": {k:v for k,v in config["lora"].items() if k != "path"}}
+    return sha256_bytes(canonical(config).encode())
 
 
 def _write_atomic(path: Path, text: str) -> None:
@@ -87,12 +95,19 @@ def answers_directly(config: dict) -> bool:
 
 
 def load_requests(path: Path) -> tuple[list[dict], str]:
-    body = Path(path).read_bytes()
-    reqs = [json.loads(line) for line in body.decode("utf-8").splitlines() if line.strip()]
+    # Split on LF only. Unicode line separators inside legal JSON strings
+    # are data. Avoid three large copies of the 500 MB self-ID input.
+    digest = hashlib.sha256()
+    reqs = []
+    with Path(path).open("rb") as f:
+        for line in f:
+            digest.update(line)
+            if line.strip():
+                reqs.append(json.loads(line))
     ids = [r["id"] for r in reqs]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate request ids")
-    return sorted(reqs, key=lambda r: r["id"]), sha256_bytes(body)
+    return sorted(reqs, key=lambda r: r["id"]), digest.hexdigest()
 
 
 SAMPLE_SUFFIX = re.compile(r"#s\d+$")
@@ -134,6 +149,10 @@ def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard
         arms: tuple[str, ...] | None = None) -> dict:
     reqs, req_sha = load_requests(requests_path)
     reqs = select(reqs, samples, sample_arms, arms)
+    if not reqs or shard_size <= 0 or samples <= 0 or (smoke is not None and smoke <= 0):
+        raise ValueError("empty selection or invalid run size")
+    if len({r["id"] for r in reqs}) != len(reqs):
+        raise ValueError("duplicate sampled ids")
     if any(r.get("direct_answer") for r in reqs) and not answers_directly(config):
         raise ValueError(f"{Path(requests_path).name} needs the answer as the first token; "
                          f"{config['name']} reasons first. Use a non-thinking variant")
@@ -148,7 +167,7 @@ def run(requests_path: Path, config: dict, backend, out_root: Path = RUNS, shard
     shard_dir.mkdir(parents=True, exist_ok=True)
 
     identity = {"model": config["name"], "backend": backend.info(),
-                "config_sha256": sha256_bytes(canonical(config).encode()),
+                "config_sha256": config_digest(config),
                 "requests": Path(requests_path).name, "requests_sha256": req_sha, "shard_size": shard_size,
                 "mode": mode, "n_requests": len(reqs), "runner_version": RUNNER_VERSION}
     if samples > 1 or arms:
@@ -235,7 +254,8 @@ def read_outputs(run_dir: Path) -> list[dict]:
             continue
         if json.loads(mark.read_text(encoding="utf-8")).get("sha256") != sha256_bytes(p.read_bytes()):
             raise RuntimeError(f"{p} does not match its .done hash; rerun the runner to redo it")
-        out += [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line]
+        with p.open(encoding="utf-8") as f:
+            out.extend(json.loads(line) for line in f if line.strip())
     return sorted(out, key=lambda o: o["id"])
 
 
