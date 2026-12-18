@@ -46,7 +46,6 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
-from scipy import sparse
 
 from crisisbench import OUT_DIR
 from crisisbench.names import OLD_CURRENCIES, CountryNames, load
@@ -322,6 +321,8 @@ STOP = set("the and for that with this from have has are was were been which the
 
 
 def tfidf(texts: list[str]) -> sparse.csr_matrix:
+    # Imported here: parsing and inference import this module inside the vLLM image, which has no SciPy.
+    from scipy import sparse
     vocab: dict[str, int] = {}
     rows, cols, vals = [], [], []
     for i, t in enumerate(texts):

@@ -176,3 +176,34 @@ function git {
     with tarfile.open(tmp_path/"bundle/data.tar") as archive:
         assert sorted(archive.getnames()) == sorted(expected)
     assert len((tmp_path/"bundle/SHA256SUMS").read_text().splitlines()) == 3
+
+
+def test_container_code_needs_no_scipy(tmp_path):
+    """The pinned vLLM image has no SciPy. Everything that runs inside it, including the dry-run
+    check and its parsers, must work without it; a build once failed on exactly this."""
+    import subprocess, sys
+    root = Path(__file__).resolve().parents[2]
+    out = tmp_path / "runs"
+    code = f"""
+import importlib, importlib.abc, runpy, sys
+sys.path.insert(0, {str(root)!r})
+class Block(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path, target=None):
+        if name.split('.')[0] == 'scipy':
+            raise ImportError('no scipy in the image')
+sys.meta_path.insert(0, Block())
+for m in ['crisisbench.run.plan', 'crisisbench.run.dryrun', 'crisisbench.run.freeze', 'crisisbench.run.runner',
+          'crisisbench.run.backends', 'crisisbench.prompts.parse', 'crisisbench.prompts.identify',
+          'crisisbench.prompts.recall', 'crisisbench.implant.design', 'crisisbench.implant.train',
+          'crisisbench.implant.run']:
+    importlib.import_module(m)
+from crisisbench.run import plan
+plan.main(['--models', 'qwen3-1.7b-think', 'qwen3-1.7b-nothink', '--requests',
+           {str(root / 'data/crisisbench/dryrun/requests')!r}, '--out', {str(out)!r}, '--backend', 'fake'])
+from crisisbench.run import dryrun
+from pathlib import Path
+assert dryrun.check(Path({str(out)!r}))['models']
+assert not any(k.startswith('scipy') for k in sys.modules)
+"""
+    proc = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=300)
+    assert proc.returncode == 0, proc.stderr[-3000:]
